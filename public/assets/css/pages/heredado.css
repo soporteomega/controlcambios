@@ -1,0 +1,67 @@
+/*
+  Puente para los módulos heredados del panel (logs y los del
+  sitio web), escritos con Bootstrap. Solo se carga en esas pantallas
+  (layout/administracion/panel.php). Traduce sus clases a los tokens de la app
+  para que se vean dentro del mismo sistema visual. Se borra cuando esas vistas
+  se reescriban con los componentes nuevos.
+*/
+@layer pages {
+  .heredado {
+    --bs-body-font-family: var(--font-ui);
+    --bs-body-color: var(--ink);
+    --bs-border-color: var(--line);
+    --bs-primary: var(--blue);
+    --bs-link-color: var(--cian);
+    --bs-border-radius: var(--r-md);
+    font-size: var(--fs-body);
+
+    & .titulo-principal {
+      display: flex; align-items: center; gap: var(--s-3); margin: 0 0 var(--s-2);
+      font-family: var(--font-display); font-size: var(--fs-page); line-height: 1.2; font-weight: 700; letter-spacing: var(--track-title); color: var(--ink);
+      & i { font-size: 0.7em; color: var(--muted); }
+    }
+    & .container-fluid { padding: 0; }
+    & .content-dashboard, & .div-dashboard {
+      margin: 0 0 var(--s-6); padding: var(--s-6); border: 1px solid var(--line); border-radius: var(--r-lg); background: var(--surface);
+    }
+    & .content-dashboard label, & .control-label, & .form-label { margin-bottom: 6px; font-size: var(--fs-label); font-weight: 500; color: var(--ink); }
+    & .form-control, & .form-select {
+      min-height: var(--control-h); border: 1px solid var(--line-strong); border-radius: var(--r-md); background-color: var(--surface); color: var(--ink); font-size: var(--fs-ui);
+      &:focus { border-color: var(--cian); box-shadow: var(--ring); outline: 0; }
+    }
+    & .input-group-text { border-color: var(--line-strong); background: var(--surface-2); color: var(--muted); border-radius: var(--r-md); }
+    & .input-group > :not(:first-child) { margin-left: -1px; border-top-left-radius: 0; border-bottom-left-radius: 0; }
+    & .input-group > :not(:last-child) { border-top-right-radius: 0; border-bottom-right-radius: 0; }
+    & .help-block, & .with-errors { font-size: var(--fs-meta); color: var(--danger); }
+    & .form-group { margin-bottom: var(--s-4); }
+
+    & .btn-azul, & .btn-guardar, & .btn-primary { --btn-bg: var(--blue); --btn-fg: var(--white); --btn-bd: var(--blue); --btn-hover: var(--ink); }
+    & .btn-azul-claro, & .btn-cancelar, & .btn-secondary, & .btn-light { --btn-bg: var(--surface); --btn-fg: var(--ink); --btn-bd: var(--line-strong); --btn-hover: var(--surface-2); }
+    & .btn-success { --btn-bg: var(--ok); --btn-fg: var(--white); --btn-bd: var(--ok); --btn-hover: var(--ink); }
+    & .btn-danger { --btn-bg: var(--danger-50); --btn-fg: var(--danger); --btn-bd: transparent; --btn-hover: var(--danger-100); }
+    & .btn-sm { height: 32px; padding-inline: var(--s-3); font-size: var(--fs-label); }
+    & .btn-block, & .w-100.btn { width: 100%; }
+    & .btn .fas, & .btn .far, & .btn .fa-solid { font-size: 0.9em; }
+    & .botones-acciones { display: flex; justify-content: flex-end; gap: var(--s-2); margin: var(--s-6) 0; }
+
+    & .table { --bs-table-bg: transparent; --bs-table-striped-bg: transparent; --bs-table-hover-bg: var(--gray-50); margin: 0; font-size: var(--fs-ui); color: var(--ink); }
+    & .table thead td, & .table thead th {
+      padding: 0 var(--s-4); height: 44px; vertical-align: middle; background: var(--surface-2); border-bottom: 1px solid var(--line);
+      font-size: 12px; font-weight: 600; color: var(--muted);
+    }
+    & .table tbody td { padding: var(--s-3) var(--s-4); height: var(--row-h); vertical-align: middle; border-bottom: 1px solid var(--line); }
+    & .content-table { margin: var(--s-4) calc(-1 * var(--s-6)) 0; overflow-x: auto; }
+    & .input-group-prepend { display: flex; }
+    & .input-group-prepend .input-group-text { border-top-right-radius: 0; border-bottom-right-radius: 0; }
+    & .pagination { gap: var(--s-1); --bs-pagination-color: var(--ink); --bs-pagination-border-color: var(--line); --bs-pagination-active-bg: var(--blue); --bs-pagination-active-border-color: var(--blue); }
+    & .alert { border-radius: var(--r-md); }
+    & .nav-tabs { border-bottom-color: var(--line); }
+  }
+}
+
+/* .row también existe en utilities.css, con separación propia: en la rejilla de
+   Bootstrap esa separación no cabe y cada columna saltaba a otra línea. */
+@layer utilities {
+  .heredado .row { align-items: stretch; gap: var(--s-4) 0; margin-inline: calc(-1 * var(--s-3)); }
+  .heredado .row > * { padding-inline: var(--s-3); }
+}

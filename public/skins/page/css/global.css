@@ -1,0 +1,1938 @@
+/* Fuentes del sitio publico (DESIGN.md, 3.1). Los nombres y el reparto estan
+   en /skins/tokens.css: --font-display (Space Grotesk) solo para titulos,
+   --font-texto (DM Sans) para todo lo demas.
+
+   DM Sans va con su rango de peso 400-700 y con cursiva: la cursiva y la
+   negrita las escribe el editor en el contenido, y sin cargarlas el navegador
+   las fabrica inclinando y engrosando la regular. Space Grotesk solo en 600 y
+   700, los dos pesos de titulo; no tiene cursiva. */
+@import url("https://fonts.googleapis.com/css2?family=DM+Sans:ital,wght@0,400..700;1,400..700&family=Space+Grotesk:wght@600;700&display=swap");
+
+/* ===== VARIABLES GLOBALES DEL SITIO =====
+
+   Los colores se cargan desde /administracion/paleta. Lo que hay aca abajo son
+   los valores de fabrica: el layout del sitio (app/layout/page/page.php) emite
+   un segundo :root inline, despues de esta hoja, con lo que haya guardado el
+   editor, y ese pisa a este.
+
+   Este bloque no es decorativo entonces, cumple dos funciones:
+
+     - el sitio se ve bien aunque no exista la tabla `paleta` (una instalacion
+       a la que todavia no le corrieron sql/paleta.sql)
+     - es la referencia de lo que significa cada variable, en un solo lugar
+
+   Los defaults tienen que coincidir con los de Page_Model_Paleta_Registry: es
+   de donde salieron. Si se cambia un color aca, cambiarlo tambien alla.
+
+   Para agregar una variable nueva, agregarla al registro y usarla aca.
+
+   MODO CLARO Y MODO OSCURO
+   Los mismos nombres de variable valen para los dos modos: mas abajo hay un
+   segundo juego que las repisa cuando el visitante esta en oscuro. Todo el
+   resto de la hoja (y disenios.css) escribe var(--color-...)
+   sin enterarse de que existen dos modos, que es justamente la idea: no hay una
+   sola regla duplicada "para el modo oscuro". */
+:root {
+  /* light: los <select>, las barras de scroll y el resto de los controles que
+     dibuja el navegador van claros. El modo oscuro lo pone en dark. */
+  color-scheme: light;
+
+  /* Marca */
+  --color-acento: #3d6fe0;
+  --color-acento-hover: #2f62d9;
+  --color-acento-contraste: #ffffff;
+
+  /* Textos */
+  --color-texto: #0b0f19;
+  --color-texto-suave: #6b7280;
+  --color-texto-tenue: #6b7280;
+  --color-enlace: #2f62d9;
+
+  /* Fondos y bordes. El fondo del sitio es el gris de lienzo sobre el que se
+     apoyan las cajas, que son las blancas: por eso el "alterno" es el claro. */
+  --color-fondo: #f9fafc;
+  --color-fondo-alterno: #ffffff;
+  --color-borde: #e5e7eb;
+
+  /* Header */
+  --header-fondo: #f9fafc;
+  --header-texto: #6b7280;
+  --header-activo: #0b0f19;
+
+  /* Footer */
+  --footer-fondo: #ffffff;
+  --footer-texto: #6b7280;
+  --footer-enlace: #2f62d9;
+
+  /* Derivados: no se editan en el administrador, se calculan a partir del
+     acento, del enlace, del texto y del fondo de las cajas
+     (ver Page_Model_Paleta_Registry::_derivados). */
+  --color-acento-light: rgba(61, 111, 224, 0.1);
+  --color-acento-sombra: rgba(61, 111, 224, 0.28);
+  --color-acento-borde: rgba(61, 111, 224, 0.35);
+  --color-enlace-hover: #2750b2;
+  /* La linea de pelo entre dos secciones o entre un testimonio y su autor.
+     Sale del color del texto, no de un negro fijo, para que se vea igual sobre
+     un fondo claro que sobre uno oscuro. */
+  --color-linea-tenue: rgba(11, 15, 25, 0.08);
+  /* El panel translucido que el diseño 5 apoya sobre la foto de fondo. */
+  --color-panel-velo: rgba(255, 255, 255, 0.92);
+  /* La sombra de las tarjetas. En modo oscuro es mas negra, si no desaparece. */
+  --color-sombra: rgba(0, 0, 0, 0.12);
+
+  /* Forma, espacio, tipografia y movimiento estan en /skins/tokens.css, que
+     los dos skins cargan antes que su propia hoja. No se repiten aca: son la
+     misma escala para el sitio y para el administrador, y tener dos copias es
+     exactamente como se desincronizaron la primera vez.
+
+     Lo unico que si vive aca son los dos alias que ya usaba el CSS de los
+     diseños y de los sliders. */
+  --radio-card: var(--radius-lg);
+  --dsn-radio: var(--radius-lg);
+}
+
+/* ===== MODO OSCURO =====
+
+   Los mismos tres bloques que emite el layout (ver
+   Page_Model_Paleta_Registry::css), con los valores de fabrica: el primero para
+   el visitante que tiene el sistema en oscuro y nunca eligio nada, el segundo
+   para el que apreto el boton del header.
+
+   El de la @media va limitado a :not([data-tema="claro"]) para que quien eligio
+   claro a mano lo siga viendo claro aunque su sistema este en oscuro. Y el de
+   [data-tema="oscuro"] va ultimo con la misma especificidad, asi la eleccion
+   explicita gana sin necesidad de !important.
+
+   Tienen que coincidir con defecto_oscuro en Page_Model_Paleta_Registry. */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-tema="claro"]) {
+    color-scheme: dark;
+
+    --color-acento: #7fa3f5;
+    --color-acento-hover: #9ab6f7;
+    --color-acento-contraste: #0b0f19;
+
+    --color-texto: #f3f4f6;
+    --color-texto-suave: #9ca3af;
+    --color-texto-tenue: #7d8592;
+    --color-enlace: #7fa3f5;
+
+    --color-fondo: #0b0f19;
+    --color-fondo-alterno: #121826;
+    --color-borde: #1f2937;
+
+    --header-fondo: #0b0f19;
+    --header-texto: #9ca3af;
+    --header-activo: #f3f4f6;
+
+    --footer-fondo: #121826;
+    --footer-texto: #9ca3af;
+    --footer-enlace: #7fa3f5;
+
+    --color-acento-light: rgba(127, 163, 245, 0.18);
+    --color-acento-sombra: rgba(127, 163, 245, 0.4);
+    --color-acento-borde: rgba(127, 163, 245, 0.45);
+    --color-enlace-hover: #9bb7f7;
+    --color-linea-tenue: rgba(243, 244, 246, 0.16);
+    --color-panel-velo: rgba(18, 24, 38, 0.92);
+    --color-sombra: rgba(0, 0, 0, 0.55);
+  }
+}
+
+:root[data-tema="oscuro"] {
+  color-scheme: dark;
+
+  --color-acento: #7fa3f5;
+  --color-acento-hover: #9ab6f7;
+  --color-acento-contraste: #0b0f19;
+
+  --color-texto: #f3f4f6;
+  --color-texto-suave: #9ca3af;
+  --color-texto-tenue: #7d8592;
+  --color-enlace: #7fa3f5;
+
+  --color-fondo: #0b0f19;
+  --color-fondo-alterno: #121826;
+  --color-borde: #1f2937;
+
+  --header-fondo: #0b0f19;
+  --header-texto: #9ca3af;
+  --header-activo: #f3f4f6;
+
+  --footer-fondo: #121826;
+  --footer-texto: #9ca3af;
+  --footer-enlace: #7fa3f5;
+
+  --color-acento-light: rgba(127, 163, 245, 0.18);
+  --color-acento-sombra: rgba(127, 163, 245, 0.4);
+  --color-acento-borde: rgba(127, 163, 245, 0.45);
+  --color-enlace-hover: #9bb7f7;
+  --color-linea-tenue: rgba(243, 244, 246, 0.16);
+  --color-panel-velo: rgba(18, 24, 38, 0.92);
+  --color-sombra: rgba(0, 0, 0, 0.55);
+}
+
+/* ===== BOTON — el unico componente de boton del sitio =====
+
+   Es la base de todos los diseños de contenido. Las variantes son
+   modificadores de esta clase, no botones nuevos por seccion: en cuanto una
+   seccion define el suyo, se desincronizan.
+
+     .btn-vermas              el boton de siempre: lleno, 40px de alto
+     .btn-vermas-principal    LA accion de una seccion: 48px y sombra de color
+     .btn-vermas-secundario   la segunda accion, al lado de la principal
+     .btn-vermas-outline      contorno de acento, para cajas que ya son de marca
+     .btn-sm                  la version chica de cualquiera de los anteriores
+
+   Pildora y no radio de tarjeta: en el sitio un boton es una llamada a la
+   accion, y la forma es lo que lo separa de las cajas que lo rodean
+   (DESIGN.md, 5.2). En el panel siguen en --radius-md.
+
+   En hover cambia el color y sube 1px. La sombra NO es del boton base: una
+   grilla de cuatro tarjetas con cuatro halos azules no tiene accion principal.
+   Va solo en .btn-vermas-principal, que es una por seccion.
+
+   Los !important son los que ya estaban: hacen falta para ganarle a los
+   enlaces de Bootstrap, que traen su propio color y subrayado. */
+.btn-vermas {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-height: 40px;
+  padding: 0 var(--space-5);
+  background-color: var(--color-acento);
+  color: var(--color-acento-contraste) !important;
+  border-radius: var(--radius-pill);
+  font-weight: var(--font-weight-semibold);
+  font-size: var(--font-size-sm);
+  line-height: var(--line-height-tight);
+  border: 1px solid transparent;
+  cursor: pointer;
+  text-decoration: none !important;
+  transition: background-color var(--duration-base) var(--ease-standard),
+    border-color var(--duration-base) var(--ease-standard),
+    color var(--duration-base) var(--ease-standard),
+    transform var(--duration-base) var(--ease-standard);
+  white-space: nowrap;
+}
+
+.btn-vermas:hover,
+.btn-vermas:focus-visible {
+  background-color: var(--color-acento-hover);
+  border-color: var(--color-acento-hover);
+  color: var(--color-acento-contraste) !important;
+  transform: translateY(-1px);
+}
+
+/* La accion principal de una seccion. El halo sale del derivado
+   --color-acento-sombra, asi que acompaña a la marca si el editor la cambia y
+   se intensifica solo en modo oscuro. Es la unica sombra en reposo del sitio. */
+.btn-vermas-principal {
+  min-height: 48px;
+  box-shadow: 0 10px 30px var(--color-acento-sombra);
+}
+
+/* Segunda accion: no compite con la principal, asi que no lleva color de
+   marca. Fondo transparente para que se apoye en lo que tenga detras. */
+.btn-vermas-secundario {
+  background-color: transparent;
+  border-color: var(--color-borde);
+  color: var(--color-texto) !important;
+}
+
+.btn-vermas-secundario:hover,
+.btn-vermas-secundario:focus-visible {
+  background-color: var(--color-fondo-alterno);
+  border-color: var(--color-texto-tenue);
+  color: var(--color-texto) !important;
+}
+
+/* Contorno — para cuando el boton va sobre una caja que ya es del color de
+   marca, donde el gris del secundario no se veria. */
+.btn-vermas-outline {
+  background-color: transparent;
+  border-color: var(--color-acento);
+  color: var(--color-acento) !important;
+}
+
+.btn-vermas-outline:hover,
+.btn-vermas-outline:focus-visible {
+  background-color: var(--color-acento);
+  color: var(--color-acento-contraste) !important;
+}
+
+.btn-vermas.btn-sm {
+  min-height: 32px;
+  padding: 0 var(--space-3);
+  font-size: var(--font-size-xs);
+}
+
+/* Sin el desplazamiento; el cambio de color se queda, que es lo que avisa que
+   el boton responde. */
+@media (prefers-reduced-motion: reduce) {
+  .btn-vermas:hover,
+  .btn-vermas:focus-visible {
+    transform: none;
+  }
+}
+
+/* ===== BASE de normalizacion global ===== */
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  box-sizing: border-box;
+
+  /* El alto del header se declara aca y no en el body porque scroll-padding-top
+     lo necesita: el elemento que desplaza es el <html>, y una variable definida
+     en el <body> no llega hacia arriba — quedaba en `auto` y el salto a un
+     ancla dejaba la seccion entera tapada. El body la hereda igual, asi que su
+     padding-top sigue funcionando como antes.
+
+     68px en todos los anchos (DESIGN.md, 5.1). Ya no es una medida sino una
+     orden: .global-navbar usa este valor como min-height y le saca el padding
+     vertical de Bootstrap, asi que mide esto mientras lo que tiene adentro
+     quepa — el logo de 40px y el CTA de 40px, centrados. Si alguien sube el
+     logo por encima de ~66px, el header crece y este numero queda corto: el
+     <body> reserva de menos y los primeros pixeles de cada pagina quedan detras
+     del header, y como scroll-padding-top sale de aca, tambien descoloca donde
+     aterriza una seccion recien saltada Y el marcado del menu, que lee esa
+     misma linea.
+
+     La unidad NO es opcional: un 0 pelado hace invalido el calc() de
+     scroll-padding-top —en calc() no se puede sumar un cero sin unidad a una
+     longitud— y entonces la propiedad entera se descarta y vale "auto", con lo
+     que el salto a un ancla deja la seccion entera tapada. Si alguna vez va en
+     cero, va "0px". */
+  --global-header-height: 68px;
+
+  /* El header es fixed, asi que al saltar a un ancla (/#nosotros) el titulo de
+     la seccion quedaba tapado. scroll-padding-top le reserva su alto mas un
+     respiro, y vale para cualquier salto: el enlace del menu, el del pie y el
+     scroll restaurado al recargar.
+
+     menu-indicador.js lee esta misma propiedad para saber donde poner su linea
+     de lectura: la seccion marcada es la que cruza el borde superior en el que
+     aterriza una seccion recien saltada. Por eso el numero vive en un solo
+     lugar. */
+  scroll-padding-top: calc(var(--global-header-height) + var(--space-5));
+
+  /* El salto se recorre en vez de teletransportar: es movimiento como respuesta
+     a una accion, no decoracion. Se apaga con prefers-reduced-motion (al final
+     de la hoja). */
+  scroll-behavior: smooth;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: inherit;
+}
+
+body {
+  margin: 0;
+  font-family: var(--font-texto);
+  line-height: 1.5;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  /* --global-header-height vive en el <html> (ver arriba); el body la hereda.
+     Ya no hay padding-bottom ni --global-footer-height: el pie dejo de ser
+     fixed y va en el flujo, al final del contenido. */
+  min-height: 100vh;
+  padding-top: var(--global-header-height);
+  background: var(--color-fondo);
+  overflow-x: hidden;
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6,
+p,
+blockquote,
+figure,
+dl,
+dd {
+  margin: 0;
+}
+
+ul,
+ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Titulos en la familia display. Son h1-h3 y los titulos de tarjeta que no
+   son un encabezado en el HTML (el 6 los pinta en un <span>, el 10 en un <p>).
+   h4-h6 quedan en la de texto: a ese tamaño un grotesk no se distingue y solo
+   suma una tercera voz. */
+h1,
+h2,
+h3,
+.dsn6-title,
+.dsn10-name {
+  font-family: var(--font-display);
+}
+
+img,
+svg,
+canvas,
+video {
+  display: block;
+  max-width: 100%;
+}
+
+/* El <picture> solo existe para ofrecerle al navegador la version movil de la
+   imagen: no tiene que aparecer en el layout. Con display:contents el <img>
+   sigue siendo hijo directo de su contenedor y toda la maquetacion de arriba
+   (flex, grid, alturas) funciona igual que cuando no habia <picture>. */
+picture {
+  display: contents;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+button,
+input,
+select,
+textarea {
+  margin: 0;
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: none;
+}
+
+button,
+[type="button"],
+[type="submit"],
+[type="reset"] {
+  cursor: pointer;
+}
+
+table {
+  border-collapse: collapse;
+  border-spacing: 0;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+/* ===== FOCO DE TECLADO =====
+
+   Una sola regla para todo el sitio. Antes cada componente apagaba el suyo
+   con outline:none dentro del mismo bloque que el :hover (.btn-vermas,
+   .cnt-btn, los botones flotantes), asi que navegar con Tab dejaba de mostrar
+   donde estaba parado el foco: el contorno se apagaba tambien al recibirlo.
+
+   Va con :focus-visible y no con :focus para que el anillo aparezca al
+   tabular pero no al hacer clic con el mouse, que es lo que el navegador ya
+   distingue por nosotros.
+
+   El color sale de la paleta, asi que sigue viendose sobre cualquier marca y
+   en los dos modos. */
+:where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+  outline: 2px solid var(--color-acento);
+  outline-offset: 2px;
+}
+
+/* El redondeo del anillo, aparte y con especificidad cero. Si fuera en la
+   regla de arriba (que por :focus-visible pesa como una clase) le ganaria al
+   radio propio de cada componente declarado antes en la hoja, y un boton
+   pildora se volveria cuadrado justo al recibir el foco. Asi solo redondea lo
+   que no tiene radio propio: un enlace dentro de un parrafo. */
+:where(a, button, input, select, textarea, summary, [tabindex]):where(:focus-visible) {
+  border-radius: var(--radius-sm);
+}
+
+.main-general {
+  min-height: calc(100vh - var(--global-header-height));
+}
+
+/* Ancho del sitio: 1104px de contenido mas --space-5 de cada lado
+   (DESIGN.md, 4). Bootstrap llega a 1296px en pantallas grandes, y a ese ancho
+   el hero se estira, la imagen crece mas que el texto y las tarjetas quedan
+   con renglones de tres palabras. Lo usan por igual el header, las secciones
+   y el pie, asi que todo sigue alineado a la misma linea. */
+@media (min-width: 1200px) {
+  .container {
+    max-width: 1152px;
+  }
+}
+
+/* El fondo va aca y no en una clase de Bootstrap en el HTML: el <nav> tenia
+   bg-white, que gana por especificidad y dejaba el header fuera de la paleta. */
+/* Borde de 1px y sin sombra: el header se separa del contenido con una linea,
+   como las tarjetas (ver tokens.css, Elevacion). La sombra de Bootstrap
+   (shadow-sm) se saco del HTML.
+
+   --header-pildora es el fondo de la opcion activa y en hover. No es un color
+   de la paleta: se mezcla del texto y el fondo del header, asi que sigue sola
+   a los dos — y en modo oscuro se aclara en vez de oscurecerse sin que nadie
+   tenga que acordarse de cargar un segundo valor. */
+.global-navbar {
+  --bs-navbar-padding-y: 0;
+  --header-pildora: color-mix(in srgb, var(--header-texto) 10%, var(--header-fondo));
+  min-height: var(--global-header-height);
+  background-color: var(--header-fondo);
+  border-bottom: 1px solid var(--color-borde);
+}
+
+.global-navbar .navbar-brand {
+  display: inline-flex;
+  align-items: center;
+  padding-top: 0;
+  padding-bottom: 0;
+}
+
+.global-navbar .navbar-logo {
+  height: 40px;
+  width: auto;
+  display: block;
+}
+
+.global-navbar .nav-link {
+  position: relative;
+  z-index: 1;
+  font-weight: var(--font-weight-medium);
+  font-size: var(--font-size-sm);
+  color: var(--header-texto);
+  border-radius: var(--radius-pill);
+  padding: var(--space-2) var(--space-4);
+  text-align: center;
+  transition: color var(--duration-fast) var(--ease-standard),
+    background-color var(--duration-fast) var(--ease-standard);
+}
+
+/* :focus-visible y no :focus. Con :focus, el enlace en el que se acaba de
+   hacer clic conserva el foco y por lo tanto el color de acento: quedaban dos
+   opciones "marcadas" a la vez —la activa, con su recuadro, y la ultima
+   tocada, con el texto de color— y la segunda no se apagaba hasta hacer clic
+   en otro lado. Con :focus-visible el color aparece al tabular, que es cuando
+   hace falta ver donde esta parado el teclado, y no se queda pegado tras un
+   clic con el mouse. */
+.global-navbar .nav-link:hover,
+.global-navbar .nav-link:focus-visible,
+.global-navbar .nav-link.show {
+  color: var(--header-activo);
+  background-color: var(--header-pildora);
+}
+
+/* Opcion del menu que corresponde a la pagina actual: la pildora. Es el
+   estado de reposo — sin JS, sin hover — y
+   sigue funcionando si /skins/page/js/menu-indicador.js no llega a cargar.
+   Cuando si carga, el indicador deslizante (mas abajo) se para encima y esta
+   capa queda debajo, invisible pero como respaldo. */
+.global-navbar .nav-link.active {
+  color: var(--header-activo);
+  background-color: var(--header-pildora);
+}
+
+/* El icono del boton de menu en movil es un SVG de Bootstrap con el color
+   quemado adentro, asi que con un header oscuro desaparecia. Se dibuja como
+   mascara para que tome currentColor y siga al texto del header. */
+.global-navbar .navbar-toggler {
+  color: var(--header-texto);
+  border-color: var(--color-borde);
+}
+
+.global-navbar .navbar-toggler-icon {
+  background-image: none;
+  background-color: currentColor;
+  -webkit-mask: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 30'%3e%3cpath stroke='black' stroke-linecap='round' stroke-miterlimit='10' stroke-width='2' d='M4 7h22M4 15h22M4 23h22'/%3e%3c/svg%3e") center / 100% 100% no-repeat;
+  mask: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 30'%3e%3cpath stroke='black' stroke-linecap='round' stroke-miterlimit='10' stroke-width='2' d='M4 7h22M4 15h22M4 23h22'/%3e%3c/svg%3e") center / 100% 100% no-repeat;
+}
+
+/* El desplegable del menu no se apoya sobre el header sino sobre el contenido,
+   asi que usa los colores de caja y no los del header. */
+.global-navbar .dropdown-menu {
+  background-color: var(--color-fondo-alterno);
+  border-color: var(--color-borde);
+}
+
+.global-navbar .dropdown-item {
+  color: var(--color-texto);
+}
+
+.global-navbar .dropdown-item:hover,
+.global-navbar .dropdown-item:focus {
+  color: var(--color-acento);
+  background-color: var(--color-acento-light);
+}
+
+/* ===== INDICADOR DEL MENU =====
+
+   Es la pildora de la opcion activa cuando el JS esta cargado: la misma forma
+   y el mismo color que .nav-link.active, pero en una capa aparte que
+   menu-indicador.js puede mover sin recargar el header (navegacion htmx, y el
+   scroll-spy de las anclas). Ya no se desliza: se apaga donde esta y aparece
+   en la nueva opcion.
+
+   .nav-menu es el <ul>: position:relative para que el indicador (position:
+   absolute) se ubique con las mismas coordenadas que usa
+   /skins/page/js/menu-indicador.js (offsetLeft/offsetTop/offsetWidth de cada
+   <a>, que son relativos al <ul> justamente porque es el ancestro posicionado
+   mas cercano).
+
+   El indicador nace en 0x0 y transparente: hasta que el script no mide la
+   opcion activa no tiene donde pararse, y por eso arranca invisible en vez de
+   saltar desde la esquina. Si el script no llega a cargar, la opcion activa
+   ya se ve por su propia clase .active (arriba), asi que no depende de esto. */
+.nav-menu {
+  position: relative;
+}
+
+.nav-menu-indicador {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 0;
+  height: 0;
+  border-radius: var(--radius-pill);
+  background-color: var(--header-pildora);
+  opacity: 0;
+  pointer-events: none;
+  z-index: 0;
+  /* Solo la opacidad, y con --ease-out porque lo que hace es entrar y salir.
+
+     Antes tambien animaba transform, width y height, y por eso el indicador se
+     deslizaba de una opcion a la otra pasando por encima de las del medio: un
+     clic en la ultima del menu se veia como si fuera eligiendo una por una las
+     anteriores. En un menu de anclas eso es exactamente lo que NO pasa, porque
+     el salto es directo. Ahora se apaga donde esta y aparece en la nueva.
+
+     menu-indicador.js lee esta duracion para saber cuanto esperar antes de
+     reubicarlo: si cambia aca, cambia sola alla — y con prefers-reduced-motion
+     (mas abajo, que la deja en 0s) el cambio pasa a ser instantaneo sin
+     ninguna rama extra en el JS. */
+  transition: opacity var(--duration-fast) var(--ease-out);
+}
+
+.nav-menu-indicador.visible {
+  opacity: 1;
+}
+
+.nav-menu-indicador.sin-transicion {
+  transition: none;
+}
+
+/* Con el indicador ya inicializado, la version estatica de .active se apaga:
+   el que se ve moverse es el indicador, no dos capas superpuestas. */
+.nav-menu.js-listo .nav-link.active {
+  background-color: transparent;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nav-menu-indicador {
+    transition: none;
+  }
+}
+
+/* ===== DERECHA DEL HEADER: boton de tema + CTA de contacto =====
+
+   El CTA es un .btn-vermas de 40px en todo salvo el nombre: la clase es suya
+   porque lo marca menu-indicador.js como activo. Sin sombra de color: la
+   accion principal de la pagina es la del hero, no la del header, que esta
+   siempre a la vista y competiria con ella en cada pantalla. */
+
+.header-derecha {
+  margin-left: auto;
+}
+
+.btn-header-cta {
+  display: inline-flex;
+  align-items: center;
+  white-space: nowrap;
+  min-height: 40px;
+  padding: 0 var(--space-5);
+  border-radius: var(--radius-pill);
+  font-weight: var(--font-weight-semibold);
+  font-size: var(--font-size-sm);
+  line-height: var(--line-height-tight);
+  color: var(--color-acento-contraste);
+  background-color: var(--color-acento);
+  border: 1px solid var(--color-acento);
+  transition: background-color var(--duration-base) var(--ease-standard),
+    border-color var(--duration-base) var(--ease-standard),
+    opacity var(--duration-base) var(--ease-standard),
+    transform var(--duration-base) var(--ease-standard);
+}
+
+/* :focus-visible por lo mismo que el .nav-link de arriba: si no, el CTA se
+   queda con el color de hover desde que se lo toca hasta que se hace clic en
+   otra parte. */
+.btn-header-cta:hover,
+.btn-header-cta:focus-visible {
+  color: var(--color-acento-contraste);
+  background-color: var(--color-acento-hover);
+  border-color: var(--color-acento-hover);
+  transform: translateY(-1px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .btn-header-cta:hover,
+  .btn-header-cta:focus-visible {
+    transform: none;
+  }
+}
+
+/* En la propia pagina de contacto el CTA no tiene a donde llevarte: se marca
+   como la opcion activa del menu, un poco mas transparente en vez de solido. */
+.btn-header-cta.active {
+  opacity: 0.75;
+}
+
+/* ===== BOTON DE MODO CLARO / OSCURO =====
+
+   Vive en el header, a la izquierda del CTA de contacto. Es un boton fantasma
+   de icono: sin borde en reposo, para que la unica forma llena de la derecha
+   sea el CTA. Al pasar el mouse toma la misma pildora que el menu.
+
+   El markup trae los dos iconos (luna y sol) y aca se muestra uno solo: el del
+   modo al que se va a cambiar. La clase .es-oscuro la pone /skins/tema.js
+   cuando lo que se esta viendo es el modo oscuro — venga de la eleccion del
+   usuario o de la preferencia del sistema. */
+.boton-tema {
+  /* Los dos iconos ocupan la misma celda del grid, asi el boton no cambia de
+     tamaño al alternar y no hace falta position:absolute ni alto fijo. */
+  display: inline-grid;
+  grid-template-areas: "icono";
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  color: var(--header-texto);
+  background-color: transparent;
+  border: 0;
+  border-radius: 50%;
+  font-size: var(--font-size-sm);
+  transition: color var(--duration-fast) var(--ease-standard),
+    background-color var(--duration-fast) var(--ease-standard),
+    border-color var(--duration-fast) var(--ease-standard);
+}
+
+.boton-tema:hover,
+.boton-tema:focus-visible {
+  color: var(--header-activo);
+  background-color: var(--header-pildora);
+}
+
+.boton-tema .icono-tema {
+  grid-area: icono;
+}
+
+.boton-tema .icono-tema-claro {
+  display: none;
+}
+
+.boton-tema.es-oscuro .icono-tema-oscuro {
+  display: none;
+}
+
+.boton-tema.es-oscuro .icono-tema-claro {
+  display: block;
+}
+
+/* ===== PIE (partials/footer.php) =====
+   Cuatro columnas en escritorio: marca con su texto y redes, navegacion,
+   enlaces (si hay) y contacto; debajo, una franja con el copyright.
+
+   Ya no es fixed-bottom: va al final de la pagina, en el flujo. Los colores
+   son los tres del pie en la paleta (--footer-fondo, -texto y -enlace), mas
+   --color-texto para los titulos de columna, que son la unica jerarquia. */
+.sitio-pie {
+  background: var(--footer-fondo);
+  border-top: 1px solid var(--color-borde);
+  color: var(--footer-texto);
+  font-size: var(--font-size-sm);
+  line-height: var(--line-height-base);
+}
+
+.pie-cuerpo {
+  padding: var(--space-8) 0 var(--space-7);
+}
+
+.pie-logo {
+  display: inline-block;
+}
+
+.pie-logo img {
+  display: block;
+  height: 40px;
+  width: auto;
+}
+
+.pie-descripcion {
+  margin-top: var(--space-5);
+  max-width: 36ch;
+}
+
+.pie-descripcion p {
+  margin: 0 0 var(--space-2);
+}
+
+.pie-descripcion p:last-child {
+  margin-bottom: 0;
+}
+
+.pie-redes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin: var(--space-5) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.pie-redes:empty {
+  display: none;
+}
+
+.pie-redes a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border: 1px solid var(--color-borde);
+  border-radius: var(--radius-pill);
+  color: var(--footer-texto);
+  transition: color var(--duration-fast) var(--ease-standard),
+    border-color var(--duration-fast) var(--ease-standard),
+    background-color var(--duration-fast) var(--ease-standard);
+}
+
+.pie-redes a:hover,
+.pie-redes a:focus-visible {
+  color: var(--footer-enlace);
+  border-color: var(--footer-enlace);
+}
+
+.pie-titulo {
+  margin: 0 0 var(--space-4);
+  font-family: var(--font-texto);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--line-height-tight);
+  color: var(--color-texto);
+}
+
+.pie-lista {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.pie-lista li + li {
+  margin-top: var(--space-3);
+}
+
+.pie-lista a {
+  color: var(--footer-texto);
+  text-decoration: none;
+  transition: color var(--duration-fast) var(--ease-standard);
+}
+
+.pie-lista a:hover,
+.pie-lista a:focus-visible {
+  color: var(--footer-enlace);
+  text-decoration: underline;
+}
+
+/* Icono y texto en dos columnas: una direccion que baja de linea queda
+   alineada con su propio comienzo y no debajo del icono. */
+.pie-contacto li {
+  display: grid;
+  grid-template-columns: var(--space-5) 1fr;
+  align-items: baseline;
+  gap: var(--space-2);
+}
+
+.pie-contacto i {
+  color: var(--footer-enlace);
+  font-size: var(--font-size-xs);
+  text-align: center;
+}
+
+.pie-contacto a {
+  overflow-wrap: anywhere;
+}
+
+.pie-base {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-5);
+  padding: var(--space-5) 0;
+  border-top: 1px solid var(--color-borde);
+  font-size: var(--font-size-xs);
+}
+
+.pie-base p {
+  margin: 0;
+}
+
+.pie-base a {
+  color: var(--footer-enlace);
+  font-weight: var(--font-weight-medium);
+}
+
+@media (max-width: 767.98px) {
+  .pie-cuerpo {
+    padding: var(--space-7) 0 var(--space-6);
+  }
+}
+
+/* Los botones flotantes (WhatsApp) ya no tienen un pie fijo debajo: en el
+   ultimo tramo de la pagina se apoyarian sobre la franja del copyright. Se
+   le deja a la franja lugar a la derecha para que no queden encima. */
+@media (max-width: 575.98px) {
+  .pie-base {
+    flex-direction: column;
+    padding-right: calc(var(--space-8) + var(--space-3));
+  }
+}
+
+@media (max-width: 991.98px) {
+
+  /* En movil el menu queda vertical y esto pasa a la fila de abajo: separarlo
+     con una linea, igual que antes hacian los iconos de redes. */
+  .header-derecha {
+    margin-left: 0;
+    border-top: 1px solid var(--color-borde);
+    margin-top: var(--space-2);
+    padding-top: var(--space-3);
+  }
+
+  /* El navbar ya no tiene padding vertical (ver .global-navbar): sin esto, el
+     menu desplegado terminaria pegado al borde inferior del header. */
+  .global-navbar .navbar-collapse {
+    padding-bottom: var(--space-3);
+  }
+}
+
+
+/* ===== BOTONES FLOTANTES (partials/adicionales.php) ===== */
+/* Columna fija abajo a la derecha. */
+/* Flotan de verdad sobre el contenido, asi que son de los pocos elementos que
+   se ganan la sombra grande de la escala. */
+.floating-btn {
+  position: fixed;
+  right: var(--space-5);
+  bottom: var(--space-5);
+  z-index: 1040;
+  display: flex;
+  flex-direction: column-reverse;
+  align-items: flex-end;
+  gap: var(--space-3);
+  pointer-events: none;
+}
+
+/* Antes era vidrio esmerilado con blancos fijos: sobre una foto clara el
+   boton desaparecia, y en modo oscuro un velo blanco al 18% quedaba como una
+   mancha. Ahora es una caja opaca de la paleta, que es ademas lo que hace que
+   el icono se lea siempre igual. */
+.floating-btn>a {
+  pointer-events: auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-width: 56px;
+  min-height: 56px;
+  padding: 0 var(--space-4);
+  border-radius: var(--radius-pill);
+  background-color: var(--color-fondo-alterno);
+  border: 1px solid var(--color-borde);
+  color: var(--color-texto);
+  font-weight: var(--font-weight-semibold);
+  font-size: var(--font-size-sm);
+  line-height: var(--line-height-tight);
+  text-decoration: none;
+  box-shadow: var(--shadow-lg);
+  transition: border-color var(--duration-fast) var(--ease-standard),
+    background-color var(--duration-fast) var(--ease-standard);
+}
+
+/* Tinte opcional con el color cargado en el admin. Va como borde y no como
+   velo encima del fondo: asi el color se ve igual de nitido en los dos modos
+   en vez de mezclarse con el blanco o el negro de abajo. */
+.floating-btn>a[style*="--boton-flotante-tinte"] {
+  border-color: var(--boton-flotante-tinte);
+}
+
+.floating-btn>a:hover,
+.floating-btn>a:focus-visible {
+  color: var(--color-texto);
+  background-color: var(--color-fondo);
+  border-color: var(--color-acento);
+}
+
+.floating-btn>a span {
+  white-space: nowrap;
+}
+
+.floating-btn>a img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  flex-shrink: 0;
+}
+
+/* Solo icono (sin texto): boton circular, icono a maximo tamaño. */
+.floating-btn>a:not(:has(span)) {
+  width: 56px;
+  padding: 0;
+}
+
+
+
+@media (max-width: 767.98px) {
+  .floating-btn {
+    right: var(--space-3);
+    bottom: var(--space-3);
+    gap: var(--space-2);
+  }
+
+  .floating-btn>a {
+    min-width: 52px;
+    min-height: 52px;
+    padding: 0 var(--space-3);
+    font-size: var(--font-size-sm);
+  }
+
+  .floating-btn>a:not(:has(span)) {
+    width: 52px;
+  }
+
+  .floating-btn>a img {
+    width: 28px;
+    height: 28px;
+  }
+
+  .floating-btn>a:not(:has(span)) img {
+    width: 32px;
+    height: 32px;
+  }
+}
+
+/* ===== BANNER PRINCIPAL — Full width sticky ===== */
+.slider-principal {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  width: 100vw;
+  max-width: 100vw;
+  margin-left: calc(50% - 50vw);
+  margin-right: calc(50% - 50vw);
+  overflow: hidden;
+}
+
+.slider-principal .carousel,
+.slider-principal .carousel-inner,
+.slider-principal .carousel-item,
+.slider-principal .fondo-imagen,
+.slider-principal .fondo-imagen-responsive,
+.slider-principal .fondo-video-youtube,
+.slider-principal .banner-video-youtube {
+  width: 100%;
+}
+
+.slider-principal .fondo-imagen img,
+.slider-principal .fondo-imagen-responsive img {
+  width: 100%;
+  height: auto;
+  object-fit: cover;
+}
+
+/* ===== BANNER INTERNAS — Estilos específicos =====
+   A diferencia del principal, este banner es una franja de alto fijo: el
+   contenido de la pagina empieza siempre a la misma altura sin importar que
+   imagen cargo el administrador ni cuantos slides haya. */
+.slider-internas {
+  /* Un solo valor gobierna el alto de toda la franja; el resto de las reglas
+     solo lo leen. Para cambiar la altura se toca aca (o el override de cada
+     breakpoint mas abajo) y nada mas.
+     clamp() lo hace responsive sin media queries en el rango intermedio: crece
+     con el ancho de la ventana pero nunca baja de 220px ni pasa de 400px. */
+  --banner-internas-alto: clamp(220px, 24vw, 400px);
+  width: 100vw;
+  max-width: 100vw;
+  margin-left: calc(50% - 50vw);
+  margin-right: calc(50% - 50vw);
+  overflow: hidden;
+  position: relative;
+}
+
+/* Toda la cadena carousel → item → contenedor de imagen tiene que medir lo
+   mismo: si un solo eslabon queda en alto automatico, la franja vuelve a
+   depender del alto del archivo subido. */
+.slider-internas .carousel,
+.slider-internas .carousel-inner,
+.slider-internas .carousel-item,
+.slider-internas .fondo-imagen,
+.slider-internas .fondo-imagen-responsive,
+.slider-internas .fondo-video-youtube,
+.slider-internas .banner-video-youtube {
+  width: 100%;
+  height: var(--banner-internas-alto);
+}
+
+/* La imagen llena la franja y se recorta por el centro. Antes iba con
+   height:auto, y con alto automatico object-fit no hace nada: el alto lo
+   terminaba decidiendo la proporcion del archivo. */
+.slider-internas .fondo-imagen img,
+.slider-internas .fondo-imagen-responsive img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+}
+
+/* Carousel controls mejorados para internas.
+   Los blancos y negros de aca abajo no salen de la paleta a proposito: van
+   encima de las fotos del banner, donde lo unico que garantiza que se vean es
+   el contraste contra la imagen, no el color de marca. */
+.slider-internas .carousel-control-prev,
+.slider-internas .carousel-control-next {
+  width: 44px;
+  height: 44px;
+  top: 50%;
+  transform: translateY(-50%);
+  background: rgba(0, 0, 0, 0.4);
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.5);
+  transition: background-color var(--duration-fast) var(--ease-standard),
+    border-color var(--duration-fast) var(--ease-standard);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.slider-internas .carousel-control-prev {
+  left: var(--space-4);
+}
+
+.slider-internas .carousel-control-next {
+  right: var(--space-4);
+}
+
+/* Solo cambia el contraste. Antes ademas crecia un 10%: un control de
+   navegacion que se agranda al acercarsele es movimiento sin informacion. */
+.slider-internas .carousel-control-prev:hover,
+.slider-internas .carousel-control-next:hover {
+  background: rgba(0, 0, 0, 0.65);
+  border-color: #ffffff;
+}
+
+.slider-internas .carousel-control-prev-icon,
+.slider-internas .carousel-control-next-icon {
+  width: 20px;
+  height: 20px;
+  background-size: 100%;
+  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.2));
+}
+
+/* Indicadores de carousel (dots) — internas */
+.slider-internas .carousel-indicators {
+  position: absolute;
+  bottom: var(--space-4);
+  left: 50%;
+  transform: translateX(-50%);
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+}
+
+.slider-internas .carousel-indicators [data-bs-target] {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.5);
+  border: none;
+  cursor: pointer;
+  transition: background-color var(--duration-fast) var(--ease-standard),
+    opacity var(--duration-fast) var(--ease-standard);
+  opacity: 0.7;
+}
+
+/* El punto activo se distingue por opacidad y contraste, sin agrandarse: una
+   fila de puntos donde uno mide distinto se lee como un error de alineacion. */
+.slider-internas .carousel-indicators .active,
+.slider-internas .carousel-indicators [data-bs-target]:hover {
+  background: #ffffff;
+  opacity: 1;
+}
+
+/* Enlaces del banner internas */
+.slider-internas .carousel-item a {
+  display: block;
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+
+/* Ajustes responsivos para bannerinternas */
+@media (max-width: 767.98px) {
+
+  /* Debajo de 768px entra la imagen responsive, que suele ser mas vertical que
+     la de escritorio, asi que la franja se define aparte y no por el clamp. */
+  .slider-internas {
+    --banner-internas-alto: 240px;
+  }
+
+  .slider-internas .carousel-control-prev,
+  .slider-internas .carousel-control-next {
+    width: 40px;
+    height: 40px;
+  }
+
+  .slider-internas .carousel-control-prev {
+    left: var(--space-2);
+  }
+
+  .slider-internas .carousel-control-next {
+    right: var(--space-2);
+  }
+
+  .slider-internas .carousel-indicators {
+    bottom: var(--space-3);
+    gap: var(--space-2);
+  }
+}
+
+@media (max-width: 575.98px) {
+  .slider-internas {
+    --banner-internas-alto: 190px;
+  }
+
+  .slider-internas .carousel-control-prev,
+  .slider-internas .carousel-control-next {
+    width: 36px;
+    height: 36px;
+  }
+
+  .slider-internas .carousel-indicators {
+    bottom: var(--space-2);
+    gap: var(--space-1);
+  }
+}
+
+/* ===== PAGINA DE CONTACTO (page/Views/contacto) =====
+
+   Dos paneles: a la izquierda los datos del sitio sobre el color de marca, a
+   la derecha el formulario sobre una caja clara. Todo cuelga de la paleta, asi
+   que cambiar la marca en el administrador repinta tambien esta pagina.
+
+   --cnt-on-brand es el color de lo que va ENCIMA del panel de marca. Donde
+   antes habia un rgba(255, 255, 255, .78) para bajarle el peso a un texto,
+   ahora va color-mix sobre ese mismo color, precedido de la version opaca:
+   un navegador que no entienda color-mix se queda con la primera y el texto
+   sigue siendo legible, solo que sin el matiz.
+
+   El panel de marca ya no lleva los dos circulos translucidos que tenia de
+   fondo: eran decoracion sin funcion, del tipo que hace que un bloque de
+   color se lea como plantilla. Un bloque de color plano es mas serio y ademas
+   deja que el texto sea lo unico que se mira. */
+.cnt-wrap {
+  --cnt-brand: var(--color-acento);
+  --cnt-brand-hover: var(--color-acento-hover);
+  --cnt-on-brand: var(--color-acento-contraste);
+  --cnt-text: var(--color-texto);
+  --cnt-text-soft: var(--color-texto-suave);
+  --cnt-border: var(--color-borde);
+  --cnt-error: #c0392b;
+}
+
+.cnt-section {
+  display: grid;
+  grid-template-columns: 1fr 1.4fr;
+  min-height: 520px;
+}
+
+/* ── Panel izquierdo ── */
+.cnt-left {
+  background: var(--cnt-brand);
+  color: var(--cnt-on-brand);
+  padding: var(--space-8) var(--space-7);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  position: relative;
+  overflow: hidden;
+}
+
+/* Contenido del editor (Informacion Contacto, en el panel de administracion).
+   Se fuerza el color heredado porque el editor guarda parrafos con estilos
+   pensados para fondo claro y aca el fondo es la marca. */
+.cnt-left-info {
+  margin-bottom: var(--space-7);
+  position: relative;
+  z-index: 1;
+}
+
+.cnt-left-info * {
+  color: inherit;
+}
+
+.cnt-left-info h1,
+.cnt-left-info h2,
+.cnt-left-info h3 {
+  font-size: var(--font-size-xl);
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--line-height-tight);
+  letter-spacing: -0.01em;
+  margin: 0 0 var(--space-4);
+}
+
+.cnt-left-info p {
+  font-size: var(--font-size-base);
+  color: var(--cnt-on-brand);
+  color: color-mix(in srgb, var(--cnt-on-brand) 78%, transparent);
+  line-height: var(--line-height-relaxed);
+  max-width: 38ch;
+  margin: 0 0 var(--space-2);
+}
+
+.cnt-info-list {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.cnt-info-item {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  font-size: var(--font-size-sm);
+  color: var(--cnt-on-brand);
+  color: color-mix(in srgb, var(--cnt-on-brand) 82%, transparent);
+  line-height: var(--line-height-base);
+}
+
+/* Cuadrado de esquinas suaves y no circulo: es un icono de dato, no un avatar
+   ni un boton. Ese es todo el criterio para elegir el radio de un icono. */
+.cnt-info-icon {
+  width: 32px;
+  height: 32px;
+  border-radius: var(--radius-sm);
+  background: rgba(255, 255, 255, 0.16);
+  background: color-mix(in srgb, var(--cnt-on-brand) 16%, transparent);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  color: var(--cnt-on-brand);
+  font-size: var(--font-size-xs);
+}
+
+.cnt-info-link {
+  color: var(--cnt-on-brand);
+  color: color-mix(in srgb, var(--cnt-on-brand) 82%, transparent);
+  text-decoration: none;
+  font-variant-numeric: tabular-nums;
+  transition: color var(--duration-fast) var(--ease-standard);
+}
+
+.cnt-info-link:hover,
+.cnt-info-link:focus {
+  color: var(--cnt-on-brand);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* ── Panel derecho (formulario) ── */
+.cnt-right {
+  background: var(--color-fondo-alterno);
+  padding: var(--space-8) var(--space-8);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.cnt-form-header {
+  margin-bottom: var(--space-7);
+}
+
+/* El titulo va solo. Antes lo precedia un "FORMULARIO DE CONTACTO" en
+   mayusculas sostenidas y con letter-spacing: no aportaba nada que el titulo
+   de abajo no dijera, y es la primera seña de plantilla que se nota. */
+.cnt-form-title {
+  font-size: var(--font-size-xl);
+  font-weight: var(--font-weight-semibold);
+  color: var(--cnt-text);
+  margin: 0;
+  line-height: var(--line-height-tight);
+  letter-spacing: -0.01em;
+}
+
+.cnt-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+}
+
+.cnt-form-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-5);
+}
+
+/* Honeypot: fuera de la pantalla y no display:none, porque los bots que miran
+   el CSS descartan lo que esta oculto y volverian a pasar el filtro. */
+.cnt-honeypot {
+  position: absolute;
+  left: -9999px;
+  top: -9999px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+
+.cnt-field {
+  position: relative;
+}
+
+.cnt-field input,
+.cnt-field textarea {
+  width: 100%;
+  border: none;
+  border-bottom: 1px solid var(--cnt-border);
+  padding: var(--space-2) 0;
+  font-size: var(--font-size-base);
+  color: var(--cnt-text);
+  background: transparent;
+  outline: none;
+  transition: border-color var(--duration-fast) var(--ease-standard);
+  resize: none;
+}
+
+.cnt-field textarea {
+  min-height: 110px;
+}
+
+.cnt-field input:focus,
+.cnt-field textarea:focus {
+  border-bottom-color: var(--cnt-brand);
+}
+
+/* El campo tiene su propio anillo de foco: como el borde de abajo ya cambia
+   de color, el outline general del sitio se apagaria contra el subrayado.
+   :focus-visible, asi que solo aparece al tabular. */
+.cnt-field input:focus-visible,
+.cnt-field textarea:focus-visible {
+  outline: none;
+  box-shadow: 0 1px 0 0 var(--cnt-brand);
+}
+
+.cnt-field label {
+  position: absolute;
+  top: var(--space-2);
+  left: 0;
+  font-size: var(--font-size-sm);
+  color: var(--cnt-text-soft);
+  pointer-events: none;
+  transition: top var(--duration-fast) var(--ease-standard),
+    font-size var(--duration-fast) var(--ease-standard),
+    color var(--duration-fast) var(--ease-standard);
+}
+
+/* La etiqueta sube cuando el campo tiene foco o contenido. Depende de que el
+   input lleve placeholder=" " (un espacio): sin el, :placeholder-shown nunca
+   es falso y la etiqueta se queda encima del texto escrito.
+
+   Arriba queda en minusculas. Antes se convertia en una etiqueta en
+   mayusculas con letter-spacing, que es el mismo recurso del eyebrow: llama
+   la atencion sobre el nombre del campo, que es lo que menos importa una vez
+   que el campo esta lleno. */
+.cnt-field input:focus~label,
+.cnt-field input:not(:placeholder-shown)~label,
+.cnt-field textarea:focus~label,
+.cnt-field textarea:not(:placeholder-shown)~label {
+  top: calc(var(--space-4) * -1);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-medium);
+  color: var(--cnt-text-soft);
+}
+
+.cnt-field input:focus~label,
+.cnt-field textarea:focus~label {
+  color: var(--cnt-brand);
+}
+
+.cnt-field-line {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 0;
+  height: 1px;
+  background: var(--cnt-brand);
+  transition: width var(--duration-base) var(--ease-standard);
+}
+
+.cnt-field input:focus~.cnt-field-line,
+.cnt-field textarea:focus~.cnt-field-line {
+  width: 100%;
+}
+
+.cnt-required {
+  color: var(--cnt-brand);
+  font-size: var(--font-size-xs);
+  vertical-align: super;
+}
+
+.cnt-submit-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-5);
+  margin-top: var(--space-2);
+}
+
+/* Es el mismo boton que .btn-vermas-principal: mismo alto, misma pildora,
+   mismo peso. Sin el halo: va al pie de un formulario, no en una seccion.
+   Antes iba en mayusculas sostenidas con letter-spacing y una flecha al final,
+   los tres tics que DESIGN.md marca; y era ademas el unico boton del sitio con
+   esa forma, asi que el sitio tenia dos botones principales distintos. */
+.cnt-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  background: var(--cnt-brand);
+  color: var(--cnt-on-brand);
+  border: 1px solid var(--cnt-brand);
+  min-height: 48px;
+  padding: 0 var(--space-5);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--line-height-tight);
+  cursor: pointer;
+  border-radius: var(--radius-pill);
+  transition: background-color var(--duration-base) var(--ease-standard),
+    border-color var(--duration-base) var(--ease-standard),
+    transform var(--duration-base) var(--ease-standard);
+}
+
+.cnt-btn:hover {
+  background: var(--cnt-brand-hover);
+  border-color: var(--cnt-brand-hover);
+  color: var(--cnt-on-brand);
+}
+
+.cnt-btn:hover:not(:disabled) {
+  transform: translateY(-1px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cnt-btn:hover:not(:disabled) {
+    transform: none;
+  }
+}
+
+.cnt-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.cnt-btn-spinner {
+  display: none;
+  width: 14px;
+  height: 14px;
+  border: 2px solid color-mix(in srgb, var(--cnt-on-brand) 35%, transparent);
+  border-top-color: var(--cnt-on-brand);
+  border-radius: 50%;
+  animation: cntSpin 0.6s linear infinite;
+}
+
+@keyframes cntSpin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.cnt-btn.loading .cnt-btn-spinner {
+  display: inline-block;
+}
+
+.cnt-btn.loading .cnt-btn-text {
+  opacity: 0.6;
+}
+
+.cnt-error-msg {
+  display: none;
+  font-size: var(--font-size-sm);
+  color: var(--cnt-error);
+}
+
+.cnt-alert {
+  display: none;
+  align-items: flex-start;
+  gap: var(--space-3);
+  margin-top: var(--space-4);
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-md);
+  font-size: var(--font-size-sm);
+  line-height: var(--line-height-base);
+}
+
+.cnt-alert.visible {
+  display: flex;
+}
+
+.cnt-alert-icon {
+  flex-shrink: 0;
+  margin-top: 2px;
+  font-size: var(--font-size-sm);
+}
+
+.cnt-alert-error {
+  background: rgba(192, 57, 43, 0.08);
+  border: 1px solid rgba(192, 57, 43, 0.28);
+  color: var(--cnt-error);
+}
+
+/* ── Confirmacion de envio ──
+   Esta si es una animacion con proposito: responde a una accion del visitante
+   (mandar el formulario) y marca que la pantalla cambio de estado. */
+.cnt-success {
+  display: none;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-5);
+  opacity: 0;
+  transform: translateY(8px);
+  transition: opacity var(--duration-base) var(--ease-standard),
+    transform var(--duration-base) var(--ease-standard);
+}
+
+.cnt-success.visible {
+  opacity: 1;
+  transform: none;
+}
+
+.cnt-success-icon {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: var(--cnt-brand);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--cnt-on-brand);
+  font-size: var(--font-size-md);
+}
+
+.cnt-success-title {
+  font-size: var(--font-size-lg);
+  font-weight: var(--font-weight-semibold);
+  color: var(--cnt-text);
+  margin: 0;
+}
+
+.cnt-success-text {
+  font-size: var(--font-size-base);
+  color: var(--cnt-text-soft);
+  line-height: var(--line-height-relaxed);
+  max-width: 42ch;
+  margin: 0;
+}
+
+.cnt-success-back {
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-semibold);
+  color: var(--cnt-brand);
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  margin-top: var(--space-2);
+}
+
+.cnt-success-back:hover {
+  color: var(--cnt-brand-hover);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* ── Aceptacion de politicas ── */
+.cnt-check-row {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.cnt-check-label {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  cursor: pointer;
+  user-select: none;
+}
+
+/* El checkbox nativo se oculta pero sigue en el flujo del formulario: es el
+   que guarda el estado y el que recibe el foco del teclado. */
+.cnt-check-input {
+  position: absolute;
+  opacity: 0;
+  width: 0;
+  height: 0;
+}
+
+.cnt-check-box {
+  flex-shrink: 0;
+  width: 18px;
+  height: 18px;
+  border: 1px solid var(--cnt-border);
+  border-radius: var(--radius-sm);
+  background: transparent;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background-color var(--duration-fast) var(--ease-standard),
+    border-color var(--duration-fast) var(--ease-standard);
+}
+
+.cnt-check-input:checked~.cnt-check-box {
+  background: var(--cnt-brand);
+  border-color: var(--cnt-brand);
+}
+
+/* El foco de este control tiene que dibujarse sobre la caja falsa: el input
+   real esta oculto, asi que el outline general del sitio no se veria. */
+.cnt-check-input:focus-visible~.cnt-check-box {
+  outline: 2px solid var(--color-acento);
+  outline-offset: 2px;
+}
+
+/* El "tick" es media caja rotada 45 grados: dos bordes de un cuadrado. */
+.cnt-check-input:checked~.cnt-check-box::after {
+  content: '';
+  display: block;
+  width: 4px;
+  height: 8px;
+  border: 2px solid var(--cnt-on-brand);
+  border-top: none;
+  border-left: none;
+  transform: rotate(45deg) translateY(-1px);
+}
+
+.cnt-check-text {
+  font-size: var(--font-size-sm);
+  color: var(--cnt-text-soft);
+  line-height: var(--line-height-base);
+}
+
+.cnt-policy-link {
+  background: none;
+  border: none;
+  padding: 0;
+  font: inherit;
+  color: var(--cnt-brand);
+  font-weight: var(--font-weight-semibold);
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.cnt-policy-link:hover {
+  color: var(--cnt-brand-hover);
+}
+
+.cnt-check-error {
+  margin-left: var(--space-6);
+}
+
+/* ── Modal de politicas ──
+   Flota de verdad sobre la pagina, asi que es de los pocos elementos que usan
+   la sombra grande de la escala. */
+.cnt-modal-overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.55);
+  z-index: 1050;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-5);
+}
+
+.cnt-modal-overlay.active {
+  display: flex;
+}
+
+.cnt-modal {
+  background: var(--color-fondo-alterno);
+  border-radius: var(--radius-lg);
+  max-width: 640px;
+  width: 100%;
+  max-height: 85vh;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  box-shadow: var(--shadow-lg);
+  animation: cntModalIn var(--duration-base) var(--ease-standard);
+}
+
+@keyframes cntModalIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.cnt-modal-close {
+  position: absolute;
+  top: var(--space-4);
+  right: var(--space-4);
+  background: none;
+  border: none;
+  font-size: var(--font-size-base);
+  color: var(--cnt-text-soft);
+  cursor: pointer;
+  padding: var(--space-1) var(--space-2);
+  line-height: 1;
+  transition: color var(--duration-fast) var(--ease-standard);
+}
+
+.cnt-modal-close:hover {
+  color: var(--cnt-text);
+}
+
+.cnt-modal-title {
+  font-size: var(--font-size-lg);
+  font-weight: var(--font-weight-semibold);
+  color: var(--cnt-text);
+  margin: 0;
+  padding: var(--space-6) var(--space-8) var(--space-4) var(--space-6);
+  border-bottom: 1px solid var(--cnt-border);
+}
+
+.cnt-modal-body {
+  flex: 1;
+  overflow-y: auto;
+  padding: var(--space-5) var(--space-6);
+  font-size: var(--font-size-base);
+  color: var(--cnt-text-soft);
+  line-height: var(--line-height-relaxed);
+}
+
+.cnt-modal-body p {
+  margin: 0 0 var(--space-3);
+}
+
+.cnt-modal-body p:last-child {
+  margin-bottom: 0;
+}
+
+.cnt-modal-footer {
+  padding: var(--space-5) var(--space-6);
+  border-top: 1px solid var(--cnt-border);
+  display: flex;
+  justify-content: flex-end;
+}
+
+/* ── Responsive ──
+   El corte iba en 900px, que no era ninguno de los tres breakpoints fijados.
+   768px es el escalon de tablet y es donde la columna del formulario empieza
+   a quedar angosta de verdad. */
+@media (max-width: 767.98px) {
+  .cnt-section {
+    grid-template-columns: 1fr;
+    min-height: 0;
+  }
+
+  .cnt-left,
+  .cnt-right {
+    padding: var(--space-7) var(--space-6);
+  }
+
+  .cnt-left-info h1,
+  .cnt-left-info h2,
+  .cnt-left-info h3 {
+    font-size: var(--font-size-lg);
+  }
+
+  .cnt-form-row {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 575.98px) {
+
+  .cnt-left,
+  .cnt-right {
+    padding: var(--space-6) var(--space-5);
+  }
+
+  .cnt-form-title {
+    font-size: var(--font-size-lg);
+  }
+
+  .cnt-modal-title {
+    padding: var(--space-5) var(--space-7) var(--space-3) var(--space-5);
+    font-size: var(--font-size-md);
+  }
+
+  .cnt-modal-body,
+  .cnt-modal-footer {
+    padding: var(--space-4) var(--space-5);
+  }
+}
+
+/* ===== MOVIMIENTO REDUCIDO =====
+   Todo lo que anima en esta hoja se apaga de una sola vez. Las transiciones de
+   color se dejan: no son movimiento y son las que avisan que un boton
+   respondio al mouse. */
+@media (prefers-reduced-motion: reduce) {
+
+  /* El salto a un ancla pasa a ser instantaneo. scroll-padding-top se queda:
+     no es movimiento, es donde aterriza — sin el, la seccion queda tapada por
+     el header. */
+  html {
+    scroll-behavior: auto;
+  }
+
+  .cnt-success,
+  .cnt-field label,
+  .cnt-field-line {
+    transition: none;
+  }
+
+  .cnt-modal {
+    animation: none;
+  }
+
+  .cnt-btn-spinner {
+    animation-duration: 1.5s;
+  }
+}
+
+
+/* ===== PESOS DE FUENTE DEL EDITOR =====
+   Los aplica el desplegable "Estilos" del editor del panel, como <span
+   class="peso-N">. Van al final del archivo a proposito: ante igual
+   especificidad tienen que ganarle a la regla del elemento que envuelven.
+   Existen tambien en skins/administracion/css/global.css, bajo .ck-content,
+   para que el editor muestre lo mismo que el sitio. */
+.peso-300 { font-weight: 300; }
+.peso-400 { font-weight: 400; }
+.peso-500 { font-weight: 500; }
+.peso-600 { font-weight: 600; }
+.peso-700 { font-weight: 700; }
+.peso-800 { font-weight: 800; }
+.peso-900 { font-weight: 900; }

@@ -1,0 +1,53 @@
+/* Pantallas de administración (README §6.7): empresas, usuarios, roles, cargos, formatos y auditoría. */
+@layer pages {
+  /* Formularios de 12 columnas del constructor de formatos */
+  #errores:empty { display: none; }
+  .fgrid--rule { padding-bottom: var(--s-3); border-bottom: 1px solid var(--line); }
+  .fgrid .check { min-height: var(--control-h); }
+  details.acc--campo { box-shadow: none; background: var(--surface-2); }
+  details.acc--campo[open] { background: var(--surface); }
+  details.acc--campo > summary { min-height: 44px; padding-inline: var(--s-4); }
+  details.acc--campo > :not(summary) { padding: var(--s-4); }
+  #constructor > .btn { justify-self: start; }
+  #constructor .card > .btn { justify-self: start; }
+
+  /* Listas pequeñas dentro de tarjetas */
+  .area-list { display: grid; margin-top: var(--s-4); }
+  .area-list li { display: flex; align-items: center; gap: var(--s-2); min-height: 44px; border-top: 1px solid var(--line); font-size: var(--fs-ui);
+    & > span:first-child { flex: 1; min-width: 0; }
+    & form { display: contents; } }
+  .search-inline + .area-list, .card__head + .search-inline { margin-top: 0; }
+  .people .person form { display: contents; }
+
+  /* Roles: permisos en columnas */
+  .checks { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: var(--s-2) var(--s-6); }
+  .checks .check { align-items: flex-start; min-height: 28px; line-height: 20px; & input { margin-top: 2px; } }
+  .acc__side { margin-left: auto; white-space: nowrap; font-weight: 500; }
+  details.acc > summary:has(.acc__side)::after { margin-left: var(--s-3); }
+
+  /* Tablas con grupos y fila nueva */
+  .tabla tbody tr.tabla__grupo th { height: 40px; padding: 0 var(--s-4); background: var(--surface-2); border-bottom: 1px solid var(--line);
+    font-size: 12px; font-weight: 600; color: var(--muted); text-align: left; }
+  .tabla tbody tr.tabla__nueva td { background: var(--surface-2); }
+  .tabla td .control { min-width: 160px; }
+  .check--danger input { accent-color: var(--danger); }
+  .control--multi { height: auto; min-height: 160px; padding: var(--s-1); & option { padding: 6px var(--s-2); border-radius: var(--r-sm); } }
+
+  .sticky-actions { position: sticky; bottom: 0; z-index: 2; padding: var(--s-3) 0; background: var(--bg); border-top: 1px solid var(--line); }
+
+  .table-head > .filters { flex: 1; }
+  .person__text > span { white-space: nowrap; }
+
+  /* Auditoría */
+  .tabla--log td { vertical-align: top; padding-block: var(--s-3); }
+  .code--action { color: var(--ink); font-size: 12.5px; }
+  .diff > summary { cursor: pointer; color: var(--cian); font-size: var(--fs-label); font-weight: 600; width: fit-content; }
+  .diff dl { display: grid; gap: var(--s-1); margin-top: var(--s-2); max-width: 56ch; font-size: var(--fs-meta); }
+  .diff dt { font-size: 12px; color: var(--muted); }
+  .diff dd { overflow-wrap: anywhere; color: var(--ink); }
+  .diff del { color: var(--danger); background: var(--danger-50); text-decoration-thickness: 1px; padding: 0 2px; border-radius: 3px; }
+  .diff ins { color: var(--ok); background: var(--ok-50); text-decoration: none; padding: 0 2px; border-radius: 3px; }
+
+  .bullets { display: grid; gap: var(--s-1); padding-left: var(--s-5); list-style: disc; font-size: var(--fs-label);
+    & code { font-family: var(--font-mono); font-size: 12px; padding: 1px 4px; border-radius: 4px; background: var(--surface-2); } }
+}

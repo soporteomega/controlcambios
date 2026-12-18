@@ -1,0 +1,56 @@
+/* Alertas en línea, toasts, modales y skeletons (README §5). */
+@layer components {
+  /* Alerta en línea (Core_Model_Ui::aviso) */
+  .aviso {
+    --a-fg: var(--info);
+    display: flex; align-items: flex-start; gap: var(--s-3);
+    padding: var(--s-3) var(--s-4); border: 1px solid var(--line); border-radius: var(--r-md);
+    background: var(--surface); color: var(--ink); font-size: var(--fs-ui); line-height: 20px; overflow-wrap: anywhere;
+    & > .icono { margin-top: 1px; color: var(--a-fg); }
+    & > div { white-space: normal; }
+    & a { color: inherit; font-weight: 600; }
+  }
+  .aviso--ok { --a-fg: var(--ok); }
+  .aviso--warn { --a-fg: var(--st-con_observaciones); background: var(--gray-50); }
+  .aviso--error { --a-fg: var(--danger); background: var(--danger-50); border-color: transparent; }
+
+  /* Toasts: abajo a la derecha, 360 px, el color va en el icono */
+  .toasts { position: fixed; right: var(--s-6); bottom: var(--s-6); z-index: 90; display: grid; gap: var(--s-2); width: min(360px, calc(100vw - 32px)); }
+  .toast, .toasts > .aviso {
+    display: flex; align-items: flex-start; gap: var(--s-3); padding: var(--s-3) var(--s-4);
+    border: 1px solid var(--line); border-radius: var(--r-md);
+    background: var(--surface); color: var(--ink); box-shadow: var(--sh-3); font-size: var(--fs-ui);
+    animation: toast-in var(--t-slow) var(--ease) both;
+  }
+  .toasts > .aviso--error { border-color: var(--line); background: var(--surface); }
+  .toast .icono { margin-top: 1px; }
+  .toast--ok .icono { color: var(--ok); } .toast--error .icono { color: var(--danger); } .toast--warn .icono { color: var(--warn); }
+  .toast__text { flex: 1; }
+  .toast__accion { flex: none; margin: -2px 0 0; padding: 2px var(--s-2); border-radius: var(--r-sm); font-weight: 600; color: var(--cian); &:hover { background: var(--blue-50); } &:focus-visible { box-shadow: var(--ring); outline: none; } }
+  .toast__close { display: grid; place-items: center; width: 24px; height: 24px; margin: -2px -6px 0 0; border-radius: var(--r-sm); color: var(--muted); &:hover { background: var(--gray-50); color: var(--ink); } }
+  .toast[data-saliendo] { animation: toast-out var(--t) var(--ease) both; }
+  @keyframes toast-in { from { opacity: 0; transform: translateY(12px); } }
+  @keyframes toast-out { to { opacity: 0; transform: translateX(16px); } }
+
+  /* Modales con <dialog> */
+  dialog {
+    width: min(560px, calc(100vw - 32px)); max-height: calc(100dvh - 48px); margin: auto; padding: 0;
+    border: 1px solid var(--line); border-radius: var(--r-lg); background: var(--surface); color: var(--ink); box-shadow: var(--sh-3);
+    overflow: auto;
+    &::backdrop { background: var(--overlay); }
+    &[open] { animation: modal-in var(--t-slow) var(--ease); }
+    &[open]::backdrop { animation: fade-in var(--t) var(--ease); }
+    & > form, & > .modal { display: grid; gap: var(--s-4); padding: var(--s-6); }
+    & h2 { font-size: 18px; line-height: 26px; }
+  }
+  .modal__actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: var(--s-2); padding-top: var(--s-2); }
+  .modal__head { display: grid; gap: var(--s-1); }
+  .modal__head p { color: var(--muted); font-size: var(--fs-label); }
+  @keyframes modal-in { from { opacity: 0; transform: translateY(8px); } }
+
+  /* Carga: bloques grises que se atenúan */
+  .skeleton { border-radius: var(--r-sm); background: var(--gray-100); min-height: 12px; animation: cargando 1.2s ease-in-out infinite alternate; }
+  .skeleton--row { height: 52px; margin: var(--s-2) var(--s-6); border-radius: var(--r-md); }
+  .skeleton--line { height: 12px; width: 60%; }
+  @keyframes cargando { to { opacity: .45; } }
+}

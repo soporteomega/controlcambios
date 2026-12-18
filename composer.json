@@ -1,0 +1,17 @@
+{
+    "name": "carlosalbertorodriguezlaiton/framework",
+    "authors": [
+        {
+            "name": "Carlos Rodriguez",
+            "email": "desarrollo4@omegawebsystems.com"
+        }
+    ],
+    "require": {
+        "phpmailer/phpmailer": "^7.0",
+        "dompdf/dompdf": "^3.1"
+    },
+    "require-dev": {
+        "squizlabs/php_codesniffer": "*",
+        "phpunit/phpunit": "^11"
+    }
+}

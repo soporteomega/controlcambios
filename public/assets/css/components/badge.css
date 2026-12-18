@@ -1,0 +1,40 @@
+/* Etiquetas: gris claro y texto oscuro. El color del estado va solo en el punto.
+   Las mismas en tablas, tarjetas, detalle y calendario. */
+@layer components {
+  .badge {
+    --dot: var(--st-borrador);
+    display: inline-flex; align-items: center; gap: 6px; max-width: 100%;
+    height: 24px; padding: 0 8px; border-radius: var(--r-sm);
+    background: var(--gray-100); color: var(--ink-2);
+    font-family: var(--font-ui); font-size: var(--fs-meta); font-weight: 500; line-height: 1; white-space: nowrap;
+    & > .icono { display: none; }
+  }
+  .badge::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--dot); flex: none; }
+  .badge__text { overflow: hidden; text-overflow: ellipsis; }
+
+  .st-borrador { --dot: var(--st-borrador); }
+  .st-pendiente_proveedor { --dot: var(--st-pendiente_proveedor); }
+  .st-en_proveedor { --dot: var(--st-en_proveedor); }
+  .st-revision_opain { --dot: var(--st-revision_opain); }
+  .st-lista_comite { --dot: var(--st-lista_comite); }
+  .st-en_comite { --dot: var(--st-en_comite); }
+  .st-con_observaciones { --dot: var(--st-con_observaciones); }
+  .st-aprobada { --dot: var(--st-aprobada); }
+  .st-rechazada { --dot: var(--st-rechazada); }
+  .st-ejecutada { --dot: var(--st-ejecutada); }
+  .st-cerrada { --dot: var(--st-cerrada); }
+  .st-cancelada { --dot: var(--st-cancelada); }
+
+  .badge--ok { --dot: var(--st-aprobada); }
+  .badge--warn { --dot: var(--st-con_observaciones); }
+  .badge--danger { --dot: var(--st-rechazada); }
+  .badge--cian { --dot: var(--st-en_proveedor); }
+  .badge--purple { --dot: var(--st-en_comite); }
+
+  /* Sin punto: lo que no es un estado (roles, tipo de empresa, notas) */
+  .badge--plain:not(.badge--ok, .badge--warn, .badge--danger, .badge--cian, .badge--purple)::before { display: none; }
+  .badge--sm { height: 20px; font-size: 12px; padding-inline: 6px; }
+
+  /* Punto suelto con el color del estado (leyendas, calendario) */
+  .dot { width: 8px; height: 8px; border-radius: 50%; flex: none; background: var(--dot); }
+}

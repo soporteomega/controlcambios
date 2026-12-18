@@ -1,0 +1,62 @@
+/* Listas: acciones pendientes (filas de 64 px), leyenda y actividad. */
+@layer components {
+  .todo { display: grid; }
+  .todo > li + li { border-top: 1px solid var(--line); }
+  .todo__row {
+    display: grid; grid-template-columns: 20px minmax(0, 1fr) auto 18px; align-items: center; gap: var(--s-3) var(--s-4);
+    min-height: 64px; padding: var(--s-3) var(--s-6);
+    color: inherit; text-decoration: none;
+    transition: background-color var(--t-fast) var(--ease);
+    &:hover { background: var(--gray-50); text-decoration: none; }
+    &:hover .todo__go { color: var(--cian); }
+    &:focus-visible { box-shadow: inset var(--ring); border-radius: 0; }
+  }
+  .todo__icon { display: grid; place-items: center; width: 20px; height: 24px; color: var(--muted); }
+  .todo__main { display: grid; gap: 2px; min-width: 0; }
+  .todo__title { font-size: var(--fs-ui); font-weight: 600; line-height: 20px; color: var(--ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .todo__sub { display: flex; flex-wrap: wrap; gap: 0 var(--s-2); font-size: var(--fs-meta); line-height: 18px; color: var(--muted); }
+  .todo__side { display: grid; justify-items: end; gap: 4px; }
+  .todo__date { font-size: var(--fs-meta); line-height: 16px; color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .todo__go { color: var(--line-strong); transition: color var(--t-fast) var(--ease), transform var(--t-fast) var(--ease); }
+  .todo__group { padding: var(--s-3) var(--s-6) var(--s-2); font-size: var(--fs-caps); font-weight: 600; color: var(--muted); background: var(--surface-2); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+  .todo__group:first-child { border-top: 0; }
+
+  .code { font-size: var(--fs-meta); font-variant-numeric: tabular-nums; white-space: nowrap; color: var(--muted); }
+
+  /* Leyenda con conteos */
+  .legend { display: grid; }
+  .legend__row {
+    display: flex; align-items: center; gap: var(--s-3); min-height: 36px; padding: 0 var(--s-2); margin-inline: calc(-1 * var(--s-2));
+    border-radius: var(--r-md); color: var(--ink-2); font-size: var(--fs-label); text-decoration: none;
+    transition: background-color var(--t-fast) var(--ease);
+    &:hover { background: var(--gray-50); color: var(--ink); text-decoration: none; }
+    & .num { margin-left: auto; font-weight: 600; color: var(--ink); font-variant-numeric: tabular-nums; }
+    &[aria-current] { background: var(--gray-100); color: var(--ink); font-weight: 600; }
+  }
+  .legend--grid { grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); column-gap: var(--s-6); margin-top: var(--s-4); }
+  .legend--grid .legend__row { margin-inline: 0; }
+
+  /* Actividad reciente */
+  .feed { display: grid; }
+  .feed__item { position: relative; display: grid; grid-template-columns: 20px minmax(0, 1fr); gap: var(--s-3); padding-bottom: var(--s-4); color: inherit; text-decoration: none; }
+  .feed > li:last-child .feed__item { padding-bottom: 0; }
+  .feed__icon { display: grid; place-items: center; width: 20px; height: 20px; color: var(--muted); & .icono { width: 16px; height: 16px; } }
+  .feed__icon--ok { color: var(--ok); }
+  .feed__icon--warn { color: var(--warn); }
+  .feed__icon--danger { color: var(--danger); }
+  .feed__body { display: grid; gap: 1px; min-width: 0; padding-top: 1px; }
+  .feed__text.feed__text--wrap { white-space: normal; }
+  .feed__top { display: flex; align-items: baseline; justify-content: space-between; gap: var(--s-3); }
+  .feed__title { font-size: var(--fs-label); line-height: 18px; font-weight: 600; color: var(--ink); }
+  a.feed__item:hover .feed__title { color: var(--cian); }
+  .feed__text { font-size: var(--fs-meta); line-height: 18px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .feed__time { flex: none; font-size: 12px; line-height: 16px; color: var(--muted); font-variant-numeric: tabular-nums; }
+
+  @media (max-width: 767px) {
+    .todo__row { grid-template-columns: 20px minmax(0, 1fr) 18px; padding-inline: var(--s-4); }
+    .todo__side { grid-column: 2; grid-row: 2; display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-1) var(--s-3); }
+    .todo__go { grid-column: 3; grid-row: 1 / span 2; }
+    .todo__title { white-space: normal; }
+    .todo__group { padding-inline: var(--s-4); }
+  }
+}

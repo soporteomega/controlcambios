@@ -1,0 +1,44 @@
+/* Panel de avisos de la campana (popover). Lo pinta campana.php + /skins/campana.js. */
+@layer components {
+  .campana { position: relative; }
+  .icon-btn__dot { font-size: 0; color: transparent; }
+
+  .campana-panel {
+    position: fixed; inset: auto; top: var(--campana-y, 60px); right: var(--campana-x, 16px);
+    width: min(400px, calc(100vw - 24px)); max-height: min(600px, calc(100dvh - var(--campana-y, 60px) - 16px));
+    margin: 0; padding: 0; overflow: hidden;
+    border: 1px solid var(--line); border-radius: var(--r-lg);
+    background: var(--surface); color: var(--ink); box-shadow: var(--sh-3);
+    font-size: var(--fs-ui); line-height: 20px;
+    &:popover-open { display: flex; flex-direction: column; transform-origin: top right; animation: pop-in var(--t) var(--ease); }
+  }
+  .campana-panel__cabeza { display: flex; align-items: center; justify-content: space-between; gap: var(--s-3); min-height: 52px; padding: var(--s-1) var(--s-2) var(--s-1) var(--s-5); border-bottom: 1px solid var(--line);
+    & strong { display: inline-flex; align-items: center; gap: var(--s-2); font-family: var(--font-display); font-size: var(--fs-card); font-weight: 600; } }
+  .campana-panel__leer { height: 32px; padding: 0 var(--s-3); border-radius: var(--r-md); color: var(--cian); font-size: var(--fs-label); font-weight: 600;
+    &:hover { background: var(--gray-50); } }
+  .campana-panel__lista { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
+  .campana-panel__todos { display: flex; align-items: center; justify-content: center; flex: none; height: 44px; border-top: 1px solid var(--line); color: var(--cian); font-size: var(--fs-label); font-weight: 600; text-decoration: none;
+    &:hover { background: var(--gray-50); text-decoration: none; } }
+
+  .campana-aviso { position: relative; display: grid; grid-template-columns: 20px minmax(0, 1fr) 8px; gap: var(--s-3); align-items: start; padding: var(--s-3) var(--s-5); color: inherit; text-decoration: none;
+    transition: background-color var(--t-fast) var(--ease);
+    & + & { border-top: 1px solid var(--line); }
+    &:hover { background: var(--gray-50); text-decoration: none; } }
+  .campana-aviso__icono { display: grid; place-items: center; width: 20px; height: 20px; color: var(--muted);
+    & svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; } }
+  .campana-aviso__icono--ok { color: var(--ok); }
+  .campana-aviso__icono--warn { color: var(--warn); }
+  .campana-aviso__icono--danger { color: var(--danger); }
+  .campana-aviso__titulo { display: block; font-weight: 500; }
+  .campana-aviso--nuevo .campana-aviso__titulo { font-weight: 600; }
+  .campana-aviso__texto { display: block; overflow: hidden; color: var(--muted); font-size: var(--fs-meta); line-height: 18px; text-overflow: ellipsis; white-space: nowrap; }
+  .campana-aviso__hora { display: block; color: var(--muted); font-size: 12px; line-height: 16px; }
+  .campana-aviso--nuevo::after { content: ""; width: 8px; height: 8px; margin-top: 6px; border-radius: 50%; background: var(--cian); }
+
+  .campana-vacio { padding: var(--s-8) var(--s-6); color: var(--muted); text-align: center; font-size: var(--fs-label);
+    & strong { display: block; color: var(--ink); font-size: var(--fs-ui); } }
+  .campana-carga { height: 56px; margin: var(--s-3) var(--s-5); border-radius: var(--r-md); background: var(--gray-100); animation: cargando 1.2s ease-in-out infinite alternate; }
+  @keyframes cargando { to { opacity: .45; } }
+
+  @media (max-width: 520px) { .campana-panel { right: 12px; left: 12px; width: auto; } }
+}

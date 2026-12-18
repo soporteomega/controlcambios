@@ -1,0 +1,68 @@
+@layer vendor, reset, base, layout, components, pages, utilities;
+
+@layer reset {
+  *, *::before, *::after { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+  body, h1, h2, h3, h4, h5, p, ul, ol, dl, dd, figure, fieldset, blockquote { margin: 0; padding: 0; }
+  ul, ol { list-style: none; }
+  fieldset { border: 0; min-width: 0; }
+  legend { padding: 0; }
+  button, input, select, textarea { font: inherit; color: inherit; letter-spacing: inherit; }
+  button { background: none; border: 0; padding: 0; cursor: pointer; }
+  img, svg, video { display: block; max-width: 100%; }
+  table { border-collapse: collapse; }
+}
+
+@layer base {
+  :root { color-scheme: light; }
+  html { scroll-padding-top: calc(var(--topbar-h) + var(--s-4)); }
+  body {
+    font-family: var(--font-ui);
+    font-size: var(--fs-body);
+    line-height: 22px;
+    color: var(--ink);
+    background: var(--bg);
+    font-feature-settings: "cv11", "ss01";
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+  h1, h2, h3, h4 { font-family: var(--font-display); color: var(--ink); text-wrap: balance; }
+  h1 { font-size: var(--fs-page); line-height: var(--lh-page); font-weight: 700; letter-spacing: var(--track-title); }
+  h2 { font-size: var(--fs-card); line-height: 24px; font-weight: 600; letter-spacing: -.01em; }
+  h3 { font-size: var(--fs-ui); line-height: 20px; font-weight: 600; }
+  p { text-wrap: pretty; }
+  a { color: var(--cian); text-decoration-thickness: 1px; text-underline-offset: 3px; }
+  a:hover { text-decoration-thickness: 2px; }
+  strong, b { font-weight: 600; }
+  small { font-size: var(--fs-meta); }
+  code, kbd, samp { font-family: var(--font-mono); font-size: .9em; }
+  hr { border: 0; border-top: 1px solid var(--line); margin: 0; }
+  ::selection { background: var(--blue-100); color: var(--ink); }
+
+  :focus { outline: none; }
+  :focus-visible { outline: none; box-shadow: var(--ring); border-radius: var(--r-sm); }
+
+  /* Iconos del sprite (Lucide, trazo 1.75) */
+  .icono { width: 18px; height: 18px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
+  .icono--20 { width: 20px; height: 20px; }
+  .icono--16 { width: 16px; height: 16px; }
+  .icono--flip { rotate: 180deg; }
+  .icono--14 { width: 14px; height: 14px; }
+}
+
+/* El único lugar con !important: quien pide menos movimiento, lo tiene. */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+    scroll-behavior: auto !important;
+  }
+  ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
+}
+
+@view-transition { navigation: auto; }
+::view-transition-old(root) { animation: 120ms var(--ease) both vt-salir; }
+::view-transition-new(root) { animation: 200ms var(--ease) both vt-entrar; }
+@keyframes vt-salir { to { opacity: 0; } }
+@keyframes vt-entrar { from { opacity: 0; } }

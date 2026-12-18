@@ -1,0 +1,2976 @@
+/* =============================================
+   ADMINISTRACIÓN — GLOBAL STYLESHEET
+   Design System v3.0 — Modern SaaS
+   ============================================= */
+
+/* ─── FUENTE ───
+
+   "DM Sans", la familia de texto del sitio publico (--font-texto, en
+   /skins/tokens.css). El panel no carga la display del sitio (Space Grotesk):
+   en formularios densos, tablas y numeros un grotesk no suma jerarquia, suma
+   peso de descarga. Compartir la de texto es lo que hace que las dos capas se
+   lean como un mismo producto. Ver DESIGN.md 3.2.
+
+   El @import vive aca y no en el layout para que el login y el generador, que
+   no cargan el CSS del sitio, tambien la tengan. */
+@import url("https://fonts.googleapis.com/css2?family=DM+Sans:ital,wght@0,400..700;1,400..700&display=swap");
+
+@font-face {
+  font-family: "mont-bold";
+  src: url("/skins/page/fonts/Montserrat-Bold.otf");
+}
+
+@font-face {
+  font-family: "mont-Regular";
+  src: url("/skins/page/fonts/Montserrat-Regular.otf");
+}
+
+@font-face {
+  font-family: "mont-semi-bold";
+  src: url("/skins/page/fonts/Montserrat-SemiBold.otf");
+}
+
+/* ─── ICON COMPATIBILITY (→ FontAwesome 7) ─── */
+.bi-zoom-in::before {
+  content: "\f00e";
+  font-family: "Font Awesome 7 Free";
+  font-weight: 900;
+  font-style: normal;
+}
+
+.bi-arrow-clockwise::before {
+  content: "\f01e";
+  font-family: "Font Awesome 7 Free";
+  font-weight: 900;
+  font-style: normal;
+}
+
+.bi-arrows-expand::before {
+  content: "\f07d";
+  font-family: "Font Awesome 7 Free";
+  font-weight: 900;
+  font-style: normal;
+}
+
+.bi-arrows-angle-expand::before {
+  content: "\f424";
+  font-family: "Font Awesome 7 Free";
+  font-weight: 900;
+  font-style: normal;
+}
+
+.bi-arrows-fullscreen::before {
+  content: "\f31e";
+  font-family: "Font Awesome 7 Free";
+  font-weight: 900;
+  font-style: normal;
+}
+
+.bi-x-lg:before {
+  content: "\f00d";
+  font-family: "Font Awesome 7 Free";
+  font-weight: 900;
+  font-style: normal;
+}
+
+/* ─── DESIGN TOKENS ─── */
+:root {
+  /* Brand */
+  --brand: #1a1d21;
+  --brand-mid: #2d3339;
+  --brand-green: #76b72b;
+  --brand-green-dk: #5f9220;
+  --brand-green-bg: #f1f8e6;
+
+  /* Surfaces */
+  --bg: #f4f6f9;
+  --surface: #ffffff;
+  --surface-2: #f8fafd;
+  --surface-3: #f0f3f7;
+
+  /* Borders */
+  --border: #e3e8ef;
+  --border-strong: #ccd3dc;
+  --border-focus: #76b72b;
+
+  /* Text */
+  --text-1: #0d1117;
+  --text-2: #1c2a3a;
+  --text-3: #4b5a6d;
+  --text-4: #8898aa;
+  --text-5: #b8c5d0;
+
+  /* Status */
+  --danger: #e53e3e;
+  --danger-dk: #c53030;
+  --danger-bg: #fff5f5;
+  --danger-border: #fed7d7;
+  --success: #38a169;
+  --success-bg: #f0fff4;
+  --warning: #d97706;
+  --warning-bg: #fffbeb;
+  --info: #3182ce;
+  --info-bg: #ebf8ff;
+
+  /* La sombra de la escala compartida se construye sobre esta variable (ver
+     /skins/tokens.css). Es la unica variable de color que el panel le tiene
+     que dar: asi --shadow-sm/md/lg valen lo mismo en las dos capas y se
+     oscurecen solas en modo oscuro. */
+  --color-sombra: rgba(0, 0, 0, .12);
+
+  /* Forma. El panel tenia su propia escala de radios (--r-xs, --r-sm, --r,
+     --r-lg) que no coincidia con la del sitio. Ahora son alias de la escala
+     compartida: los nombres viejos siguen valiendo porque los referencian
+     cientos de reglas de esta hoja, pero apuntan a un solo lugar.
+
+     --r-xs y --r-sm colapsan los dos en --radius-sm: 4 y 6px eran el mismo
+     escalon con dos nombres. */
+  --r-xs: var(--radius-sm);
+  --r-sm: var(--radius-sm);
+  --r: var(--radius-md);
+  --r-lg: var(--radius-lg);
+
+  /* Elevacion. Eran cuatro sombras dobles (dos capas cada una) y ahora son
+     los tres niveles de la escala. --shadow-xs se mantiene como nombre y
+     apunta al mismo nivel que --shadow-sm: la diferencia entre "0 1px 2px al
+     4%" y "0 1px 3px al 7%" no se veia. */
+  --shadow-xs: var(--shadow-sm);
+
+  /* Layout. Son medidas de la estructura del panel, no de la escala: el ancho
+     de la barra lateral no es un espaciado entre dos cosas. */
+  --sidebar-w: 260px;
+  --header-h: 62px;
+
+  /* Movimiento. --ease y --ease-md son abreviaturas de "duracion + curva":
+     se usan como `transition: color var(--ease)`, por eso llevan las dos
+     cosas y no solo la curva. */
+  --ease: var(--duration-fast) var(--ease-standard);
+  --ease-md: var(--duration-base) var(--ease-standard);
+
+  /* La transicion entre pantallas del panel es un cruce de opacidad y nada
+     mas: sin el desplazamiento que si tiene el sitio publico (ver
+     /skins/transiciones.css).
+
+     No es una diferencia estetica sino de cuantas veces se ve. Un visitante
+     cambia de pagina tres o cuatro veces en una visita; quien carga contenido
+     entra y sale de estas pantallas decenas de veces por dia, y a esa
+     frecuencia cualquier cosa que se mueva deja de leerse como acabado y pasa
+     a leerse como demora. Lo que se ve mucho tiene que ser casi invisible. */
+  --transicion-desplazamiento: 0px;
+}
+
+/* ─── BASE ─── */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body,
+button,
+input,
+select,
+textarea {
+  font-family: var(--font-texto);
+}
+
+img {
+  max-width: 100%;
+}
+
+textarea {
+  resize: none;
+}
+
+a {
+  text-decoration: none;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text-1);
+  /* min-width: 1200px; */
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+body.auth-page {
+  min-width: auto;
+  min-height: 100vh;
+  background: #f5f5f5;
+}
+
+.datepicker>div {
+  display: block;
+}
+
+.input_correo {
+  background-color: transparent;
+  width: 100%;
+  border: 0;
+}
+
+.btn-block {
+  display: block;
+  width: 100%;
+}
+
+.no-start {
+  display: none;
+}
+
+.ck-editor__editable_inline {
+  min-height: 250px;
+}
+
+/* Vista previa dentro del editor de las clases que aplica el desplegable
+   "Estilos". El panel no carga skins/page/css/global.css, asi que lo unico que
+   hace falta replicar aca son los pesos: deben existir en las dos hojas o el
+   texto se ve distinto en el editor y en el sitio. */
+.ck-content .peso-300 { font-weight: 300; }
+.ck-content .peso-400 { font-weight: 400; }
+.ck-content .peso-500 { font-weight: 500; }
+.ck-content .peso-600 { font-weight: 600; }
+.ck-content .peso-700 { font-weight: 700; }
+.ck-content .peso-800 { font-weight: 800; }
+.ck-content .peso-900 { font-weight: 900; }
+
+/* Separador que inserta el boton "Linea horizontal". Va con .ck delante para
+   ganarle a la regla del propio CKEditor (.ck-content hr{background:#dedede;
+   height:4px}), que se inyecta en el head despues de esta hoja. */
+.ck.ck-content hr {
+  background: none;
+  border: 0;
+  border-bottom: 1px solid var(--border, #e9ecef);
+  height: 0;
+}
+
+/* Desplegable "Tamanio de fuente": son cien opciones y CKEditor pinta cada una
+   con su tamanio real, asi que la lista se hacia altisima y se cortaba fuera
+   de la pantalla. Se limita la altura con scroll y se muestran todas con el
+   mismo tamanio de texto. */
+.ck.ck-font-size-dropdown .ck-dropdown__panel .ck-list {
+  max-height: 260px;
+  overflow-y: auto;
+}
+
+.ck.ck-dropdown__panel .ck-button.ck-fontsize-option .ck-button__label {
+  font-size: var(--font-size-sm) !important;
+  line-height: var(--line-height-normal) !important;
+  padding: 0 !important;
+}
+
+/* Previsualizacion con fondo oscuro dentro del editor. Solo cambia el fondo
+   del area de edicion, para poder trabajar con textos claros sobre una foto;
+   el HTML guardado no se modifica. Los valores son fijos y no tokens del
+   panel: representan el fondo del sitio, no el del administrador. */
+.ck.ck-editor.preview-oscuro .ck-editor__editable_inline,
+.ck.ck-editor.preview-oscuro .ck-editor__editable_inline.ck-focused {
+  background: #1c1c1e;
+  color: #f1f5f9;
+}
+
+.ck.ck-editor.preview-oscuro .ck-placeholder::before {
+  color: #6f6f76;
+}
+
+.btn-preview-oscuro {
+  margin-left: auto;
+}
+
+.btn-preview-oscuro .ck-button__icon {
+  width: 16px;
+  height: 16px;
+}
+
+.tox-promotion-link {
+  display: none !important;
+}
+
+
+/* ========================================
+   AUTHENTICATION PAGE STYLES (Premium SaaS Design)
+   ======================================== */
+
+.auth-page {
+  margin: 0;
+  padding: 0;
+  height: 100vh;
+  overflow: hidden;
+  font-family: var(--font-texto);
+  background: #f5f5f5;
+}
+
+.auth-background {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background-image: url(/skins/administracion/images/imagen-fondo.jpg);
+  background-size: cover;
+  background-position: center;
+  background-attachment: fixed;
+  z-index: 0;
+}
+
+.auth-layout {
+  position: relative;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+  padding: var(--space-5);
+}
+
+.auth-main {
+  width: 100%;
+  max-width: 440px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: 95vh;
+}
+
+/* ========== AUTH CARD ========== */
+.auth-card {
+  background: rgba(255, 255, 255, 0.95);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: var(--radius-lg);
+  box-shadow:
+    0 8px 32px rgba(0, 0, 0, 0.08),
+    0 2px 8px rgba(0, 0, 0, 0.04);
+  padding: var(--space-7) var(--space-6);
+  animation: slideUp 0.6s cubic-bezier(0.23, 1, 0.320, 1);
+}
+
+@keyframes slideUp {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.auth-card-header {
+  margin-bottom: var(--space-6);
+  text-align: center;
+}
+
+.auth-logo {
+  margin: 0;
+}
+
+.auth-logo img {
+  max-height: 80px;
+  width: auto;
+  display: inline-block;
+  object-fit: contain;
+}
+
+.auth-card-content {
+  width: 100%;
+}
+
+/* ========== FORM STRUCTURE ========== */
+.auth-form-container {
+  width: 100%;
+}
+
+.auth-form-header {
+  margin-bottom: var(--space-6);
+}
+
+.auth-title {
+  font-size: var(--font-size-lg);
+  font-weight: 600;
+  letter-spacing: -0.5px;
+  color: #1a1a1a;
+  margin: 0 0 var(--space-2) 0;
+  line-height: 1.2;
+}
+
+.auth-subtitle {
+  font-size: var(--font-size-sm);
+  color: #666666;
+  font-weight: 400;
+  margin: 0;
+  line-height: 1.5;
+}
+
+.auth-form {
+  width: 100%;
+}
+
+/* ========== FORM GROUPS & INPUTS ========== */
+.auth-form-group {
+  margin-bottom: var(--space-4);
+}
+
+.auth-form-group:last-of-type {
+  margin-bottom: var(--space-5);
+}
+
+/* Sin mayusculas sostenidas ni letter-spacing: es la etiqueta de un campo, no
+   un titulo de seccion. Ver la nota de `label, .control-label` mas abajo. */
+.auth-label {
+  display: block;
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
+  color: var(--text-3);
+  margin-bottom: var(--space-2);
+}
+
+.auth-input {
+  width: 100%;
+  padding: var(--space-3) var(--space-3);
+  font-size: var(--font-size-sm);
+  line-height: 1.6;
+  color: #1a1a1a;
+  background-color: #f9f9f9;
+  border: 1px solid #e0e0e0;
+  border-radius: var(--radius-md);
+  transition: all var(--duration-base) var(--ease-standard);
+  font-family: inherit;
+  box-sizing: border-box;
+  -webkit-appearance: none;
+}
+
+.auth-input::placeholder {
+  color: #999999;
+  opacity: 1;
+}
+
+.auth-input:hover {
+  border-color: #d0d0d0;
+  background-color: #fafafa;
+}
+
+.auth-input:focus {
+  outline: none;
+  border-color: #666666;
+  background-color: #ffffff;
+  box-shadow: 0 0 0 3px rgba(102, 102, 102, 0.04);
+}
+
+.auth-input:focus::placeholder {
+  color: #aaaaaa;
+}
+
+/* ========== PASSWORD FIELD ========== */
+.auth-input-password {
+  position: relative;
+}
+
+.auth-input-password .auth-input {
+  padding-right: var(--space-7);
+}
+
+.auth-password-toggle {
+  position: absolute;
+  top: 0;
+  right: 0;
+  height: 100%;
+  width: 42px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #999999;
+  cursor: pointer;
+  border-radius: 0 var(--radius-md) var(--radius-md) 0;
+  transition: color var(--duration-base) var(--ease-standard);
+}
+
+.auth-password-toggle:hover {
+  color: #3a3a3a;
+}
+
+.auth-password-toggle:focus-visible {
+  outline: 2px solid #666666;
+  outline-offset: -2px;
+}
+
+/* ========== ALERTS ========== */
+.auth-alert {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-3);
+  margin-bottom: var(--space-4);
+  border-radius: var(--radius-md);
+  font-size: var(--font-size-xs);
+  line-height: 1.5;
+  animation: slideDown 0.3s ease;
+}
+
+@keyframes slideDown {
+  from {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.auth-alert i {
+  flex-shrink: 0;
+  margin-top: var(--space-1);
+  font-size: var(--font-size-sm);
+}
+
+.auth-alert-error {
+  background-color: #fee;
+  border: 1px solid #fdd;
+  color: #c41414;
+}
+
+.auth-alert-error i {
+  color: #c41414;
+}
+
+/* ========== FORM FOOTER ========== */
+.auth-form-footer {
+  margin-bottom: var(--space-5);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  flex-wrap: wrap;
+}
+
+/* Sin el checkbox de "recordar cuenta", el enlace queda solo y alineado a la
+   derecha como antes. */
+.auth-form-footer > :only-child {
+  margin-left: auto;
+}
+
+.auth-remember {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--font-size-xs);
+  font-weight: 500;
+  color: #666666;
+  cursor: pointer;
+  user-select: none;
+  margin: 0;
+}
+
+.auth-remember input[type="checkbox"] {
+  width: 15px;
+  height: 15px;
+  margin: 0;
+  cursor: pointer;
+  accent-color: #1a1a1a;
+}
+
+.auth-remember:hover {
+  color: #1a1a1a;
+}
+
+.auth-link-secondary {
+  font-size: var(--font-size-xs);
+  color: #666666;
+  text-decoration: none;
+  font-weight: 500;
+  transition: color var(--duration-base) var(--ease-standard);
+}
+
+.auth-link-secondary:hover {
+  color: #1a1a1a;
+  text-decoration: underline;
+}
+
+/* ========== BUTTON ========== */
+.auth-button-primary {
+  width: 100%;
+  padding: var(--space-3) var(--space-4);
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+  letter-spacing: 0.2px;
+  color: #ffffff;
+  background-color: #1a1a1a;
+  border: 1px solid #1a1a1a;
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  transition: all var(--duration-base) var(--ease-standard);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  font-family: inherit;
+  -webkit-appearance: none;
+}
+
+.auth-button-primary:hover {
+  background-color: #333333;
+  border-color: #333333;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+}
+
+.auth-button-primary:active {
+  transform: translateY(1px);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+}
+
+.auth-button-primary:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+  background-color: #ccc;
+  border-color: #ccc;
+}
+
+.auth-button-primary i {
+  font-size: var(--font-size-xs);
+  opacity: 0.8;
+}
+
+/* ========== FOOTER ========== */
+.auth-footer {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  text-align: center;
+  padding: var(--space-4) var(--space-5);
+  font-size: var(--font-size-xs);
+  color: rgba(255, 255, 255, 0.8);
+  font-weight: 400;
+  line-height: 1.6;
+}
+
+.auth-footer p {
+  margin: var(--space-1) 0;
+}
+
+.auth-footer a {
+  color: rgba(255, 255, 255, 1);
+  text-decoration: none;
+  font-weight: 500;
+  transition: opacity var(--duration-base) var(--ease-standard);
+}
+
+.auth-footer a:hover {
+  opacity: 0.9;
+  text-decoration: underline;
+}
+
+/* ========================================
+   RESPONSIVE DESIGN
+   ======================================== */
+
+@media (max-width: 768px) {
+  .auth-card {
+    padding: var(--space-6) var(--space-6);
+  }
+
+  .auth-title {
+    font-size: var(--font-size-lg);
+  }
+
+  .auth-logo img {
+    max-height: 44px;
+  }
+
+  .auth-card-header {
+    margin-bottom: var(--space-6);
+  }
+}
+
+@media (max-width: 520px) {
+  .auth-layout {
+    padding: var(--space-4);
+  }
+
+  .auth-main {
+    max-width: 100%;
+  }
+
+  .auth-card {
+    padding: var(--space-6) var(--space-5);
+  }
+
+  .auth-card-header {
+    margin-bottom: var(--space-5);
+  }
+
+  .auth-title {
+    font-size: var(--font-size-lg);
+    margin-bottom: var(--space-1);
+  }
+
+  .auth-subtitle {
+    font-size: var(--font-size-xs);
+  }
+
+  .auth-form-header {
+    margin-bottom: var(--space-5);
+  }
+
+  .auth-form-group {
+    margin-bottom: var(--space-4);
+  }
+
+  .auth-label {
+    font-size: var(--font-size-xs);
+  }
+
+  .auth-input {
+    padding: var(--space-2) var(--space-3);
+    font-size: var(--font-size-base);
+  }
+
+  .auth-form-footer {
+    margin-bottom: var(--space-5);
+  }
+
+  .auth-button-primary {
+    padding: var(--space-2) var(--space-3);
+    font-size: var(--font-size-xs);
+  }
+
+  .auth-footer {
+    font-size: var(--font-size-xs);
+    padding: var(--space-4) var(--space-4);
+  }
+}
+
+/* ════════════════════════════════════════════
+   ADMIN PANEL — LAYOUT
+   ════════════════════════════════════════════ */
+
+/* ── Header ── */
+header {
+  position: sticky;
+  top: 0;
+  z-index: 1100;
+  background: var(--brand);
+  height: var(--header-h);
+  min-height: var(--header-h);
+  color: #fff;
+  padding: 0 var(--space-5);
+  border-bottom: 1px solid rgba(255, 255, 255, .05);
+  box-shadow: 0 2px 10px rgba(0, 0, 0, .28);
+}
+
+header * {
+  font-family: var(--font-texto);
+}
+
+header .header-bx {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  height: var(--header-h);
+  position: relative;
+}
+
+header .header-bx-center {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+}
+
+header .header-bx-center img {
+  height: 42px;
+  width: auto;
+  object-fit: contain;
+  pointer-events: auto;
+}
+
+/* Legacy: img directly in header-bx */
+header .header-bx>img {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  height: 42px;
+}
+
+header .header-bx-left {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+header .header-bx-left .menu-toggler {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: var(--r-sm);
+  cursor: pointer;
+  color: rgba(255, 255, 255, .65);
+  font-size: var(--font-size-base);
+  transition: background var(--ease), color var(--ease);
+}
+
+header .header-bx-left .menu-toggler:hover {
+  background: rgba(255, 255, 255, .1);
+  color: #fff;
+}
+
+header .header-bx-right {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+header .user-info-wrapper {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding-right: var(--space-3);
+  margin-right: var(--space-1);
+  border-right: 1px solid rgba(255, 255, 255, .14);
+  font-size: var(--font-size-sm);
+}
+
+header .user-info-wrapper strong {
+  font-weight: var(--font-weight-medium);
+  color: rgba(255, 255, 255, .5);
+  font-size: var(--font-size-xs);
+}
+
+header .user-info-wrapper span {
+  font-weight: 500;
+  color: #fff;
+  font-size: var(--font-size-sm);
+}
+
+header .user-info-wrapper i {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, .1);
+  border: 1px solid rgba(255, 255, 255, .18);
+  font-size: var(--font-size-xs);
+  flex-shrink: 0;
+}
+
+header .logout-wrapper a {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-1);
+  text-decoration: none;
+  color: rgba(255, 255, 255, .65);
+  font-size: var(--font-size-xs);
+  padding: var(--space-1) var(--space-2);
+  border-radius: var(--r-sm);
+  transition: background var(--ease), color var(--ease);
+}
+
+header .logout-wrapper a:hover {
+  background: rgba(255, 255, 255, .1);
+  color: #fff;
+}
+
+header .logout-wrapper a i {
+  font-size: var(--font-size-base);
+}
+
+/* ── Sidebar ── */
+#panel-botones {
+  width: var(--sidebar-w);
+  position: fixed;
+  top: var(--header-h);
+  left: 0;
+  height: calc(100vh - var(--header-h));
+  background: var(--brand);
+  display: block;
+  z-index: 1000;
+  overflow-y: auto;
+  border-right: 1px solid rgba(255, 255, 255, .05);
+  box-shadow: 4px 0 20px rgba(0, 0, 0, .3);
+  transform: translateX(-100%);
+  transition: transform 250ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+#panel-botones.open {
+  transform: translateX(0);
+}
+#panel-botones::-webkit-scrollbar {
+  width: 4px;
+}
+
+#panel-botones::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+#panel-botones::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, .12);
+  border-radius: var(--radius-sm);
+}
+
+#panel-botones .sidebar-brand {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 58px;
+  padding: var(--space-2) var(--space-4);
+  border-bottom: 1px solid rgba(255, 255, 255, .07);
+}
+
+#panel-botones .sidebar-brand img {
+  height: 36px;
+  width: auto;
+  object-fit: contain;
+}
+
+#panel-botones ul {
+  padding: var(--space-1) 0;
+  margin: 0;
+  list-style-type: none;
+}
+
+#panel-botones ul li {
+  display: block;
+}
+
+#panel-botones ul li a {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-4);
+  color: rgba(255, 255, 255, .6);
+  text-decoration: none;
+  font-size: var(--font-size-sm);
+  font-weight: 400;
+  letter-spacing: .1px;
+  border-left: 3px solid transparent;
+  transition: background var(--ease), color var(--ease), border-color var(--ease);
+}
+
+#panel-botones ul li a i {
+  font-size: var(--font-size-sm);
+  width: 18px;
+  text-align: center;
+  flex-shrink: 0;
+  opacity: .65;
+  transition: opacity var(--ease);
+}
+
+#panel-botones ul li a:hover {
+  background: rgba(255, 255, 255, .06);
+  color: #fff;
+  border-left-color: rgba(255, 255, 255, .18);
+}
+
+#panel-botones ul li a:hover i {
+  opacity: 1;
+}
+
+#panel-botones .activo a {
+  background: rgba(118, 183, 43, .14);
+  color: #a5d347;
+  border-left-color: var(--brand-green);
+  font-weight: 500;
+}
+
+#panel-botones .activo a i {
+  opacity: 1;
+  color: var(--brand-green);
+}
+
+/* ── Main content ── */
+#contenido_panel {
+  background: var(--bg);
+  min-height: calc(100vh - var(--header-h));
+  width: 100%;
+  padding: 0;
+}
+
+#contenido_general {
+  width: 100%;
+}
+
+.panel-titulo {
+  display: none;
+}
+
+.container-fluid:not(.panel) {
+  padding: 0 var(--space-6);
+}
+
+/* ── Footer ── */
+footer.panel-derechos {
+  position: fixed;
+  bottom: 0;
+  right: 0;
+  z-index: 1000;
+  text-align: center;
+  padding: var(--space-1) var(--space-3);
+  color: rgba(255, 255, 255, .55);
+  font-weight: 400;
+  background: rgba(26, 29, 33, .88);
+  backdrop-filter: blur(8px);
+  font-size: var(--font-size-xs);
+  border-radius: var(--r-sm) 0 0 0;
+}
+
+footer.panel-derechos a {
+  color: var(--brand-green);
+}
+
+footer {
+  position: fixed;
+  bottom: 0;
+  right: 0;
+  z-index: 1000;
+}
+
+/* Misc legacy */
+.margen-header {
+  margin-top: var(--space-4);
+}
+
+.margen-logout {
+  margin-top: var(--space-3);
+  font-size: var(--font-size-md);
+}
+
+.kt-login-name {
+  margin-right: var(--space-4);
+}
+
+.enlace-salir {
+  color: #fff;
+  background: var(--brand-green);
+  padding: var(--space-1) var(--space-5);
+  margin-left: var(--space-5);
+  display: inline-block;
+  border-radius: var(--r-sm);
+}
+
+
+/* ════════════════════════════════════════════
+   PAGE TITLES & SECTION HEADERS
+   ════════════════════════════════════════════ */
+
+.titulo-principal {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-6);
+  margin: 0;
+  background: var(--surface);
+  color: var(--text-1);
+  font-size: var(--font-size-base);
+  font-weight: 600;
+  letter-spacing: .1px;
+  border-bottom: 1px solid var(--border);
+  box-shadow: var(--shadow-xs);
+}
+
+.titulo-principal i {
+  color: var(--brand-mid);
+  font-size: var(--font-size-base);
+}
+
+.content-title {
+  background: var(--brand);
+  color: #fff;
+  padding: var(--space-2) var(--space-4);
+  font-size: var(--font-size-base);
+  font-weight: 600;
+  letter-spacing: .2px;
+  border-radius: var(--r-sm) var(--r-sm) 0 0;
+}
+
+
+/* ════════════════════════════════════════════
+   CARDS & CONTENT SECTIONS
+   ════════════════════════════════════════════ */
+
+.content-dashboard {
+  background: var(--surface);
+  border-radius: var(--r-lg);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-sm);
+  padding: var(--space-5) var(--space-5);
+  margin-top: var(--space-4);
+  margin-bottom: var(--space-4);
+}
+
+.content-dashboard label {
+  font-size: var(--font-size-sm);
+  font-weight: 500;
+  color: var(--text-3);
+}
+
+.div-dashboard {
+  background: var(--surface);
+  border-radius: var(--r-lg);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-sm);
+  margin-top: var(--space-4);
+  min-height: 220px;
+  overflow: hidden;
+}
+
+.div-dashboard h2 {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  margin: 0;
+  padding: var(--space-3) var(--space-4);
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+  color: var(--text-2);
+  border-bottom: 1px solid var(--border);
+  background: var(--surface-2);
+}
+
+.div-dashboard h2 i {
+  color: var(--brand-green);
+  font-size: var(--font-size-sm);
+}
+
+.div-dashboard h2 img {
+  height: 18px;
+  width: auto;
+  margin-top: -2px;
+}
+
+.div-dashboard h2 a {
+  color: var(--text-5);
+  font-size: var(--font-size-sm);
+  transition: color var(--ease);
+}
+
+.div-dashboard h2 a:hover {
+  color: var(--brand-green);
+}
+
+.pading-dashboard {
+  padding: var(--space-4);
+  height: calc(100% - 44px);
+}
+
+.pading-dashboard.center {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.pading-dashboard h5 {
+  padding: var(--space-2);
+  margin-top: var(--space-2);
+  font-size: var(--font-size-base);
+  color: var(--text-3);
+}
+
+.margen-dashboard {
+  margin-top: var(--space-4);
+}
+
+/* WhatsApp box */
+.div-whatsapp {
+  background: #25d366;
+  min-height: 220px;
+  margin-top: var(--space-4);
+  border-radius: var(--r-lg);
+  border: 1px solid rgba(0, 0, 0, .06);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+
+.div-whatsapp>div {
+  padding: var(--space-4);
+  text-align: center;
+}
+
+.div-whatsapp h2 {
+  color: #fff;
+  font-size: var(--font-size-base);
+  font-weight: 600;
+  margin: var(--space-2) 0 var(--space-1);
+}
+
+.div-whatsapp p {
+  margin: 0;
+  font-size: var(--font-size-sm);
+  color: rgba(255, 255, 255, .9);
+}
+
+/* Social redes */
+.redes {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-1);
+  margin: var(--space-1) var(--space-1);
+}
+
+.redes img {
+  max-height: 32px;
+}
+
+/* Status icons */
+.equis {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--danger);
+  background: var(--danger-bg);
+  border-radius: 50%;
+  width: 22px;
+  height: 22px;
+  font-size: var(--font-size-xs);
+}
+
+.ok {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--success);
+  background: var(--success-bg);
+  border-radius: 50%;
+  width: 22px;
+  height: 22px;
+  font-size: var(--font-size-xs);
+}
+
+/* Info boxes */
+.contenedor-informacion {
+  display: flex;
+  align-items: stretch;
+  margin-top: var(--space-3);
+  border-radius: var(--r);
+  overflow: hidden;
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-xs);
+}
+
+.contenedor-informacion .icono {
+  background: var(--brand);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 76px;
+  padding: var(--space-3);
+  flex-shrink: 0;
+}
+
+.contenedor-informacion .icono img {
+  max-width: 36px;
+  filter: brightness(0) invert(1);
+}
+
+.contenedor-informacion .icono i {
+  font-size: var(--font-size-lg);
+  color: #fff;
+}
+
+.contenedor-informacion .icono.telefono {
+  background: #0891b2;
+}
+
+.contenedor-informacion .icono.correo {
+  background: #d97706;
+}
+
+.contenedor-informacion .icono.direccion {
+  background: #16a34a;
+}
+
+.contenedor-informacion .contenido {
+  flex: 1;
+  padding: var(--space-3) var(--space-4);
+  background: var(--surface);
+  color: var(--text-3);
+  font-size: var(--font-size-sm);
+}
+
+.contenedor-informacion .contenido h4 {
+  font-size: var(--font-size-base);
+  font-weight: 600;
+  color: var(--text-2);
+  margin: 0 0 var(--space-1);
+}
+
+.contenedor-informacion .contenido .boton {
+  margin-top: var(--space-2);
+}
+
+.contenedor-informacion .contenido a.btn-robot {
+  background: var(--info);
+  color: #fff;
+  padding: var(--space-1) var(--space-3);
+  border-radius: var(--r-sm);
+  font-size: var(--font-size-sm);
+  display: inline-block;
+}
+
+.contenedor-informacion .contenido a.btn-sitemap {
+  background: var(--brand);
+  color: #fff;
+  padding: var(--space-1) var(--space-3);
+  border-radius: var(--r-sm);
+  font-size: var(--font-size-sm);
+  display: inline-block;
+}
+
+/* Mapa / SEO icon cells */
+.contenedor-informacion .icono-mapa,
+.contenedor-informacion .icono-seo {
+  background: var(--brand);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 52px;
+  padding: var(--space-2);
+  flex-shrink: 0;
+}
+
+.contenedor-informacion .icono-mapa i,
+.contenedor-informacion .icono-seo i {
+  color: #fff;
+  font-size: var(--font-size-base);
+}
+
+.contenedor-informacion .icono-mapa.latitud {
+  background: #d97706;
+}
+
+.contenedor-informacion .icono-mapa.longitud {
+  background: #dc2626;
+}
+
+.contenedor-informacion .icono-mapa.zoom {
+  background: #2563eb;
+}
+
+.contenedor-informacion .icono-seo.descripcion {
+  background: #16a34a;
+}
+
+.contenedor-informacion .icono-seo.tags {
+  background: #0891b2;
+}
+
+.contenedor-informacion .icono-seo.archivos {
+  background: #d97706;
+}
+
+.contenedor-informacion .icono-seo.scripts {
+  background: #2563eb;
+}
+
+.contenedor-informacion .icono-seo.log {
+  background: #dc2626;
+}
+
+.contenedor-informacion .file-caption-name {
+  height: 44px;
+}
+
+.icono-metricas {
+  font-size: var(--font-size-xl);
+  margin-top: var(--space-1);
+  color: #fff;
+}
+
+/* Map embed */
+.mapa {
+  width: 100%;
+  height: 250px;
+  margin-top: var(--space-3);
+  border: 1px solid var(--border);
+  border-radius: var(--r);
+}
+
+/* Thumbnail */
+.thumbnail-administrator {
+  max-height: 76px;
+  max-width: 76px;
+  border-radius: var(--r-sm);
+  border: 1px solid var(--border);
+  object-fit: cover;
+}
+
+.padding {
+  padding-left: var(--space-4);
+  padding-right: var(--space-4);
+}
+
+
+/* ════════════════════════════════════════════
+   FORMS
+   ════════════════════════════════════════════ */
+
+.form-group {
+  margin-bottom: var(--space-4);
+}
+
+/* La etiqueta de un campo va como se escribio, en minusculas.
+
+   Las mayusculas sostenidas mas letter-spacing son el mismo recurso del
+   eyebrow: llaman la atencion sobre el nombre del campo, que es lo que menos
+   importa una vez que el campo esta lleno, y ademas se leen mas lento (se
+   pierde el perfil de la palabra). En un panel que es casi todo formularios,
+   es la regla que mas lo hacia ver como plantilla.
+
+   Como efecto lateral, esto deja sin sentido el arreglo que tenia
+   contenido.css, que las devolvia a minusculas con
+   `text-transform: lowercase !important` y despues volvia a poner en
+   mayuscula la primera letra: existia solo para pelear con esta regla, y por
+   eso se elimino junto con ella. */
+label,
+.control-label {
+  display: block;
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
+  color: var(--text-3);
+  margin-bottom: var(--space-2);
+}
+
+/* input-group used as label — reset label typography */
+label.input-group {
+  display: flex;
+  margin-bottom: 0;
+  font-size: inherit;
+  font-weight: inherit;
+  color: inherit;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.form-control {
+  display: block;
+  width: 100%;
+  padding: var(--space-2) var(--space-3);
+  font-size: var(--font-size-sm);
+  line-height: 1.55;
+  color: var(--text-1);
+  background-color: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--r-sm);
+  transition: border-color var(--ease), box-shadow var(--ease);
+  -webkit-appearance: none;
+  appearance: none;
+  min-height: 40px;
+}
+
+.form-control::placeholder {
+  color: var(--text-5);
+}
+
+.form-control:hover {
+  border-color: var(--border-strong);
+}
+
+.form-control:focus {
+  outline: none;
+  border-color: var(--border-focus);
+  box-shadow: 0 0 0 3px rgba(118, 183, 43, .1);
+}
+
+.form-control:disabled,
+.form-control[disabled] {
+  background: var(--surface-3);
+  cursor: not-allowed;
+  opacity: .7;
+}
+
+select.form-control {
+  cursor: pointer;
+}
+
+/* Input group structure */
+.input-group {
+  position: relative;
+  display: flex;
+  align-items: stretch;
+  width: 100%;
+}
+
+.input-group>.form-control {
+  border-top-left-radius: 0;
+  border-bottom-left-radius: 0;
+  flex: 1;
+}
+
+.input-group-prepend,
+.input-group-append {
+  display: -ms-flexbox;
+  display: flex;
+}
+
+/* ── Override ALL colored prepend icons to clean neutral style ── */
+.input-group .input-group-text {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 var(--space-3);
+  min-width: 40px;
+  background: var(--surface-2) !important;
+  color: #6e6e6e !important;
+  border: 1px solid var(--border) !important;
+  border-right: none !important;
+  border-radius: var(--r-sm) 0 0 var(--r-sm) !important;
+  font-size: var(--font-size-sm);
+  transition: background var(--ease), border-color var(--ease);
+}
+
+.input-group:focus-within .input-group-text {
+  border-color: var(--border-focus) !important;
+  background: var(--brand-green-bg) !important;
+  color: #6e6e6e !important;
+}
+
+/* Also fix right radius of input inside group */
+.input-group>.input-group-prepend>.input-group-text {
+  border-top-right-radius: 0 !important;
+  border-bottom-right-radius: 0 !important;
+}
+
+.input-icono {
+  min-width: 40px;
+  text-align: center;
+}
+
+.input-icono-grande {
+  min-width: 56px;
+  text-align: center;
+  padding: var(--space-3) var(--space-2);
+}
+
+.input-icono-grande i {
+  font-size: var(--font-size-md);
+}
+
+/* Validation */
+.help-block.with-errors {
+  font-size: var(--font-size-xs);
+  color: var(--danger);
+  margin-top: var(--space-1);
+  font-weight: 500;
+  min-height: 0;
+}
+
+.has-error {
+  position: relative;
+}
+
+.has-error .form-control {
+  border-color: var(--danger-border);
+}
+
+.has-error label,
+.has-error .control-label {
+  color: var(--danger);
+}
+
+.has-error .with-errors {
+  display: inline-block;
+  background: var(--danger-bg);
+  color: var(--danger);
+  border: 0;
+  border-radius: 0 0 var(--r-xs) var(--r-xs);
+  font-size: var(--font-size-xs);
+  font-weight: 600;
+  padding: var(--space-1) var(--space-2);
+  margin-top: -1px;
+}
+
+/* Auth misc */
+.info-olvido {
+  font-size: var(--font-size-base);
+  font-weight: 300;
+}
+
+.info-olvido strong {
+  color: var(--info);
+  font-weight: 400;
+}
+
+/* Radio / design selectors */
+.radio-col {
+  display: block;
+  text-align: center;
+  margin-bottom: .5rem;
+}
+
+.radio-col input {
+  position: absolute;
+  opacity: 0;
+}
+
+.radio-col span {
+  display: block;
+  background: var(--surface-3);
+  border: 1px solid var(--border);
+  border-radius: var(--r-sm);
+  box-shadow: var(--shadow-xs);
+  cursor: pointer;
+  transition: background var(--ease), border-color var(--ease);
+}
+
+.radio-col span img {
+  max-height: 60px;
+}
+
+.radio-col input:checked+span {
+  background: var(--brand-green-bg);
+  border-color: var(--brand-green);
+  box-shadow: 0 0 0 2px rgba(118, 183, 43, .22);
+}
+
+.radio-disenio {
+  display: block;
+  text-align: center;
+  margin-bottom: var(--space-2);
+}
+
+.radio-disenio input {
+  position: absolute;
+  opacity: 0;
+}
+
+.radio-disenio span {
+  display: block;
+  background: var(--surface-3);
+  border: 1px solid var(--border);
+  border-radius: var(--r-sm);
+  padding: var(--space-2);
+  box-shadow: var(--shadow-xs);
+  cursor: pointer;
+  transition: background var(--ease), border-color var(--ease);
+}
+
+.radio-disenio span img {
+  max-height: 80px;
+}
+
+.radio-disenio input:checked+span {
+  background: var(--brand-green-bg);
+  border-color: var(--brand-green);
+  box-shadow: 0 0 0 2px rgba(118, 183, 43, .22);
+}
+
+/* Form actions */
+.botones-acciones {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  padding: var(--space-5) var(--space-5) var(--space-6);
+}
+
+
+/* ════════════════════════════════════════════
+   BUTTONS
+   ════════════════════════════════════════════ */
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-1);
+  padding: var(--space-2) var(--space-2);
+  font-size: var(--font-size-sm);
+  font-weight: 500;
+  border-radius: var(--r-sm);
+  border: 1px solid transparent;
+  cursor: pointer;
+  transition: background var(--ease), color var(--ease), border-color var(--ease), box-shadow var(--ease), transform var(--duration-fast) var(--ease-standard);
+  letter-spacing: .1px;
+  white-space: nowrap;
+  text-decoration: none;
+  -webkit-appearance: none;
+}
+
+.btn:active {
+  transform: translateY(1px);
+}
+
+/* Primary — Save */
+.btn-guardar {
+  background: var(--brand-green);
+  color: #fff !important;
+  border-color: var(--brand-green);
+  font-weight: 600;
+  padding: var(--space-2) var(--space-5);
+  font-size: var(--font-size-sm);
+}
+
+.btn-guardar:hover {
+  background: var(--brand-green-dk);
+  border-color: var(--brand-green-dk);
+  color: #fff !important;
+  box-shadow: 0 4px 12px rgba(118, 183, 43, .3);
+}
+
+/* Cancel */
+.btn-cancelar {
+  background: transparent;
+  color: var(--text-3) !important;
+  border-color: var(--border-strong);
+  font-weight: 500;
+  padding: var(--space-2) var(--space-5);
+  font-size: var(--font-size-sm);
+}
+
+.btn-cancelar:hover {
+  background: var(--surface-3);
+  color: var(--text-1) !important;
+  border-color: var(--border-strong);
+}
+
+/* Brand action buttons */
+.btn-azul,
+.btn-success {
+  background: var(--brand-green) !important;
+  color: #fff !important;
+  border-color: var(--brand-green) !important;
+}
+
+.btn-azul:hover,
+.btn-success:hover {
+  background: var(--brand-green-dk) !important;
+  border-color: var(--brand-green-dk) !important;
+  color: #fff !important;
+  box-shadow: 0 3px 10px rgba(118, 183, 43, .28);
+}
+
+.btn-azul-claro {
+  background: var(--brand-mid) !important;
+  color: #fff !important;
+  border-color: var(--brand-mid) !important;
+}
+
+.btn-azul-claro:hover {
+  background: var(--brand) !important;
+  border-color: var(--brand) !important;
+  color: #fff !important;
+}
+
+.btn-info {
+  background: var(--brand-green) !important;
+  color: #fff !important;
+  border-color: var(--brand-green) !important;
+}
+
+.btn-info:hover {
+  background: var(--brand-green-dk) !important;
+  border-color: var(--brand-green-dk) !important;
+  color: #fff !important;
+}
+
+.btn-morado {
+  background: #7c3aed !important;
+  color: #fff !important;
+  border-color: #7c3aed !important;
+}
+
+.btn-morado:hover {
+  background: #6d28d9 !important;
+  border-color: #6d28d9 !important;
+  color: #fff !important;
+}
+
+.btn-cafe {
+  background: #92400e !important;
+  color: #fff !important;
+  border-color: #92400e !important;
+}
+
+.btn-cafe:hover {
+  background: #78350f !important;
+  border-color: #78350f !important;
+  color: #fff !important;
+}
+
+.btn-rojo,
+.btn-rojo-claro {
+  background: var(--danger) !important;
+  color: #fff !important;
+  border-color: var(--danger) !important;
+}
+
+.btn-rojo:hover,
+.btn-rojo-claro:hover {
+  background: var(--danger-dk) !important;
+  border-color: var(--danger-dk) !important;
+  color: #fff !important;
+  box-shadow: 0 3px 10px rgba(229, 62, 62, .3);
+}
+
+.btn-rosado {
+  background: #db2777 !important;
+  color: #fff !important;
+  border-color: #db2777 !important;
+}
+
+.btn-rosado:hover {
+  background: #be185d !important;
+  border-color: #be185d !important;
+  color: #fff !important;
+}
+
+.btn-verde,
+.btn-verde-claro {
+  background: var(--success) !important;
+  color: #fff !important;
+  border-color: var(--success) !important;
+}
+
+.btn-verde:hover,
+.btn-verde-claro:hover {
+  background: #2d8a5b !important;
+  border-color: #2d8a5b !important;
+  color: #fff !important;
+}
+
+/* File buttons */
+.btn-file-robot {
+  background: var(--info);
+  color: #fff;
+  padding: var(--space-2) var(--space-3);
+  font-size: var(--font-size-sm);
+  font-weight: 500;
+  border-color: var(--info);
+  min-width: 118px;
+}
+
+.btn-file-robot:hover {
+  background: #1d6db7;
+  border-color: #1d6db7;
+  color: #fff;
+}
+
+.btn-file-sitemap {
+  background: var(--brand);
+  color: #fff;
+  padding: var(--space-2) var(--space-3);
+  font-size: var(--font-size-sm);
+  font-weight: 500;
+  border-color: var(--brand);
+  min-width: 118px;
+}
+
+.btn-file-sitemap:hover {
+  background: var(--brand-mid);
+  border-color: var(--brand-mid);
+  color: #fff;
+}
+
+.contenedor-informacion .btn-file-robot:hover {
+  color: var(--brand-green) !important;
+  background-color: #fff;
+  border-color: var(--brand-green);
+}
+
+.contenedor-informacion .btn-file-sitemap:hover {
+  color: var(--brand-green) !important;
+  background-color: #fff;
+  border-color: var(--brand-green);
+}
+
+/* Row action buttons (order/editar/eliminar) — keep adjacent buttons from touching.
+   :not(.modal) matters: the delete-confirmation modal is also a direct div child
+   of td.text-end, and this selector is specific enough to beat Bootstrap's
+   ".modal { display: none }", which left the modal permanently visible. */
+.content-table .table td.text-end>div:not(.modal) {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+/* Order buttons */
+.up_table {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background-color: #dc2626 !important;
+  border-color: #dc2626 !important;
+  color: #fff;
+  padding: var(--space-2);
+  font-size: var(--font-size-xs);
+  margin-right: var(--space-1);
+}
+
+.down_table {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background-color: transparent;
+  color: #dc2626 !important;
+  border-color: #dc2626 !important;
+  padding: var(--space-2);
+  font-size: var(--font-size-xs);
+}
+
+.up_table:hover {
+  background: #b91c1c;
+  color: #fff;
+  border-color: #b91c1c;
+}
+
+.down_table:hover {
+  background: #fef2f2;
+  color: #b91c1c;
+  border-color: #b91c1c;
+}
+
+
+/* ════════════════════════════════════════════
+   TABLES & FILTER BAR
+   ════════════════════════════════════════════ */
+
+.franja-paginas {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  border-bottom: 1px solid var(--border);
+  background: var(--surface-2);
+}
+
+.franja-paginas .row {
+  width: 100%;
+  align-items: center;
+  margin: 0;
+}
+
+.franja-paginas .titulo-registro {
+  font-size: var(--font-size-xs);
+  color: var(--text-4);
+  font-weight: var(--font-weight-medium);
+  padding-top: var(--space-1);
+}
+
+.franja-paginas .texto-paginas {
+  font-size: var(--font-size-xs);
+  color: var(--text-4);
+  padding-top: var(--space-1);
+}
+
+.selectpagination {
+  display: inline-block;
+  padding: var(--space-1) var(--space-1);
+  font-size: var(--font-size-xs);
+  border: 1px solid var(--border);
+  border-radius: var(--r-xs);
+  color: var(--text-2);
+  background: var(--surface);
+}
+
+/* Barra de scroll horizontal duplicada arriba de .content-table (ver main.js):
+   deja desplazar la tabla sin tener que bajar hasta el final para encontrar
+   el scrollbar, sobre todo con listados largos. */
+.content-table-scroll-top {
+  display: none;
+  overflow-x: auto;
+  overflow-y: hidden;
+  height: 16px;
+  margin-top: var(--space-4);
+  margin-bottom: -16px;
+}
+
+.content-table-scroll-top div {
+  height: 1px;
+}
+
+.content-table {
+  background: var(--surface);
+  border-radius: var(--r-lg);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-sm);
+  margin-top: var(--space-4);
+  overflow-x: auto;
+  overflow-y: hidden;
+  -webkit-overflow-scrolling: touch;
+}
+
+.content-table .table {
+  margin-bottom: 0;
+  width: 100%;
+  min-width: 560px;
+}
+
+.content-table .table thead {
+  background: var(--brand);
+}
+
+/* Bootstrap pinta su propio background-color en cada celda (variable
+   --bs-table-bg, blanca por defecto y sin puente a nuestros temas): esa
+   celda queda encima del fondo oscuro que le pusimos al <thead> y lo tapa
+   por completo, asi que hay que anularla celda por celda. El texto va fijo
+   en blanco (no en un token que cambie con el tema) porque la barra del
+   encabezado es siempre oscura, tanto en claro como en oscuro. */
+.content-table .table thead td,
+.content-table .table thead th {
+  padding: var(--space-2) var(--space-3);
+  color: rgba(255, 255, 255, .88);
+  background-color: transparent;
+  /* Estos SI se quedan en mayusculas, a diferencia de las etiquetas de
+     formulario. En una tabla la mayuscula no es decoracion: es lo que separa
+     de un vistazo el nombre de la columna del dato de la celda, y es la
+     convencion de cualquier tabla de datos. */
+  font-weight: var(--font-weight-semibold);
+  font-size: var(--font-size-xs);
+  text-transform: uppercase;
+  letter-spacing: .5px;
+  border: none;
+  white-space: nowrap;
+  text-align: center;
+  vertical-align: middle;
+}
+
+.content-table .table tbody tr {
+  border-bottom: 1px solid var(--surface-3);
+  transition: background var(--ease);
+}
+
+.content-table .table tbody tr:last-child {
+  border-bottom: none;
+}
+
+.content-table .table tbody tr:hover {
+  background: var(--surface-2);
+}
+
+.content-table .table td,
+.content-table .table th {
+  padding: var(--space-2) var(--space-3);
+  text-align: center;
+  vertical-align: middle;
+  font-size: var(--font-size-sm);
+  color: var(--text-2);
+  background-color: transparent;
+  border: none;
+  border-bottom: 1px solid var(--surface-3);
+}
+
+/* Filas pares/hover: mismo problema que arriba, esta vez con el tinte de
+   --bs-table-striped-bg / --bs-table-hover-bg (tambien blancos por
+   defecto). Se pintan con nuestro propio fondo en vez del de Bootstrap. */
+.content-table .table-striped>tbody>tr:nth-of-type(odd)>* {
+  background-color: var(--surface-2);
+}
+
+.content-table .table-hover>tbody>tr:hover>* {
+  background-color: var(--surface-2);
+}
+
+.content-table .table tbody td {
+  font-size: var(--font-size-sm);
+  font-weight: 400;
+}
+
+thead td {
+  text-transform: uppercase;
+  font-size: var(--font-size-xs);
+}
+
+.tabla_log {
+  font-size: var(--font-size-xs);
+}
+
+.tabla_log tr {
+  border-bottom: 1px solid var(--border);
+}
+
+.texto-log {
+  font-size: var(--font-size-xs);
+  color: var(--text-3);
+}
+
+.table-host th {
+  width: 200px;
+}
+
+.table-bordered th {
+  background: var(--brand) !important;
+  color: #fff !important;
+}
+
+
+/* ════════════════════════════════════════════
+   PAGINATION
+   ════════════════════════════════════════════ */
+
+.pagination {
+  display: flex;
+  gap: var(--space-1);
+  list-style: none;
+  padding: 0;
+  margin: var(--space-3) 0;
+  justify-content: center;
+  align-items: center;
+}
+
+.page-link {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 32px;
+  height: 32px;
+  padding: 0 var(--space-2);
+  font-size: var(--font-size-xs);
+  font-weight: 500;
+  color: var(--text-3);
+  border: 1px solid var(--border);
+  border-radius: var(--r-sm);
+  background: var(--surface);
+  transition: all var(--ease);
+  cursor: pointer;
+  text-decoration: none;
+}
+
+.page-link:hover {
+  background: var(--surface-3);
+  color: var(--text-1);
+  border-color: var(--border-strong);
+}
+
+.page-item.active .page-link {
+  background: var(--brand-green);
+  border-color: var(--brand-green);
+  color: #fff;
+  box-shadow: 0 2px 8px rgba(118, 183, 43, .28);
+}
+
+.page-item.disabled .page-link {
+  opacity: .4;
+  cursor: not-allowed;
+}
+
+
+/* ════════════════════════════════════════════
+   FONDO COLOR CLASSES
+   (standalone: dashboard metric icons / social boxes)
+   ════════════════════════════════════════════ */
+
+.fondo-facebook,
+.fondo-azul {
+  background: #1877f2;
+  color: #fff;
+}
+
+.fondo-instagram,
+.fondo-morado {
+  background: #7c3aed;
+  color: #fff;
+}
+
+.fondo-twitter,
+.fondo-azul-claro {
+  background: #1da1f2;
+  color: #fff;
+}
+
+.fondo-pinterest,
+.fondo-cafe {
+  background: #bd081c;
+  color: #fff;
+}
+
+.fondo-youtube,
+.fondo-rojo-claro {
+  background: #ff0000;
+  color: #fff;
+}
+
+.fondo-flickr,
+.fondo-rosado {
+  background: #f40083;
+  color: #fff;
+}
+
+.fondo-linkedin {
+  background: #0a66c2;
+  color: #fff;
+}
+
+.fondo-google,
+.fondo-rojo {
+  background: #ea4335;
+  color: #fff;
+}
+
+.fondo-whatsapp,
+.fondo-verde-claro {
+  background: #25d366;
+  color: #fff;
+}
+
+.fondo-telefono {
+  background: #0891b2;
+  color: #fff;
+}
+
+.fondo-correo {
+  background: #d97706;
+  color: #fff;
+}
+
+.fondo-direccion,
+.fondo-verde {
+  background: #16a34a;
+  color: #fff;
+}
+
+.fondo-mapa-latitud {
+  background: #d97706;
+  color: #fff;
+}
+
+.fondo-mapa-longitud {
+  background: #dc2626;
+  color: #fff;
+}
+
+.fondo-mapa-zoom {
+  background: #2563eb;
+  color: #fff;
+}
+
+.fondo-descripcion {
+  background: #16a34a;
+  color: #fff;
+}
+
+.fondo-tags {
+  background: #0891b2;
+  color: #fff;
+}
+
+.fondo-scripts {
+  background: #2563eb;
+  color: #fff;
+}
+
+
+/* ════════════════════════════════════════════
+   TINYMCE / CKEDITOR
+   ════════════════════════════════════════════ */
+
+.theme-tiny {
+  display: inline-block;
+  float: right;
+  font-size: var(--font-size-xs);
+}
+
+.mce-toolbar-grp {
+  background-color: var(--brand) !important;
+  background-image: none !important;
+  color: #fff !important;
+}
+
+#tinymce {
+  color: var(--text-1);
+}
+
+.mce-btn-group .mce-btn {
+  border: 0;
+}
+
+.mce-btn-group .mce-btn button {
+  background-color: var(--brand) !important;
+  color: #fff !important;
+}
+
+.mce-btn-group .mce-btn .mce-ico,
+.mce-caret {
+  color: #fff;
+  border-top-color: #fff !important;
+}
+
+.mce-text {
+  background: transparent !important;
+}
+
+.mce-colorbutton:hover .mce-open {
+  border-color: transparent !important;
+}
+
+
+/* ════════════════════════════════════════════
+   GENERATOR MODULE
+   ════════════════════════════════════════════ */
+
+.form-gen-bx {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--r-lg);
+  box-shadow: var(--shadow-md);
+  padding: var(--space-5) var(--space-5);
+  margin-top: var(--space-1);
+}
+
+/* Sin mayusculas y sin el subrayado verde debajo: era la misma barrita de
+   acento bajo cada titulo que se saco del sitio publico. */
+.form-gen-bx h3 {
+  font-size: var(--font-size-md);
+  font-weight: var(--font-weight-semibold);
+  color: var(--text-1);
+  margin: 0 0 var(--space-4);
+  display: block;
+}
+
+.form-gen-bx h4 {
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+  color: var(--text-2);
+  margin: var(--space-4) 0 var(--space-2);
+  padding: var(--space-2) 0;
+  border-top: 1px solid var(--border);
+}
+
+.gen-row {
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: var(--r-sm);
+  padding: var(--space-2) var(--space-1);
+  margin-bottom: var(--space-1);
+  transition: background var(--ease), border-color var(--ease);
+}
+
+.gen-row:hover {
+  background: var(--surface);
+  border-color: var(--border-strong);
+  box-shadow: var(--shadow-xs);
+}
+
+.form-gen-bx .row.text-center>div strong {
+  font-size: var(--font-size-xs);
+  color: var(--text-4);
+  font-weight: var(--font-weight-semibold);
+}
+
+
+/* ════════════════════════════════════════════
+   WELCOME SCREEN
+   ════════════════════════════════════════════ */
+
+.welcome {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: calc(100vh - var(--header-h));
+  overflow: hidden;
+}
+
+.welcome img {
+  object-fit: cover;
+  width: 100%;
+  height: 100%;
+}
+
+
+/* ════════════════════════════════════════════
+   BOOTSTRAP OVERRIDES (used by generator templates)
+   ════════════════════════════════════════════ */
+
+/* Bootstrap btn-primary → brand green */
+.btn-primary {
+  background-color: var(--brand-green) !important;
+  border-color: var(--brand-green) !important;
+  color: #fff !important;
+}
+
+.btn-primary:hover,
+.btn-primary:focus {
+  background-color: var(--brand-green-dk) !important;
+  border-color: var(--brand-green-dk) !important;
+  color: #fff !important;
+}
+
+/* Force order buttons when they also include .btn-primary */
+.up_table.btn-primary,
+.up_table.btn,
+.btn.up_table {
+  background-color: #dc2626 !important;
+  border-color: #dc2626 !important;
+  color: #fff !important;
+}
+
+.up_table.btn-primary:hover,
+.up_table.btn-primary:focus,
+.up_table.btn:hover,
+.btn.up_table:hover {
+  background-color: #b91c1c !important;
+  border-color: #b91c1c !important;
+  color: #fff !important;
+}
+
+.down_table.btn-primary,
+.down_table.btn,
+.btn.down_table {
+  background-color: transparent !important;
+  border-color: #dc2626 !important;
+  color: #dc2626 !important;
+}
+
+.down_table.btn-primary:hover,
+.down_table.btn-primary:focus,
+.down_table.btn:hover,
+.btn.down_table:hover {
+  background-color: #fef2f2 !important;
+  border-color: #b91c1c !important;
+  color: #b91c1c !important;
+}
+
+/* Bootstrap btn-danger → design system danger */
+.btn-danger {
+  background-color: var(--danger) !important;
+  border-color: var(--danger) !important;
+  color: #fff !important;
+}
+
+.btn-danger:hover {
+  background-color: var(--danger-dk) !important;
+  border-color: var(--danger-dk) !important;
+  color: #fff !important;
+}
+
+/* Bootstrap btn-default (Bootstrap 3 legacy — modal cancel) */
+.btn-default {
+  background: transparent;
+  color: var(--text-3) !important;
+  border: 1px solid var(--border-strong);
+}
+
+.btn-default:hover {
+  background: var(--surface-3);
+  color: var(--text-1) !important;
+}
+
+/* Bootstrap modal — clean styling */
+.modal-content {
+  border-radius: var(--r-lg);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-lg);
+}
+
+.modal-header {
+  background: var(--brand);
+  color: #fff;
+  border-bottom: none;
+  border-radius: var(--r-lg) var(--r-lg) 0 0;
+  padding: var(--space-3) var(--space-4);
+}
+
+.modal-header .modal-title {
+  font-weight: 600;
+  font-size: var(--font-size-base);
+}
+
+.modal-header .btn-close,
+.modal-header .close {
+  color: #fff;
+  opacity: .7;
+  filter: invert(1);
+}
+
+.modal-body {
+  padding: var(--space-4);
+  font-size: var(--font-size-sm);
+  color: var(--text-2);
+}
+
+.modal-footer {
+  padding: var(--space-3) var(--space-4);
+  border-top: 1px solid var(--border);
+  gap: var(--space-2);
+}
+
+/* Bootstrap alert variants — used in generator empty states */
+.alert {
+  border-radius: var(--r);
+  font-size: var(--font-size-sm);
+  padding: var(--space-3) var(--space-4);
+  border-width: 1px;
+}
+
+.alert-info {
+  background: var(--info-bg);
+  border-color: #bee3f8;
+  color: #2b6cb0;
+}
+
+.alert-success {
+  background: var(--success-bg);
+  border-color: #c6f6d5;
+  color: #276749;
+}
+
+.alert-danger,
+.alert-error {
+  background: var(--danger-bg);
+  border-color: var(--danger-border);
+  color: var(--danger-dk);
+}
+
+.alert-warning {
+  background: var(--warning-bg);
+  border-color: #fefcbf;
+  color: #744210;
+}
+
+
+/* ════════════════════════════════════════════
+   MOBILE / RESPONSIVE — ADMIN PANEL
+   ════════════════════════════════════════════ */
+
+/* Sidebar backdrop, shown behind the off-canvas menu while it's open */
+.sidebar-backdrop {
+  position: fixed;
+  inset: 0;
+  top: var(--header-h);
+  background: rgba(13, 17, 23, .5);
+  z-index: 999;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--ease-md);
+}
+
+.sidebar-backdrop.show {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+body.sidebar-open {
+  overflow: hidden;
+}
+
+@media (max-width: 991.98px) {
+  #panel-botones {
+    width: min(82vw, 300px);
+  }
+}
+
+@media (max-width: 767.98px) {
+
+  /* Bootstrap grid columns declared without a responsive breakpoint (e.g.
+     "col-3", "col-5") don't collapse on their own the way "col-md-6" does —
+     force them to stack so filter bars, list headers and generator forms
+     built with bare col-N classes remain usable on a phone. */
+  body:not(.auth-page) .row>[class*="col-"]:not([class*="col-sm-"]):not([class*="col-md-"]):not([class*="col-lg-"]):not([class*="col-xl-"]):not([class*="col-xxl-"]):not(.col-12) {
+    width: 100%;
+    flex: 0 0 100%;
+    max-width: 100%;
+  }
+
+  header {
+    padding: 0 var(--space-3);
+  }
+
+  header .header-bx-center img {
+    height: 30px;
+  }
+
+  header .user-info-wrapper strong {
+    display: none;
+  }
+
+  header .user-info-wrapper {
+    padding-right: var(--space-2);
+    margin-right: var(--space-1);
+  }
+
+  header .logout-wrapper a span {
+    display: none;
+  }
+
+  .titulo-principal {
+    padding: var(--space-3) var(--space-4);
+    font-size: var(--font-size-sm);
+  }
+
+  .container-fluid:not(.panel) {
+    padding: 0 var(--space-3);
+  }
+
+  .content-dashboard,
+  .form-gen-bx {
+    padding: var(--space-4) var(--space-3);
+  }
+
+  .div-dashboard h2 {
+    flex-wrap: wrap;
+  }
+
+  .botones-acciones {
+    flex-direction: column;
+    padding: var(--space-4) var(--space-4) var(--space-5);
+  }
+
+  .botones-acciones .btn {
+    width: 100%;
+  }
+
+  .franja-paginas {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .franja-paginas .row {
+    row-gap: var(--space-2);
+  }
+
+  .content-table .table td,
+  .content-table .table th {
+    padding: var(--space-2) var(--space-2);
+    font-size: var(--font-size-sm);
+  }
+
+  .ck-editor__editable_inline {
+    min-height: 160px;
+  }
+
+  footer.panel-derechos {
+    position: static;
+    border-radius: 0;
+    text-align: center;
+  }
+
+  footer {
+    position: static;
+  }
+}
+/* ════════════════════════════════════════════
+   BOTON DE MODO CLARO / OSCURO (header del panel)
+   ════════════════════════════════════════════
+
+   El header del panel es oscuro en los dos modos (es --brand, no una
+   superficie), asi que este boton no usa los tokens de texto: va con blancos
+   translucidos, igual que el avatar y el enlace de salir que tiene al lado.
+
+   El markup trae los dos iconos y aca se muestra uno solo: el del modo al que
+   se va a cambiar. La clase .es-oscuro la pone /skins/tema.js. */
+header .boton-tema {
+  /* Los dos iconos comparten celda para que el boton no cambie de tamaño al
+     alternar. */
+  display: inline-grid;
+  grid-template-areas: "icono";
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  margin-right: var(--space-1);
+  color: rgba(255, 255, 255, .72);
+  background: rgba(255, 255, 255, .1);
+  border: 1px solid rgba(255, 255, 255, .18);
+  border-radius: 50%;
+  font-size: var(--font-size-sm);
+  transition: background var(--ease), color var(--ease);
+}
+
+header .boton-tema:hover,
+header .boton-tema:focus-visible {
+  color: #fff;
+  background: rgba(255, 255, 255, .2);
+}
+
+header .boton-tema .icono-tema {
+  grid-area: icono;
+}
+
+/* "Vaciar cache": mismo boton redondo que el del tema (.boton-tema), dentro de
+   un <form> porque es un POST. El form no tiene que sumar espacio propio. */
+header .form-boton-cache {
+  display: contents;
+}
+
+header .boton-tema .icono-tema-claro {
+  display: none;
+}
+
+header .boton-tema.es-oscuro .icono-tema-oscuro {
+  display: none;
+}
+
+header .boton-tema.es-oscuro .icono-tema-claro {
+  display: block;
+}
+
+/* ════════════════════════════════════════════
+   MODO OSCURO DEL PANEL
+   ════════════════════════════════════════════
+
+   Los colores del panel NO se administran: no son la paleta del sitio publico
+   (esa se edita en /administracion/paleta y solo repinta el sitio). Son los
+   tokens de esta hoja, y esto de aca abajo es el otro juego de valores.
+
+   Cuelga de [data-tema-activo="oscuro"], que /skins/tema.js escribe en el
+   <html> con el modo YA resuelto — sea porque el usuario lo eligio o porque su
+   sistema esta en oscuro. Por eso alcanza un solo bloque y no hacen falta dos
+   (uno dentro de @media prefers-color-scheme y otro afuera) como en el sitio
+   publico: el panel no funciona sin JavaScript de todos modos.
+
+   Casi todo se arregla cambiando los tokens, porque el resto de la hoja los usa
+   en lugar de colores literales. Lo que sigue despues de los tokens son los
+   pocos lugares que quedaron con un color quemado y que sobre fondo oscuro no
+   se leen. Los blancos sobre botones de color (.btn-guardar, .btn-rojo, los
+   iconos de redes) se dejan como estan: su fondo es el mismo en los dos modos. */
+:root[data-tema-activo="oscuro"] {
+  color-scheme: dark;
+
+  /* Marca. Los verdes no se aclaran a proposito: son fondo de botones con
+     texto blanco encima, y aclararlos empeoraria ese contraste. El unico que
+     cambia es el tinte suave, que era un verde casi blanco. */
+  --brand: #0b0e12;
+  --brand-mid: #161b22;
+  --brand-green-bg: rgba(118, 183, 43, .16);
+
+  /* Superficies. Mismo escalonado que en claro (el fondo es el mas hundido y
+     las superficies van subiendo), pero al reves en luminosidad. */
+  --bg: #0f1319;
+  --surface: #161b22;
+  --surface-2: #1b212a;
+  --surface-3: #212934;
+
+  --border: #2a323d;
+  --border-strong: #3c4653;
+
+  /* Textos: --text-1 es el mas fuerte y --text-5 el mas apagado, igual que en
+     claro, pero de claro a oscuro. */
+  --text-1: #f0f4f8;
+  --text-2: #dfe6ee;
+  --text-3: #aab6c4;
+  --text-4: #7e8b99;
+  --text-5: #5c6875;
+
+  /* Semanticos: se cambian los FONDOS (eran tintes casi blancos) y no los
+     colores plenos, que siguen siendo fondo de botones con texto blanco. */
+  --danger-bg: rgba(229, 62, 62, .16);
+  --danger-border: rgba(229, 62, 62, .38);
+  --success-bg: rgba(56, 161, 105, .16);
+  --warning-bg: rgba(217, 119, 6, .16);
+  --info-bg: rgba(49, 130, 206, .16);
+
+  /* Sombras: sobre un fondo que ya es oscuro, una sombra al 12% no existe.
+     Alcanza con cambiar --color-sombra — las tres sombras de la escala
+     compartida se construyen sobre ella, asi que se oscurecen solas y no hay
+     que redeclarar ninguna. */
+  --color-sombra: rgba(0, 0, 0, .5);
+
+  /* CKEditor 5 se pinta con sus propias variables, asi que se re-tematiza
+     poniendolas aca en vez de pelear con sus selectores. */
+  --ck-color-base-background: var(--surface);
+  --ck-color-base-foreground: var(--surface-2);
+  --ck-color-base-border: var(--border);
+  --ck-color-base-text: var(--text-1);
+  --ck-color-text: var(--text-1);
+  --ck-color-toolbar-background: var(--surface-2);
+  --ck-color-toolbar-border: var(--border);
+  --ck-color-button-default-background: transparent;
+  --ck-color-button-default-hover-background: var(--surface-3);
+  --ck-color-button-on-background: var(--surface-3);
+  --ck-color-button-on-color: var(--text-1);
+  --ck-color-panel-background: var(--surface);
+  --ck-color-panel-border: var(--border);
+  --ck-color-dropdown-panel-background: var(--surface);
+  --ck-color-input-background: var(--surface-2);
+  --ck-color-input-border: var(--border);
+  --ck-color-input-text: var(--text-1);
+  --ck-color-list-background: var(--surface);
+  --ck-color-list-button-hover-background: var(--surface-3);
+
+  /* Puente a las variables propias de Bootstrap. Bootstrap trae su modo
+     oscuro bajo [data-bs-theme="dark"], un atributo que este panel nunca
+     escribe (usa data-tema-activo, ver arriba) — asi que cualquier
+     componente que dependa de un --bs-* sin que nosotros lo hayamos
+     re-escrito a mano (fondo de celda de tabla, botones sin clase propia,
+     etc.) se quedaba siempre con los valores claros de Bootstrap. Puentear
+     estos tokens es lo que hace que "el resto de la hoja los usa en vez de
+     colores literales" (ver arriba) tambien alcance a Bootstrap. */
+  --bs-body-color: var(--text-2);
+  --bs-body-bg: var(--bg);
+  --bs-border-color: var(--border);
+  --bs-border-color-translucent: rgba(255, 255, 255, .15);
+  --bs-emphasis-color: var(--text-1);
+  --bs-secondary-color: var(--text-3);
+  --bs-secondary-bg: var(--surface-3);
+  --bs-tertiary-color: var(--text-4);
+  --bs-tertiary-bg: var(--surface-2);
+  --bs-heading-color: var(--text-1);
+  --bs-table-color: var(--text-2);
+  --bs-table-bg: transparent;
+  --bs-table-striped-color: var(--text-2);
+  --bs-table-striped-bg: var(--surface-2);
+  --bs-table-hover-color: var(--text-2);
+  --bs-table-hover-bg: var(--surface-2);
+  --bs-table-border-color: var(--surface-3);
+}
+
+/* Los textos de las alertas de Bootstrap estaban escritos como colores oscuros
+   sobre tintes claros; invertido el tinte, hay que invertirlos tambien. */
+:root[data-tema-activo="oscuro"] .alert-info {
+  border-color: rgba(49, 130, 206, .38);
+  color: #90cdf4;
+}
+
+:root[data-tema-activo="oscuro"] .alert-success {
+  border-color: rgba(56, 161, 105, .38);
+  color: #9ae6b4;
+}
+
+:root[data-tema-activo="oscuro"] .alert-warning {
+  border-color: rgba(217, 119, 6, .38);
+  color: #fbd38d;
+}
+
+:root[data-tema-activo="oscuro"] .alert-danger,
+:root[data-tema-activo="oscuro"] .alert-error {
+  color: #feb2b2;
+}
+
+/* Fondos claros de estados :hover que quedaban como un flash blanco. */
+:root[data-tema-activo="oscuro"] .down_table:hover,
+:root[data-tema-activo="oscuro"] .down_table.btn-primary:hover,
+:root[data-tema-activo="oscuro"] .down_table.btn:hover,
+:root[data-tema-activo="oscuro"] .btn.down_table:hover {
+  background: rgba(220, 38, 38, .18) !important;
+}
+
+:root[data-tema-activo="oscuro"] .contenedor-informacion .btn-file-robot:hover,
+:root[data-tema-activo="oscuro"] .contenedor-informacion .btn-file-sitemap:hover {
+  background-color: var(--surface-3);
+}
+
+/* El calendario y el subidor de archivos son de terceros y traen su propio
+   blanco. Son dos superficies flotantes: alcanza con darles la del panel. */
+:root[data-tema-activo="oscuro"] .datepicker,
+:root[data-tema-activo="oscuro"] .datepicker-dropdown,
+:root[data-tema-activo="oscuro"] .file-preview,
+:root[data-tema-activo="oscuro"] .file-caption-main,
+:root[data-tema-activo="oscuro"] .krajee-default.file-preview-frame {
+  background-color: var(--surface);
+  border-color: var(--border);
+  color: var(--text-2);
+}
+
+:root[data-tema-activo="oscuro"] .datepicker table tr td.day:hover,
+:root[data-tema-activo="oscuro"] .datepicker table tr td span:hover {
+  background: var(--surface-3);
+}
+
+/* ── Pantalla de login ──
+   Es la unica parte del panel con su propia identidad (fondo con foto, tarjeta
+   de vidrio) y por eso tiene los colores escritos a mano en vez de tokens. */
+:root[data-tema-activo="oscuro"] body.auth-page {
+  background: #0b0e12;
+}
+
+:root[data-tema-activo="oscuro"] .auth-card {
+  background: rgba(22, 27, 34, .92);
+  border-color: rgba(255, 255, 255, .08);
+  box-shadow:
+    0 8px 32px rgba(0, 0, 0, .55),
+    0 2px 8px rgba(0, 0, 0, .35);
+}
+
+:root[data-tema-activo="oscuro"] .auth-title,
+:root[data-tema-activo="oscuro"] .auth-remember:hover,
+:root[data-tema-activo="oscuro"] .auth-link-secondary:hover,
+:root[data-tema-activo="oscuro"] .auth-password-toggle:hover {
+  color: #f0f4f8;
+}
+
+:root[data-tema-activo="oscuro"] .auth-subtitle,
+:root[data-tema-activo="oscuro"] .auth-remember,
+:root[data-tema-activo="oscuro"] .auth-link-secondary {
+  color: #aab6c4;
+}
+
+:root[data-tema-activo="oscuro"] .auth-label {
+  color: #dfe6ee;
+}
+
+:root[data-tema-activo="oscuro"] .auth-input {
+  color: #f0f4f8;
+  background-color: #1b212a;
+  border-color: #2a323d;
+}
+
+:root[data-tema-activo="oscuro"] .auth-input:hover {
+  background-color: #212934;
+  border-color: #3c4653;
+}
+
+:root[data-tema-activo="oscuro"] .auth-input:focus {
+  background-color: #1b212a;
+  border-color: #7e8b99;
+}
+
+:root[data-tema-activo="oscuro"] .auth-input::placeholder {
+  color: #7e8b99;
+}
+
+:root[data-tema-activo="oscuro"] .auth-remember input[type="checkbox"] {
+  accent-color: #76b72b;
+}
+
+/* El boton de entrar era negro sobre tarjeta blanca. Invertido eso, un boton
+   negro sobre tarjeta oscura desaparece: se va al verde de la marca, que es el
+   mismo que usan los botones de guardar del panel. */
+:root[data-tema-activo="oscuro"] .auth-button-primary {
+  color: #fff;
+  background-color: #76b72b;
+  border-color: #76b72b;
+}
+
+:root[data-tema-activo="oscuro"] .auth-button-primary:hover {
+  background-color: #5f9220;
+  border-color: #5f9220;
+}
+
+:root[data-tema-activo="oscuro"] .auth-button-primary:disabled {
+  background-color: #3c4653;
+  border-color: #3c4653;
+}
+
+:root[data-tema-activo="oscuro"] .auth-alert-error {
+  background-color: rgba(196, 20, 20, .18);
+  border-color: rgba(196, 20, 20, .4);
+  color: #feb2b2;
+}
+
+:root[data-tema-activo="oscuro"] .auth-alert-error i {
+  color: #feb2b2;
+}
+
+/* En el celular no caben el logo y el nombre: queda el logo. */
+@media (max-width: 575px) {
+  header .header-bx-center {
+    left: 56px;
+    transform: translateY(-50%);
+  }
+
+  .header-bx .user-info-wrapper {
+    display: none;
+  }
+}

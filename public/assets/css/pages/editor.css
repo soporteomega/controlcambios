@@ -1,0 +1,18 @@
+/* Editor de texto enriquecido (CKEditor) en pantallas con componentes nuevos.
+   Sin @layer a propósito: CKEditor inyecta sus estilos fuera de capas y les
+   ganaría a estos. El resto de sus reglas propias sigue en
+   skins/administracion/css/global.css, que aquí no se carga. */
+.ck.ck-editor {
+  --ck-border-radius: var(--r-md); --ck-color-toolbar-border: var(--line-strong); --ck-color-base-border: var(--line-strong);
+  --ck-color-toolbar-background: var(--surface-2); --ck-color-focus-border: var(--cian);
+  --ck-font-face: var(--font-ui); --ck-font-size-base: 13px;
+  min-width: 0; max-width: 100%;
+}
+.ck.ck-editor .ck-editor__editable_inline { min-height: 140px; max-height: 420px; overflow-y: auto; padding-inline: var(--s-4); }
+.ck.ck-editor .ck-content :is(ul, ol) { padding-left: var(--s-6); }
+.ck.ck-editor .ck-content ul { list-style: disc; }
+.ck.ck-editor .ck-content ol { list-style: decimal; }
+.ck.ck-editor .ck-content p + p { margin-top: var(--s-2); }
+.ck.ck-font-size-dropdown .ck-dropdown__panel .ck-list { max-height: 260px; overflow-y: auto; }
+.ck.ck-dropdown__panel .ck-button.ck-fontsize-option .ck-button__label { font-size: 13px !important; line-height: 1.4 !important; padding: 0 !important; }
+.ck.ck-editor.preview-oscuro .ck-editor__editable_inline { background: var(--blue-dark); color: var(--on-dark); }

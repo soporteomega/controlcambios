@@ -1,0 +1,5 @@
+/* Barra apilada horizontal de estados. */
+@layer components {
+  .stackbar { display: flex; gap: 2px; height: 8px; margin-bottom: var(--s-4); border-radius: 2px; overflow: hidden; background: var(--line); }
+  .stackbar__seg { flex: var(--n) 1 0; min-width: 6px; background: var(--dot); }
+}

@@ -1,0 +1,25 @@
+# Secretos: cada servidor tiene el suyo (ver app/config/config.local.php.example)
+app/config/config.local.php
+/docs/usuarios-locales.md
+.env
+
+# Dependencias
+/vendor/
+/node_modules/
+
+# Generados por la aplicacion
+/cache/
+/logs_app/
+/storage/
+/public/files/*
+!/public/files/.htaccess
+/public/upload/*
+!/public/upload/.htaccess
+/public/images/*
+!/public/images/.htaccess
+
+# Ejemplos reales de OPAIN: contienen cedulas, celulares e IP internas
+/docs/*.xlsx
+
+# Sistema
+.DS_Store

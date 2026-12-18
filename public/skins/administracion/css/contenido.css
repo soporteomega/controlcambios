@@ -1,0 +1,803 @@
+/* ==========================================================================
+   ADMINISTRADOR DE CONTENIDO — formulario de creacion/edicion
+   ==========================================================================
+
+   Antes esto vivia como un bloque <style> de 270 lineas al final de
+   modules/administracion/Views/contenido/manage.php.
+
+   Las miniaturas de disenio (.rdth-*) se dibujan con CSS en vez de con
+   capturas: no envejecen cuando cambia el template y no hay que mantener un
+   PNG por diseño.
+
+   ========================================================================== */
+
+body {
+  overflow-x: hidden;
+}
+
+.content-dashboard .form-group {
+  margin-bottom: 0.35rem;
+}
+
+.content-dashboard .form-grid .input-group {
+  width: 100%;
+}
+
+.content-dashboard .form-grid .switch-form {
+  margin-top: 0.35rem;
+}
+
+.content-dashboard .radio-col,
+.content-dashboard .radio-disenio {
+  width: 100%;
+}
+
+/* ==========================================================================
+   TARJETAS DE SELECCION DE DISEÑO
+   ========================================================================== */
+
+.radio-disenio-thumb {
+  display: block;
+  cursor: pointer;
+  width: 100%;
+  height: 100%;
+}
+
+.radio-disenio-thumb input[type="radio"] {
+  position: absolute;
+  opacity: 0;
+  width: 0;
+  height: 0;
+}
+
+.rdth-box {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  height: 100%;
+  border: 2px solid #dee2e6;
+  border-radius: var(--radius-md);
+  background: #fff;
+  overflow: hidden;
+  transition: border-color var(--duration-fast) var(--ease-standard), box-shadow var(--duration-fast) var(--ease-standard);
+}
+
+.radio-disenio-thumb input[type="radio"]:checked + .rdth-box {
+  border-color: #13436B;
+  box-shadow: 0 0 0 3px rgba(19, 67, 107, .12);
+}
+
+.radio-disenio-thumb:hover .rdth-box {
+  border-color: #13436B;
+}
+
+/* Foco visible al navegar con teclado: el input real esta oculto. */
+.radio-disenio-thumb input[type="radio"]:focus-visible + .rdth-box {
+  outline: 2px solid #13436B;
+  outline-offset: 2px;
+}
+
+.rdth-preview {
+  display: block;
+  width: 100%;
+  height: 80px;
+  position: relative;
+  overflow: hidden;
+  background: #f0f2f5;
+  flex-shrink: 0;
+}
+
+.rdth-label {
+  display: block;
+  padding: var(--space-1) var(--space-2) var(--space-1);
+  font-size: var(--font-size-xs);
+  font-weight: 700;
+  color: #1f2a37;
+  text-transform: none !important;
+  line-height: 1.2;
+}
+
+.rdth-label::first-letter {
+  text-transform: none !important;
+}
+
+.rdth-desc {
+  display: block;
+  padding: 0 var(--space-2) var(--space-2);
+  font-size: var(--font-size-xs);
+  color: #888;
+  text-transform: none !important;
+  line-height: 1.3;
+}
+
+.rdth-desc::first-letter {
+  text-transform: none !important;
+}
+
+/* Miniatura basada en imagen (diseños 1 a 4) */
+.rdth-img {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #fff;
+}
+
+.rdth-img img {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+}
+
+/* Lineas de texto de relleno */
+.rdth-line {
+  display: block;
+  height: 5px;
+  border-radius: var(--radius-sm);
+  background: #d0d5dd;
+  margin-bottom: var(--space-1);
+}
+
+.rdth-line-title { width: 80%; background: #aab; }
+.rdth-line-sub   { width: 90%; }
+.rdth-line-short { width: 55%; }
+.rdth-line-author { width: 55%; }
+.rdth-line-centered { width: 70%; margin: 0 auto; }
+
+.rdth-pill {
+  display: inline-block;
+  width: 36px;
+  height: 8px;
+  border-radius: var(--radius-md);
+  background: rgba(255, 255, 255, .4);
+  border: 1px solid rgba(255, 255, 255, .6);
+  margin-top: var(--space-1);
+}
+
+
+/* ---- 5: caja con imagen de fondo ---- */
+.rdth-d5 {
+  background: linear-gradient(135deg, #7c9cbf, #4a6fa5);
+  display: flex !important;
+  align-items: flex-end;
+  padding: var(--space-2);
+}
+
+.rdth-bgbox {
+  display: block;
+  width: 100%;
+}
+
+.rdth-panel {
+  display: block;
+  background: rgba(255, 255, 255, .9);
+  border-radius: var(--radius-sm);
+  padding: var(--space-2) var(--space-2) var(--space-1);
+}
+
+
+/* ---- 6: boton que abre modal ---- */
+.rdth-d6 {
+  background: #eef1f6;
+  display: flex !important;
+  align-items: center;
+  justify-content: center;
+}
+
+.rdth-modal-trigger {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1;
+}
+
+.rdth-btn {
+  display: block;
+  width: 46px;
+  height: 14px;
+  border-radius: var(--radius-md);
+  background: #4f46e5;
+}
+
+.rdth-modal-ghost {
+  position: absolute;
+  right: 6px;
+  bottom: 6px;
+  width: 58px;
+  padding: var(--space-2) var(--space-2) var(--space-1);
+  background: #fff;
+  border: 1px solid #dfe3ea;
+  border-radius: var(--radius-sm);
+  box-shadow: 0 3px 10px rgba(0, 0, 0, .1);
+}
+
+
+/* ---- 7: hero con overlay ---- */
+.rdth-d7 {
+  background: linear-gradient(to bottom, #5b7fa6 0%, #2d4a6a 100%);
+}
+
+.rdth-h-img {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(135deg, #4a6fa5 0%, #2c3e50 100%);
+  opacity: .7;
+}
+
+.rdth-h-overlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to top, rgba(0, 0, 0, .75) 0%, transparent 65%);
+}
+
+.rdth-h-text {
+  position: absolute;
+  bottom: 8px;
+  left: 10px;
+  right: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.rdth-h-text .rdth-line { background: rgba(255, 255, 255, .55); }
+.rdth-h-text .rdth-line-title { background: rgba(255, 255, 255, .9); }
+
+
+/* ---- 8: split media ---- */
+.rdth-d8 {
+  display: flex !important;
+  background: #fff;
+  border-bottom: 1px solid #eee;
+}
+
+.rdth-s-img {
+  flex: 0 0 42%;
+  background: linear-gradient(135deg, #7c9cbf, #4a6fa5);
+}
+
+.rdth-s-body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: var(--space-2) var(--space-2) var(--space-2) var(--space-3);
+  gap: var(--space-1);
+}
+
+.rdth-s-bar {
+  width: 22px;
+  height: 3px;
+  border-radius: var(--radius-sm);
+  background: #4f46e5;
+  margin-bottom: var(--space-1);
+}
+
+
+/* ---- 9: card blog / noticia ---- */
+.rdth-d9 {
+  display: flex !important;
+  flex-direction: column;
+  background: #fff;
+  border-bottom: 1px solid #eee;
+}
+
+.rdth-b-img {
+  flex: 0 0 42px;
+  background: linear-gradient(135deg, #7c9cbf, #4a6fa5);
+  position: relative;
+}
+
+.rdth-b-badge {
+  position: absolute;
+  top: 5px;
+  left: 6px;
+  width: 28px;
+  height: 7px;
+  border-radius: var(--radius-sm);
+  background: #4f46e5;
+}
+
+.rdth-b-body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: var(--space-2) var(--space-2);
+  gap: var(--space-1);
+}
+
+
+/* ---- 10: testimonial / quote ---- */
+.rdth-d10 {
+  background: #f8f9fc;
+  display: flex !important;
+  flex-direction: column;
+  padding: var(--space-2) var(--space-2) var(--space-1);
+  gap: var(--space-1);
+}
+
+.rdth-q-mark {
+  font-family: Georgia, serif;
+  font-size: var(--font-size-2xl);
+  line-height: .8;
+  color: rgba(79, 70, 229, .18);
+  position: absolute;
+  top: 2px;
+  right: 8px;
+}
+
+.rdth-q-stars {
+  font-size: var(--font-size-xs);
+  color: #4f46e5;
+  letter-spacing: 1px;
+  display: block;
+}
+
+.rdth-q-author {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  margin-top: var(--space-1);
+  padding-top: var(--space-1);
+  border-top: 1px solid #e5e7eb;
+}
+
+.rdth-q-avatar {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #4f46e5;
+  flex-shrink: 0;
+}
+
+
+/* ---- 11: numero / estadistica ---- */
+.rdth-d11 {
+  background: #fff;
+  display: flex !important;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-1);
+  padding: var(--space-2);
+}
+
+.rdth-st-icon {
+  width: 22px;
+  height: 22px;
+  border-radius: var(--radius-sm);
+  background: #4f46e5;
+}
+
+.rdth-st-num {
+  font-size: var(--font-size-lg);
+  font-weight: 900;
+  color: #4f46e5;
+  line-height: 1;
+  letter-spacing: -.03em;
+}
+
+.rdth-st-plus {
+  font-size: .55em;
+}
+
+
+/* ---- 12: feature con barra ---- */
+.rdth-d12 {
+  display: flex !important;
+  background: #fff;
+  border-bottom: 1px solid #eee;
+}
+
+.rdth-f-bar {
+  flex: 0 0 4px;
+  background: #4f46e5;
+}
+
+.rdth-f-inner {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2);
+}
+
+.rdth-f-icon {
+  width: 24px;
+  height: 24px;
+  border-radius: var(--radius-sm);
+  background: #4f46e5;
+  flex-shrink: 0;
+}
+
+.rdth-f-text {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+
+/* ---- generico ---- */
+.rdth-g-body {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  height: 100%;
+  padding: var(--space-2) var(--space-3);
+  gap: var(--space-1);
+  background: #fff;
+}
+
+
+/* ==========================================================================
+   AYUDA CONTEXTUAL POR DISEÑO
+   ==========================================================================
+   Que significa cada campo en el diseño elegido. El mismo campo cambia de
+   sentido segun el diseño y hasta ahora eso solo estaba en un comentario
+   dentro del template.
+   ========================================================================== */
+
+.disenio-ayuda-panel {
+  background: #f8f9fc;
+  border: 1px solid #e5e8f0;
+  border-left: 3px solid #13436B;
+  border-radius: var(--radius-sm);
+  padding: var(--space-3) var(--space-4);
+  font-size: var(--font-size-sm);
+  color: #444;
+}
+
+.disenio-ayuda-panel[hidden] {
+  display: none;
+}
+
+.disenio-ayuda-panel strong {
+  display: block;
+  margin-bottom: var(--space-1);
+  color: #13436B;
+  text-transform: none;
+}
+
+.disenio-ayuda-panel ul {
+  margin: 0;
+  padding-left: var(--space-4);
+}
+
+.disenio-ayuda-panel li {
+  margin-bottom: var(--space-1);
+  line-height: 1.45;
+}
+
+.disenio-ayuda-panel code {
+  background: #e8ecf5;
+  color: #13436B;
+  padding: var(--space-1) var(--space-1);
+  border-radius: var(--radius-sm);
+  font-size: var(--font-size-xs);
+}
+
+
+/* ==========================================================================
+   MINIATURAS DE LOS DISEÑOS DE SLIDER
+   ==========================================================================
+
+   Las dibuja _thumb-slider.php, con el mismo criterio que las de contenido:
+   un esquema de bloques, no una captura. Cada regla de nivel .rdth-sldN es la
+   caja de 80px que ya define .rdth-preview; lo unico que cambia es como se
+   reparte adentro.
+   ========================================================================== */
+
+/* ---- 1: COLUMNAS ---- */
+.rdth-sld1 {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-1);
+  padding: 0 var(--space-1);
+}
+
+.rdth-sld1 .rdth-sldc-img {
+  flex: 1;
+  height: 42px;
+  border-radius: var(--radius-sm);
+  background: linear-gradient(135deg, #5b7fa6 0%, #2d4a6a 100%);
+}
+
+/* ---- 2: ANCHO COMPLETO ---- */
+/* Sin padding lateral ni gap, a diferencia del 1: es justamente lo que
+   distingue a este diseño — las imagenes van pegadas y llegan al borde. */
+.rdth-sld2 {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.rdth-sld2 .rdth-slda-img {
+  flex: 1;
+  aspect-ratio: 1 / 1;
+  max-height: 56px;
+  background: linear-gradient(135deg, #5b7fa6 0%, #2d4a6a 100%);
+}
+
+.rdth-sld2 .rdth-slda-img:nth-child(2) {
+  background: linear-gradient(135deg, #6d8fb4 0%, #3b587a 100%);
+}
+
+/* ---- 3: UNA IMAGEN A LA VEZ ---- */
+.rdth-sld3 {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-1);
+  padding: var(--space-2);
+}
+
+.rdth-sld3 .rdth-sldf-img {
+  width: 100%;
+  flex: 1;
+  border-radius: var(--radius-sm);
+  background: linear-gradient(135deg, #5b7fa6 0%, #2d4a6a 100%);
+}
+
+.rdth-sld3 .rdth-sldf-dots {
+  display: flex;
+  gap: var(--space-1);
+}
+
+.rdth-sld3 .rdth-sldf-dots span {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: #b9c2cf;
+}
+
+.rdth-sld3 .rdth-sldf-dots span.on {
+  background: #13436B;
+}
+
+/* ---- 4: IMAGEN CON MINIATURAS ---- */
+.rdth-sld4 {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  padding: var(--space-2);
+}
+
+.rdth-sld4 .rdth-sldm-big {
+  flex: 1;
+  border-radius: var(--radius-sm);
+  background: linear-gradient(135deg, #5b7fa6 0%, #2d4a6a 100%);
+}
+
+.rdth-sld4 .rdth-sldm-thumbs {
+  display: flex;
+  gap: var(--space-1);
+  flex: 0 0 16px;
+}
+
+.rdth-sld4 .rdth-sldm-thumbs span {
+  flex: 1;
+  border-radius: var(--radius-sm);
+  background: #b9c2cf;
+}
+
+.rdth-sld4 .rdth-sldm-thumbs span.on {
+  background: #13436B;
+}
+
+/* ---- 5: MARQUESINA CONTINUA ---- */
+/* Los logos se salen de la caja a proposito: es lo que sugiere que la cinta
+   sigue, que es de lo que se trata este diseño. */
+.rdth-sld5 {
+  display: flex;
+  align-items: center;
+  overflow: hidden;
+}
+
+.rdth-sld5 .rdth-sldq-row {
+  display: flex;
+  gap: var(--space-1);
+  padding-left: var(--space-1);
+}
+
+.rdth-sld5 .rdth-sldq-row span {
+  width: 26px;
+  height: 26px;
+  border-radius: var(--radius-sm);
+  background: #b9c2cf;
+  flex-shrink: 0;
+}
+
+.rdth-sld5 .rdth-sldq-row span:nth-child(2) { background: #8fa3bd; }
+.rdth-sld5 .rdth-sldq-row span:nth-child(3) { background: #5b7fa6; }
+.rdth-sld5 .rdth-sldq-row span:nth-child(4) { background: #8fa3bd; }
+
+/* ---- 6: IMAGEN CON PANEL DE TEXTO ---- */
+.rdth-sld6 {
+  display: flex;
+  position: relative;
+  padding: var(--space-2);
+  gap: 0;
+}
+
+.rdth-sld6 .rdth-sldp-img {
+  flex: 0 0 58%;
+  border-radius: var(--radius-sm) 0 0 var(--radius-sm);
+  background: linear-gradient(135deg, #5b7fa6 0%, #2d4a6a 100%);
+}
+
+.rdth-sld6 .rdth-sldp-panel {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: var(--space-1);
+  padding: var(--space-2) var(--space-2);
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+  background: #13436B;
+}
+
+.rdth-sld6 .rdth-sldp-panel .rdth-line {
+  background: rgba(255, 255, 255, .55);
+}
+
+/* El boton asomando por debajo del borde, que es el rasgo del diseño. */
+.rdth-sld6 .rdth-sldp-btn {
+  position: absolute;
+  right: 12px;
+  bottom: 4px;
+  width: 34px;
+  height: 11px;
+  border-radius: var(--radius-md);
+  background: #f0b429;
+}
+
+
+/* ---- 13: hero dividido ---- */
+.rdth-d13 {
+  display: flex !important;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2);
+  background: #fff;
+}
+
+.rdth-hd-text {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.rdth-hd-btns {
+  display: flex;
+  gap: var(--space-1);
+}
+
+.rdth-d13 .rdth-pill {
+  width: 22px;
+  border-radius: var(--radius-pill);
+  background: #4f46e5;
+  border-color: #4f46e5;
+}
+
+.rdth-d13 .rdth-pill-ghost {
+  background: transparent;
+  border-color: #d0d5dd;
+}
+
+.rdth-hd-img {
+  flex: 0 0 48%;
+  align-self: stretch;
+  border: 1px solid #e5e7eb;
+  border-radius: var(--radius-md);
+  background: #eef2fb;
+}
+
+/* ---- 14: tarjeta de servicio ---- */
+.rdth-d14 {
+  display: flex !important;
+  flex-direction: column;
+  justify-content: center;
+  padding: var(--space-2) var(--space-3);
+  background: #fff;
+}
+
+.rdth-sv-icon {
+  width: 10px;
+  height: 10px;
+  border: 2px solid #4f46e5;
+  border-radius: var(--radius-sm);
+  margin-bottom: var(--space-2);
+}
+
+/* ---- 15: paso numerado ---- */
+.rdth-d15 {
+  display: flex !important;
+  flex-direction: column;
+  justify-content: center;
+  padding: var(--space-2) var(--space-3);
+  background: #fff;
+}
+
+.rdth-ps-num {
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--line-height-tight);
+  color: #4f46e5;
+  padding-top: var(--space-1);
+  border-top: 1px solid #d0d5dd;
+  margin-bottom: var(--space-1);
+}
+
+/* ---- 16: caso de cliente ---- */
+.rdth-d16 {
+  display: flex !important;
+  flex-direction: column;
+  justify-content: center;
+  padding: var(--space-2) var(--space-3);
+  background: #fff;
+}
+
+.rdth-cs-logo {
+  height: 14px;
+  border: 1px solid #e5e7eb;
+  border-radius: var(--radius-sm);
+  margin-bottom: var(--space-1);
+}
+
+.rdth-cs-item {
+  display: block;
+  width: 70%;
+  height: 3px;
+  margin: 0 0 var(--space-1) var(--space-2);
+  border-radius: var(--radius-sm);
+  background: #d0d5dd;
+}
+
+/* ---- 17: formulario de contacto ---- */
+.rdth-d17 {
+  display: flex !important;
+  background: #fff;
+}
+
+.rdth-ct-datos {
+  flex: 0 0 38%;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: var(--space-2);
+  background: #4f46e5;
+}
+
+.rdth-ct-datos .rdth-line {
+  background: rgba(255, 255, 255, .6);
+}
+
+.rdth-ct-form {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: var(--space-1);
+  padding: var(--space-2);
+}
+
+.rdth-ct-campo {
+  display: block;
+  height: 5px;
+  border-bottom: 1px solid #d0d5dd;
+}
+
+.rdth-ct-area {
+  height: 12px;
+}
+
+.rdth-d17 .rdth-pill {
+  width: 22px;
+  border-radius: var(--radius-pill);
+  background: #4f46e5;
+  border-color: #4f46e5;
+}
+

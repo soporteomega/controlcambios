@@ -1,0 +1,22 @@
+@layer utilities {
+  .row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-3); }
+  .row--between { justify-content: space-between; }
+  .row--tight { gap: var(--s-2); }
+  .muted { color: var(--muted); }
+  .meta { font-size: var(--fs-meta); line-height: 18px; color: var(--muted); }
+  .num { font-variant-numeric: tabular-nums; }
+  .nowrap { white-space: nowrap; }
+  .grow { flex: 1; min-width: 0; }
+  .sr-only, .solo-lector { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+  /* Nombres que pintan Core_Model_Formato_Pintor y Page_sesionesController::cargosHtml */
+  .fila { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-3); }
+  .fila--entre { justify-content: space-between; }
+  .pila { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s-4); align-content: start; }
+  .suave { color: var(--muted); }
+  .chico { font-size: var(--fs-meta); line-height: 18px; }
+  .texto { white-space: pre-line; overflow-wrap: anywhere; }
+
+  /* Al final: gana sobre cualquier display de la misma capa */
+  [hidden] { display: none; }
+}

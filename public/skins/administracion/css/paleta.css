@@ -1,0 +1,319 @@
+/* Paleta de colores del sitio publico — /administracion/paleta
+   ------------------------------------------------------------------
+   Dos partes: el formulario de la izquierda y la vista previa de la derecha.
+
+   La vista previa se pinta con las MISMAS variables que el sitio publico
+   (--color-acento, --header-fondo, ...), escritas por paleta.js sobre
+   #paleta-preview. Por eso todo lo de aca abajo cuelga de ese id: las
+   variables viven en ese contenedor y no se escapan al panel, que tiene su
+   propia identidad visual y no debe repintarse.
+
+   Como el sitio tiene dos modos, el formulario tambien: hay un panel de campos
+   por modo y la muestra dibuja el de la pestaña abierta. Nada de eso necesita
+   otro juego de estilos — es la misma muestra con otras variables.
+
+   Lo que NO es de la paleta del sitio (pestañas, ayudas, bordes de los campos)
+   usa los tokens del panel (--surface, --text-3, --border): asi sigue al modo
+   claro/oscuro del propio administrador. */
+
+.paleta-intro {
+  margin: var(--space-4) var(--space-4) var(--space-2);
+  font-size: var(--font-size-sm);
+}
+
+/* ===== Pestañas de modo (claro / oscuro) =====
+   No son las pestañas de Bootstrap: los dos paneles de campos estan siempre en
+   el formulario y esto solo elige cual se ve, asi que no hay ni .nav ni
+   .tab-pane de los que colgar. */
+
+.paleta-modos {
+  display: flex;
+  gap: var(--space-1);
+  margin: var(--space-1) var(--space-4) var(--space-4);
+  padding: var(--space-1);
+  background: var(--surface-3);
+  border: 1px solid var(--border);
+  border-radius: var(--r);
+  width: fit-content;
+  max-width: 100%;
+  flex-wrap: wrap;
+}
+
+.paleta-modo-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-4);
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+  color: var(--text-3);
+  background: transparent;
+  border: 0;
+  border-radius: var(--r-sm);
+  cursor: pointer;
+  transition: background var(--ease), color var(--ease);
+}
+
+.paleta-modo-tab:hover {
+  color: var(--text-1);
+}
+
+.paleta-modo-tab.activo {
+  color: var(--text-1);
+  background: var(--surface);
+  box-shadow: var(--shadow-sm);
+}
+
+.paleta-panel-ayuda {
+  margin: 0 var(--space-4) var(--space-4);
+  font-size: var(--font-size-sm);
+  color: var(--text-3);
+}
+
+/* ===== Formulario ===== */
+
+.paleta-grupo {
+  padding: 0 var(--space-4) var(--space-2);
+  margin-bottom: var(--space-4);
+}
+
+.paleta-grupo h2 {
+  font-size: var(--font-size-base);
+  font-weight: 700;
+  margin-bottom: var(--space-1);
+}
+
+.paleta-grupo-ayuda {
+  font-size: var(--font-size-sm);
+  color: var(--text-3);
+  margin-bottom: var(--space-3);
+}
+
+.paleta-grupo .form-group {
+  margin-bottom: var(--space-4);
+}
+
+.paleta-grupo .control-label {
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+  margin-bottom: var(--space-1);
+}
+
+/* La ayuda de cada color es larga y esta en todos los campos: si pesa lo mismo
+   que la etiqueta, la columna se vuelve un muro de texto. */
+.paleta-grupo .help-block {
+  font-size: var(--font-size-xs);
+  line-height: 1.45;
+  color: var(--text-4);
+  margin-top: var(--space-1);
+}
+
+/* El selector nativo del sistema. Se lo disfraza de muestra de color: el
+   navegador dibuja un boton con borde y padding que, tal cual, no pega con el
+   input-group. */
+.paleta-swatch {
+  width: 46px;
+  height: 100%;
+  min-height: 38px;
+  padding: var(--space-1);
+  border: 1px solid var(--border-strong);
+  border-right: 0;
+  border-radius: var(--radius-sm) 0 0 var(--radius-sm);
+  background: none;
+  cursor: pointer;
+}
+
+.paleta-swatch::-webkit-color-swatch-wrapper {
+  padding: 0;
+}
+
+.paleta-swatch::-webkit-color-swatch {
+  border: 0;
+  border-radius: var(--radius-sm);
+}
+
+.paleta-swatch::-moz-color-swatch {
+  border: 0;
+  border-radius: var(--radius-sm);
+}
+
+.paleta-input {
+  border-radius: 0 !important;
+  font-family: monospace;
+  text-transform: lowercase;
+}
+
+.paleta-reset {
+  border: 1px solid var(--border-strong);
+  border-left: 0;
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+  color: var(--text-3);
+  background: var(--surface);
+}
+
+.paleta-reset:hover {
+  color: var(--text-1);
+  background: var(--surface-3);
+}
+
+/* ===== Vista previa ===== */
+
+.paleta-preview-wrap {
+  padding: 0 var(--space-4) var(--space-4);
+  position: sticky;
+  top: 16px;
+}
+
+.paleta-preview-wrap h2 {
+  font-size: var(--font-size-base);
+  font-weight: 700;
+  margin-bottom: var(--space-3);
+}
+
+/* Que modo se esta viendo. Va en la muestra y no solo en la pestaña porque las
+   dos columnas son largas: con la pagina scrolleada, la pestaña activa queda
+   arriba fuera de pantalla y la muestra sola no dice de que modo es. */
+.paleta-preview-modo {
+  display: inline-block;
+  margin-left: var(--space-1);
+  padding: var(--space-1) var(--space-2);
+  font-size: var(--font-size-xs);
+  font-weight: 600;
+  color: var(--text-3);
+  background: var(--surface-3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-pill);
+  vertical-align: middle;
+}
+
+.paleta-preview {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  box-shadow: var(--shadow-lg);
+  background-color: var(--color-fondo);
+  font-size: var(--font-size-sm);
+}
+
+.paleta-preview .pv-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  background-color: var(--header-fondo);
+  color: var(--header-texto);
+  border-bottom: 1px solid var(--color-borde);
+}
+
+.paleta-preview .pv-marca {
+  font-weight: 700;
+}
+
+.paleta-preview .pv-menu {
+  display: flex;
+  gap: var(--space-3);
+}
+
+.paleta-preview .pv-menu-item {
+  color: var(--header-texto);
+}
+
+.paleta-preview .pv-menu-item.pv-activo {
+  color: var(--header-activo);
+  font-weight: 600;
+}
+
+.paleta-preview .pv-cuerpo {
+  padding: var(--space-4) var(--space-4);
+  background-color: var(--color-fondo);
+}
+
+.paleta-preview .pv-titulo {
+  font-size: var(--font-size-md);
+  font-weight: 700;
+  color: var(--color-texto);
+  margin-bottom: var(--space-2);
+}
+
+.paleta-preview .pv-parrafo {
+  color: var(--color-texto-suave);
+  margin-bottom: var(--space-3);
+  line-height: 1.6;
+}
+
+.paleta-preview .pv-tenue {
+  color: var(--color-texto-tenue);
+  font-size: var(--font-size-xs);
+  margin-bottom: var(--space-3);
+}
+
+.paleta-preview .pv-enlace {
+  color: var(--color-enlace);
+  text-decoration: underline;
+}
+
+.paleta-preview .pv-enlace:hover {
+  color: var(--color-enlace-hover);
+}
+
+.paleta-preview .pv-card {
+  background-color: var(--color-fondo-alterno);
+  border: 1px solid var(--color-borde);
+  border-radius: var(--radius-md);
+  padding: var(--space-4);
+}
+
+.paleta-preview .pv-card-titulo {
+  font-size: var(--font-size-base);
+  font-weight: 700;
+  color: var(--color-texto);
+  margin-bottom: var(--space-2);
+}
+
+/* La insignia usa el acento al 10%: es el derivado mas visible de todos y
+   conviene que se vea moverse cuando cambian el color principal. */
+.paleta-preview .pv-etiqueta {
+  display: inline-block;
+  margin-bottom: var(--space-2);
+  padding: var(--space-1) var(--space-2);
+  border-radius: var(--radius-pill);
+  font-size: var(--font-size-xs);
+  font-weight: 700;
+  color: var(--color-acento);
+  background-color: var(--color-acento-light);
+}
+
+.paleta-preview .pv-boton {
+  display: inline-block;
+  padding: var(--space-2) var(--space-4);
+  border-radius: var(--radius-sm);
+  font-weight: 600;
+  background-color: var(--color-acento);
+  color: var(--color-acento-contraste);
+  box-shadow: 0 4px 12px var(--color-acento-sombra);
+}
+
+.paleta-preview .pv-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  flex-wrap: wrap;
+  padding: var(--space-3) var(--space-4);
+  font-size: var(--font-size-xs);
+  background-color: var(--footer-fondo);
+  color: var(--footer-texto);
+  border-top: 1px solid var(--color-borde);
+}
+
+.paleta-preview .pv-footer-enlace {
+  color: var(--footer-enlace);
+}
+
+.paleta-acciones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-top: var(--space-4);
+}

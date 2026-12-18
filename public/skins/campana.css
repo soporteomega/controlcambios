@@ -1,0 +1,58 @@
+/* Campana de avisos. Funciona en las dos zonas: toma los colores de la que la
+   muestra (--surface y --ink en /page, --surface y --text-1 en el panel). */
+.campana { position: relative; cursor: pointer; }
+.campana__numero { position: absolute; top: -6px; right: -7px; min-width: 19px; padding: 0 5px; border-radius: 10px; background: #c62f3b; color: #fff; font-size: 11px; font-weight: 650; line-height: 19px; text-align: center; }
+.campana__numero[hidden] { display: none; }
+.campana.btn--icono .campana__numero { top: 3px; right: 1px; }
+
+.campana-panel {
+  --c-fondo: var(--surface, #fff);
+  --c-texto: var(--text-1, var(--ink, #10263f));
+  --c-suave: var(--text-3, var(--ink-soft, #4b5a6d));
+  --c-linea: var(--border, var(--line, #e3e8ef));
+  --c-enlace: #2f6cab;
+  --c-tinte: 12%;
+  position: fixed; inset: auto; top: var(--campana-y, 68px); right: var(--campana-x, 16px);
+  width: min(400px, calc(100vw - 24px)); max-height: min(600px, calc(100dvh - var(--campana-y, 68px) - 16px));
+  margin: 0; padding: 0; overflow: hidden; border: 1px solid var(--c-linea); border-radius: 14px;
+  background: var(--c-fondo); color: var(--c-texto); box-shadow: 0 18px 48px rgb(10 20 35 / .22), 0 2px 6px rgb(10 20 35 / .08);
+  font-size: 14px; line-height: 1.4; text-align: left;
+}
+:root[data-tema-activo="oscuro"] .campana-panel { --c-enlace: #7db8ea; --c-tinte: 24%; box-shadow: 0 18px 48px rgb(0 0 0 / .6); }
+.campana-panel:popover-open { display: flex; flex-direction: column; transform-origin: top right; animation: campana-abre .16s cubic-bezier(.22, 1, .36, 1); }
+@keyframes campana-abre { from { opacity: 0; transform: translateY(-6px) scale(.98); } }
+
+.campana-panel__cabeza { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 52px; padding: 4px 8px 4px 18px; border-bottom: 1px solid var(--c-linea); }
+.campana-panel__cabeza strong { font-size: 16px; font-weight: 650; }
+.campana-panel__leer { min-height: 40px; padding: 0 10px; border: 0; border-radius: 8px; background: none; color: var(--c-enlace); font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; }
+.campana-panel__leer[hidden] { display: none; }
+.campana-panel__leer:hover { background: color-mix(in srgb, var(--c-enlace) 10%, transparent); }
+.campana-panel__lista { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
+.campana-panel__todos { display: flex; align-items: center; justify-content: center; flex: none; min-height: 48px; border-top: 1px solid var(--c-linea); color: var(--c-enlace); font-weight: 600; text-decoration: none; }
+.campana-panel__todos:hover { background: color-mix(in srgb, var(--c-enlace) 8%, transparent); color: var(--c-enlace); text-decoration: none; }
+
+.campana-aviso { position: relative; display: grid; grid-template-columns: 38px minmax(0, 1fr) 8px; gap: 12px; align-items: start; padding: 13px 16px; color: inherit; text-decoration: none; }
+.campana-aviso + .campana-aviso { border-top: 1px solid var(--c-linea); }
+.campana-aviso:hover { background: color-mix(in srgb, var(--c-enlace) 7%, transparent); color: inherit; text-decoration: none; }
+.campana-aviso__icono { --c: var(--c-enlace); display: grid; place-items: center; width: 38px; height: 38px; border-radius: 50%; background: color-mix(in srgb, var(--c) var(--c-tinte), transparent); color: var(--c); }
+.campana-aviso__icono svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.campana-aviso__icono--ok { --c: #14805a; }
+.campana-aviso__icono--warn { --c: #94660a; }
+.campana-aviso__icono--danger { --c: #c62f3b; }
+:root[data-tema-activo="oscuro"] .campana-aviso__icono--ok { --c: #5fd3a8; }
+:root[data-tema-activo="oscuro"] .campana-aviso__icono--warn { --c: #f2c25c; }
+:root[data-tema-activo="oscuro"] .campana-aviso__icono--danger { --c: #ff9aa2; }
+.campana-aviso__titulo { display: block; font-weight: 500; }
+.campana-aviso--nuevo .campana-aviso__titulo { font-weight: 650; }
+.campana-aviso__texto { display: block; overflow: hidden; color: var(--c-suave); font-size: 13px; text-overflow: ellipsis; white-space: nowrap; }
+.campana-aviso__hora { display: block; margin-top: 2px; color: var(--c-suave); font-size: 12px; }
+.campana-aviso--nuevo::after { content: ""; width: 8px; height: 8px; margin-top: 6px; border-radius: 50%; background: var(--c-enlace); }
+
+.campana-vacio { padding: 36px 24px; color: var(--c-suave); text-align: center; }
+.campana-vacio strong { display: block; color: var(--c-texto); }
+.campana-carga { height: 66px; margin: 12px 16px; border-radius: 10px; background: color-mix(in srgb, var(--c-suave) 12%, transparent); animation: campana-carga 1s ease-in-out infinite alternate; }
+@keyframes campana-carga { to { opacity: .45; } }
+.campana-panel :is(a, button):focus-visible { outline: 3px solid color-mix(in srgb, #4598d4 60%, transparent); outline-offset: -3px; }
+
+@media (max-width: 520px) { .campana-panel { right: 12px; left: 12px; width: auto; } }
+@media (prefers-reduced-motion: reduce) { .campana-panel:popover-open, .campana-carga { animation: none; } }

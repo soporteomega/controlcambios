@@ -1,0 +1,47 @@
+/* Botones (README §5): 40 px, radio 10, 14/600. */
+@layer components {
+  .btn {
+    --btn-bg: var(--blue); --btn-fg: var(--white); --btn-bd: transparent; --btn-hover: var(--blue-dark);
+    position: relative; display: inline-flex; align-items: center; justify-content: center; gap: var(--s-2);
+    height: var(--control-h); padding: 0 var(--s-4); border: 1px solid var(--btn-bd); border-radius: var(--r-md);
+    background: var(--btn-bg); color: var(--btn-fg);
+    font-family: var(--font-ui); font-size: var(--fs-ui); font-weight: 600; line-height: 1; white-space: nowrap;
+    text-decoration: none; cursor: pointer; user-select: none;
+    transition: background-color var(--t-fast) var(--ease), border-color var(--t-fast) var(--ease), color var(--t-fast) var(--ease), transform var(--t-fast) var(--ease);
+    &:hover { background: var(--btn-hover); color: var(--btn-fg); text-decoration: none; }
+    &:active { transform: translateY(1px); }
+    &:focus-visible { box-shadow: var(--ring); border-radius: var(--r-md); }
+    &:disabled, &[aria-disabled="true"] { opacity: .5; cursor: not-allowed; transform: none; }
+    & .icono { width: 18px; height: 18px; }
+
+    /* Cargando: el texto se queda (el ancho no salta) y aparece un spinner de 16 px */
+    &[aria-busy="true"] { color: transparent; cursor: progress; pointer-events: none;
+      & .icono { opacity: 0; }
+      &::after { content: ""; position: absolute; inset: 0; margin: auto; width: 16px; height: 16px; border-radius: 50%;
+        border: 2px solid var(--btn-fg); border-right-color: transparent; animation: girar .7s linear infinite; } }
+  }
+  @keyframes girar { to { transform: rotate(1turn); } }
+
+  .btn--main { --btn-bg: var(--yellow); --btn-fg: var(--blue-dark); --btn-hover: var(--yellow-hover); }
+  .btn--secondary { --btn-bg: var(--surface); --btn-fg: var(--ink); --btn-bd: var(--line-strong); --btn-hover: var(--surface-2);
+    &:hover { border-color: var(--muted); } }
+  .btn--ghost { --btn-bg: transparent; --btn-fg: var(--cian); --btn-hover: var(--gray-50); padding-inline: var(--s-3); }
+  .btn--danger { --btn-bg: var(--danger-50); --btn-fg: var(--danger); --btn-hover: var(--danger-100);
+    &:hover { border-color: var(--danger); } }
+  .btn--ghost.btn--danger { --btn-bg: transparent; --btn-hover: var(--danger-50); &:hover { border-color: transparent; } }
+  .btn--danger-solid { --btn-bg: var(--danger); --btn-fg: var(--white); --btn-hover: var(--ink); }
+  .btn--sm { height: 32px; padding: 0 var(--s-3); font-size: var(--fs-label); border-radius: var(--r-md); & .icono { width: 16px; height: 16px; } }
+  .btn--icon { width: var(--control-h); padding: 0; }
+  .btn--block { width: 100%; }
+
+  /* Nombres anteriores, mientras las vistas migran */
+  .btn--acento { --btn-bg: var(--yellow); --btn-fg: var(--blue-dark); --btn-hover: var(--yellow-hover); }
+  .btn--borde { --btn-bg: var(--surface); --btn-fg: var(--ink); --btn-bd: var(--line-strong); --btn-hover: var(--surface-2); }
+  .btn--plano { --btn-bg: transparent; --btn-fg: var(--cian); --btn-hover: var(--gray-50); }
+  .btn--peligro { --btn-bg: var(--danger-50); --btn-fg: var(--danger); --btn-hover: var(--danger-100); }
+  .btn--ok { --btn-bg: var(--ok); --btn-fg: var(--white); --btn-hover: var(--ink); }
+  .btn--icono { width: var(--control-h); padding: 0; }
+  .btn--ancho { width: 100%; }
+
+  @media (max-width: 767px) { .btn { height: 44px; } .btn--sm { height: 36px; } .btn--icon, .btn--icono { width: 44px; } }
+}

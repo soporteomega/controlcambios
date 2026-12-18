@@ -1,0 +1,50 @@
+/* Listas con búsqueda: Select2 con el aspecto de .control. La hoja original
+   entra en la capa "vendor", la más baja. La carga js/modules/selector.js. */
+@import url("/components/select2/css/select2.min.css") layer(vendor);
+
+@layer components {
+  .select2-container { min-width: 0; }
+  .select2-container .select2-selection--single {
+    display: flex; align-items: center; height: auto; min-height: var(--control-h); padding: 9px 36px 9px 12px;
+    border: 1px solid var(--line-strong); border-radius: var(--r-md); color: var(--ink);
+    background: var(--surface) url("../../icons/chevron.svg") no-repeat right 12px center / 16px;
+    font-size: var(--fs-body); line-height: 20px;
+    transition: border-color var(--t-fast) var(--ease), box-shadow var(--t-fast) var(--ease);
+    &:hover { border-color: var(--muted); }
+    &[aria-invalid="true"] { border-color: var(--danger); }
+    & .select2-selection__rendered { flex: 1; min-width: 0; padding: 0; color: inherit; line-height: inherit; }
+    & .select2-selection__placeholder { color: var(--muted); }
+    & .select2-selection__arrow { display: none; }
+  }
+  .select2-container.select2-container--open .select2-selection--single,
+  .select2-container .select2-selection--single:focus {
+    outline: none; border-color: var(--cian); border-radius: var(--r-md); box-shadow: var(--ring);
+  }
+
+  .select2-container .select2-dropdown {
+    overflow: hidden; border: 1px solid var(--line); border-radius: var(--r-lg);
+    background: var(--surface); color: var(--ink); box-shadow: var(--sh-3);
+  }
+  .select2-container .select2-dropdown--below { margin-top: var(--s-1); }
+  .select2-container .select2-dropdown--above { margin-top: calc(-1 * var(--s-1)); }
+  .select2-container .select2-search--dropdown { padding: var(--s-2); border-bottom: 1px solid var(--line); }
+  .select2-container .select2-search--dropdown .select2-search__field {
+    min-height: 36px; padding: 7px 12px; border: 1px solid var(--line-strong); border-radius: var(--r-md);
+    background: var(--surface); color: var(--ink); font: inherit; font-size: var(--fs-ui); line-height: 20px;
+    &::placeholder { color: var(--muted); opacity: .85; }
+    &:focus { outline: none; border-color: var(--cian); box-shadow: var(--ring); }
+  }
+  .select2-container .select2-results > .select2-results__options { max-height: 260px; overflow-y: auto; padding: var(--s-1); }
+  .select2-container .select2-results__option {
+    padding: var(--s-2) var(--s-3); border-radius: var(--r-sm); color: var(--ink); font-size: var(--fs-ui); line-height: 20px;
+    &.select2-results__option--selected { background: var(--gray-100); color: var(--ink); font-weight: 600; }
+    &.select2-results__option--highlighted { background: var(--blue-100); color: var(--ink); }
+    &.select2-results__message { color: var(--muted); }
+  }
+
+  @media (max-width: 767px) {
+    .select2-container .select2-selection--single { min-height: 44px; font-size: 16px; }
+    .select2-container .select2-search--dropdown .select2-search__field { min-height: 44px; font-size: 16px; }
+    .select2-container .select2-results__option { padding-block: var(--s-3); }
+  }
+}

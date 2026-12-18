@@ -1,0 +1,521 @@
+<?php
+
+/**
+ * Todo lo que le pasa a una solicitud. Cada operacion bloquea la fila, valida
+ * permiso y estado, y guarda en una sola transaccion el cambio, la auditoria y
+ * los avisos: o queda todo, o no queda nada.
+ */
+class Core_Model_Solicitud_Flujo
+{
+	protected static function _db()
+	{
+		return App::getDbConnection();
+	}
+
+	protected static function _yo()
+	{
+		return Core_Model_Sesion::usuario();
+	}
+
+	/* ---------- Que puede hacer quien esta conectado ---------- */
+
+	/** Duenno por el lado de OPAIN: quien la inicio, o alguien con permiso que ve todas. */
+	protected static function _esDeOpain($s)
+	{
+		$yo = self::_yo();
+		return $yo->empresa_tipo === 'opain' && ((int) $s->solicitud_solicitante === (int) $yo->user_id || Core_Model_Permisos::puede('solicitud.ver_todas'));
+	}
+
+	protected static function _esDelProveedor($s)
+	{
+		$yo = self::_yo();
+		return $yo->empresa_tipo !== 'opain' && $s->solicitud_empresa && (int) $s->solicitud_empresa === (int) $yo->user_empresa_id;
+	}
+
+	/** Unica tabla de quien puede que. La usan las pantallas y las operaciones. */
+	public static function puede($accion, $s)
+	{
+		$yo = self::_yo();
+		if (!$yo) {
+			return false;
+		}
+		$e = $s->solicitud_estado;
+		$p = fn($c) => Core_Model_Permisos::puede($c);
+		$responsable = $s->solicitud_responsable && (int) $s->solicitud_responsable === (int) $yo->user_id;
+		switch ($accion) {
+			case 'asignar': return $e === 'borrador' && $p('solicitud.crear') && self::_esDeOpain($s);
+			case 'tomar': return in_array($e, array('pendiente_proveedor', 'con_observaciones')) && !$s->solicitud_responsable && $p('solicitud.completar') && self::_esDelProveedor($s);
+			case 'liberar': return in_array($e, array('en_proveedor', 'con_observaciones')) && $responsable && self::_esDelProveedor($s);
+			case 'reasignar': return in_array($e, array('pendiente_proveedor', 'en_proveedor', 'revision_opain', 'con_observaciones')) && $p('solicitud.reasignar') && self::_esDelProveedor($s);
+			case 'revisar': return $e === 'revision_opain' && $p('solicitud.revisar') && self::_esDeOpain($s);
+			case 'cancelar': return Core_Model_Solicitud_Estados::permite($e, 'cancelada') && $p('solicitud.cancelar') && self::_esDeOpain($s);
+			case 'ejecutar': return $e === 'aprobada' && ($p('solicitud.cerrar') && self::_esDeOpain($s) || $responsable && $p('solicitud.completar') && self::_esDelProveedor($s));
+			case 'cerrar': return $e === 'ejecutada' && $p('solicitud.cerrar') && self::_esDeOpain($s);
+			case 'comentar': return !in_array($e, array('borrador', 'cancelada', 'cerrada')) && Core_Model_Permisos::puedeAlguno(array('solicitud.crear', 'solicitud.revisar', 'solicitud.completar', 'comite.asistir', 'comite.decidir', 'comite.sesiones'));
+			case 'ticket': return !in_array($e, array('cancelada', 'cerrada')) && Core_Model_Permisos::puedeAlguno(array('solicitud.crear', 'comite.sesiones')) && self::_esDeOpain($s);
+		}
+		return false;
+	}
+
+	public static function puedeEditar($s, array $seccion, $fila)
+	{
+		$yo = self::_yo();
+		if (!$yo) {
+			return false;
+		}
+		$e = $s->solicitud_estado;
+		if ($seccion['responsable'] === 'secretario') {
+			return in_array($e, array('lista_comite', 'en_comite')) && Core_Model_Permisos::puede('comite.sesiones');
+		}
+		if (!$fila->solsec_abierta) {
+			return false;
+		}
+		if ($seccion['responsable'] === 'opain') {
+			return in_array($e, array('borrador', 'con_observaciones')) && Core_Model_Permisos::puede('solicitud.crear') && self::_esDeOpain($s);
+		}
+		return in_array($e, array('en_proveedor', 'con_observaciones')) && (int) $s->solicitud_responsable === (int) $yo->user_id
+			&& Core_Model_Permisos::puede('solicitud.completar') && self::_esDelProveedor($s);
+	}
+
+	/* ---------- Piezas comunes ---------- */
+
+	/** Bloquea la solicitud, comprueba la accion y ejecuta el trabajo en una transaccion. */
+	public static function operar($id, $accion, callable $trabajo)
+	{
+		return self::_db()->transaccion(function ($db) use ($id, $accion, $trabajo) {
+			$s = Core_Model_Alcance::solicitud($id, true);
+			if (!$s) {
+				throw new Core_Model_Aviso('La solicitud no existe o no tiene acceso a ella.');
+			}
+			if ($accion !== null && !self::puede($accion, $s)) {
+				throw new Core_Model_Aviso('No se pudo: la solicitud está «' . Core_Model_Solicitud_Estados::info($s->solicitud_estado)['nombre'] . '» y esa acción no está disponible para usted.');
+			}
+			return $trabajo($s, $db);
+		});
+	}
+
+	/** Cambia de estado. Es el unico lugar que escribe solicitud_estado. */
+	public static function cambiar($s, $estado, array $campos = array(), $accion = 'solicitud.estado')
+	{
+		if (!Core_Model_Solicitud_Estados::permite($s->solicitud_estado, $estado)) {
+			throw new Core_Model_Aviso('Una solicitud «' . Core_Model_Solicitud_Estados::info($s->solicitud_estado)['nombre'] . '» no puede pasar a «' . Core_Model_Solicitud_Estados::info($estado)['nombre'] . '».');
+		}
+		self::_actualizar($s, array('solicitud_estado' => $estado) + $campos, $accion);
+	}
+
+	protected static function _actualizar($s, array $campos, $accion)
+	{
+		$antes = array_intersect_key((array) $s, $campos);
+		self::_db()->execute('UPDATE solicitud SET ' . implode(' = ?, ', array_keys($campos)) . ' = ? WHERE solicitud_id = ?', array_merge(array_values($campos), array($s->solicitud_id)));
+		if ($accion) {
+			Core_Model_Auditoria::registrar($accion, array('entidad' => 'solicitud', 'entidad_id' => $s->solicitud_id, 'solicitud' => $s->solicitud_id, 'antes' => $antes, 'despues' => $campos));
+		}
+		foreach ($campos as $k => $v) {
+			$s->$k = $v;
+		}
+	}
+
+	public static function avisar($s, array $users, $titulo, $texto)
+	{
+		Core_Model_Correo::avisar($users, "{$s->solicitud_codigo}: $titulo", "{$s->solicitud_titulo}\n\n$texto", '/page/solicitud/ver?id=' . Core_Model_IdCrypt::encrypt($s->solicitud_id));
+	}
+
+	/** Usuarios activos de una empresa con alguno de estos permisos. */
+	public static function conPermiso(array $permisos, $empresa)
+	{
+		$ids = array();
+		foreach (self::_db()->execute('SELECT user_id FROM user WHERE user_state = 1 AND user_empresa_id = ?', array($empresa))->fetchAsObject() as $u) {
+			if (array_intersect_key(Core_Model_Permisos::de($u->user_id), array_flip($permisos))) {
+				$ids[] = (int) $u->user_id;
+			}
+		}
+		return $ids;
+	}
+
+	public static function opain()
+	{
+		return (int) self::_db()->execute("SELECT MIN(empresa_id) AS id FROM empresa WHERE empresa_tipo = 'opain'")->fetchAsObject()[0]->id;
+	}
+
+	/** Quien la tiene en el proveedor, o todo su equipo si nadie la ha tomado. */
+	public static function delProveedor($s)
+	{
+		return $s->solicitud_responsable ? array($s->solicitud_responsable) : ($s->solicitud_empresa ? self::conPermiso(array('solicitud.completar'), $s->solicitud_empresa) : array());
+	}
+
+	/* ---------- Operaciones ---------- */
+
+	public static function crear(array $d)
+	{
+		$yo = self::_yo();
+		if (!$yo || $yo->empresa_tipo !== 'opain' || !Core_Model_Permisos::puede('solicitud.crear')) {
+			throw new Core_Model_Aviso('No tiene permiso para iniciar solicitudes.');
+		}
+		return self::_db()->transaccion(function ($db) use ($d, $yo) {
+			$errores = array();
+			if ($d['titulo'] === '') {
+				$errores['titulo'] = 'Escriba un título.';
+			} elseif (mb_strlen($d['titulo']) > 255) {
+				$errores['titulo'] = 'El título admite hasta 255 caracteres.';
+			}
+			if ($d['encargo'] === '') {
+				$errores['encargo'] = 'Cuente al proveedor qué se necesita.';
+			}
+			if (!$db->execute("SELECT 1 FROM formato_version WHERE version_id = ? AND version_estado = 'publicada'", array($d['version']))->fetchAsObject()) {
+				$errores['version'] = 'Elija el formato.';
+			}
+			self::_proveedor($d['empresa'], $errores);
+			if ($errores) {
+				throw new Core_Model_Aviso('Revise los datos.', $errores);
+			}
+			$anio = (int) date('Y');
+			$db->execute('INSERT INTO consecutivo VALUES (?, 1) ON DUPLICATE KEY UPDATE consecutivo_numero = consecutivo_numero + 1', array($anio));
+			$n = $db->execute('SELECT consecutivo_numero AS n FROM consecutivo WHERE consecutivo_anio = ?', array($anio))->fetchAsObject()[0]->n;
+			$fila = array(
+				'solicitud_codigo' => sprintf('CC-%d-%04d', $anio, $n), 'solicitud_ticket' => mb_substr($d['ticket'], 0, 60), 'solicitud_version' => $d['version'],
+				'solicitud_titulo' => $d['titulo'], 'solicitud_encargo' => $d['encargo'], 'solicitud_empresa' => $d['empresa'],
+				'solicitud_area' => $yo->user_area_id, 'solicitud_solicitante' => $yo->user_id, 'solicitud_fecha' => date('Y-m-d H:i:s'),
+			);
+			$db->execute('INSERT INTO solicitud (' . implode(', ', array_keys($fila)) . ') VALUES (' . implode(', ', array_fill(0, count($fila), '?')) . ')', array_values($fila));
+			$id = $db->getInsertId();
+			$formato = Core_Model_Formato::cargar($d['version']);
+			foreach ($formato->secciones as $clave => $seccion) {
+				$r = array();
+				foreach ($seccion['campos'] as $c) {
+					if (!empty($c['perfil']) && $seccion['responsable'] === 'opain' && isset($yo->{$c['perfil']})) {
+						$r[$c['clave']] = (string) $yo->{$c['perfil']};
+					}
+					if (!empty($c['papel']) && $c['papel'] === 'titulo') {
+						$r[$c['clave']] = $d['titulo'];
+					}
+				}
+				$db->execute("INSERT INTO solicitud_seccion (solsec_solicitud, solsec_clave, solsec_respuestas, solsec_auditada, solsec_abierta) VALUES (?, ?, ?, '{}', ?)", array($id, $clave, self::_json($r), $seccion['responsable'] === 'opain' ? 1 : 0));
+			}
+			Core_Model_Auditoria::registrar('solicitud.crear', array('entidad' => 'solicitud', 'entidad_id' => $id, 'solicitud' => $id, 'despues' => $fila));
+			return $id;
+		});
+	}
+
+	protected static function _proveedor($empresa, array &$errores)
+	{
+		if (!self::_db()->execute("SELECT 1 FROM empresa WHERE empresa_id = ? AND empresa_tipo = 'proveedor' AND empresa_estado = 1", array($empresa))->fetchAsObject()) {
+			$errores['empresa'] = 'Elija una empresa proveedora activa.';
+		}
+	}
+
+	protected static function _json(array $v)
+	{
+		return $v ? json_encode($v, JSON_UNESCAPED_UNICODE) : '{}';
+	}
+
+	/**
+	 * Guarda una seccion. El autoguardado no audita cada vez; la diferencia
+	 * queda registrada al guardar, liberar o enviar.
+	 *
+	 * @param int $version la que tenia quien edita: si otra ventana guardo despues, se rechaza
+	 * @return int version nueva
+	 */
+	public static function guardarSeccion($id, $clave, array $entrada, $version, $auto = false)
+	{
+		return self::operar($id, null, function ($s, $db) use ($clave, $entrada, $version, $auto) {
+			$x = new Core_Model_Solicitud_Expediente($s);
+			if (!isset($x->formato->secciones[$clave]) || !self::puedeEditar($s, $x->formato->secciones[$clave], $x->secciones[$clave])) {
+				throw new Core_Model_Aviso('Esta sección ya no está disponible para editar.');
+			}
+			$fila = $x->secciones[$clave];
+			if ((int) $fila->solsec_version !== (int) $version) {
+				throw new Core_Model_Aviso('Esta sección se guardó desde otra ventana. Recargue la página para ver la última versión.', array('conflicto' => ''));
+			}
+			$r = Core_Model_Formato_Validador::limpiar($x->formato->secciones[$clave], $entrada);
+			// Se guardan ya con las horas de los planes, para quien lea la base directamente.
+			$todo = Core_Model_Formato_Plan::completar($x->formato->campos, $r + $x->valores);
+			$r = array_intersect_key($todo, array_flip(array_column($x->formato->secciones[$clave]['campos'], 'clave')));
+			$db->execute('UPDATE solicitud_seccion SET solsec_respuestas = ?, solsec_version = solsec_version + 1, solsec_user = ?, solsec_fecha = ? WHERE solsec_solicitud = ? AND solsec_clave = ?', array(self::_json($r), self::_yo()->user_id, date('Y-m-d H:i:s'), $s->solicitud_id, $clave));
+			self::_columnas($s, $x->formato, $todo);
+			if (!$auto) {
+				self::_auditarSecciones($s, array($clave));
+			}
+			return (int) $version + 1;
+		});
+	}
+
+	/** Copia a columnas lo que usan los filtros y el calendario. */
+	protected static function _columnas($s, $formato, array $v)
+	{
+		$de = fn($papel) => ($k = $formato->papel($papel)) && isset($v[$k]) ? $v[$k] : '';
+		$campos = array('solicitud_urgencia' => (string) $de('urgencia'), 'solicitud_inicio' => null, 'solicitud_fin' => null);
+		if ($de('titulo') !== '') {
+			$campos['solicitud_titulo'] = mb_substr(preg_replace('/\s+/', ' ', $de('titulo')), 0, 255);
+		}
+		$inicio = DateTime::createFromFormat('!Y-m-d H:i', (string) $de('inicio'));
+		if ($inicio) {
+			$horas = is_numeric($de('duracion')) ? min(8760, max(0, (float) $de('duracion'))) : 0;
+			$campos['solicitud_inicio'] = $inicio->format('Y-m-d H:i:s');
+			$campos['solicitud_fin'] = date('Y-m-d H:i:s', $inicio->getTimestamp() + (int) round($horas * 3600));
+		}
+		self::_actualizar($s, $campos, null);
+	}
+
+	protected static function _auditarSecciones($s, array $claves)
+	{
+		foreach ($claves as $clave) {
+			$f = self::_db()->execute('SELECT solsec_respuestas AS r, solsec_auditada AS a FROM solicitud_seccion WHERE solsec_solicitud = ? AND solsec_clave = ?', array($s->solicitud_id, $clave))->fetchAsObject()[0];
+			if ($f->r !== $f->a) {
+				Core_Model_Auditoria::registrar('solicitud.editar', array('entidad' => 'seccion:' . $clave, 'entidad_id' => $s->solicitud_id, 'solicitud' => $s->solicitud_id, 'antes' => json_decode($f->a, true), 'despues' => json_decode($f->r, true)));
+				self::_db()->execute('UPDATE solicitud_seccion SET solsec_auditada = solsec_respuestas WHERE solsec_solicitud = ? AND solsec_clave = ?', array($s->solicitud_id, $clave));
+			}
+		}
+	}
+
+	/** Valida y cierra las secciones que quien envia tiene abiertas. */
+	protected static function _cerrarMias($s)
+	{
+		$x = new Core_Model_Solicitud_Expediente($s);
+		$mias = array_values(array_filter($x->editables(), fn($c) => $x->formato->secciones[$c]['responsable'] !== 'secretario'));
+		if (!$mias) {
+			throw new Core_Model_Aviso('No tiene secciones por enviar.');
+		}
+		$faltan = array();
+		foreach ($mias as $c) {
+			if ($n = count($x->errores($c))) {
+				$faltan[$c] = $x->formato->secciones[$c]['titulo'] . ': ' . $n . ($n === 1 ? ' campo por corregir' : ' campos por corregir');
+			}
+		}
+		if ($faltan) {
+			throw new Core_Model_Aviso('Todavía no se puede enviar.', $faltan);
+		}
+		self::_auditarSecciones($s, $mias);
+		foreach ($mias as $c) {
+			self::_db()->execute('UPDATE solicitud_seccion SET solsec_abierta = 0 WHERE solsec_solicitud = ? AND solsec_clave = ?', array($s->solicitud_id, $c));
+			self::_db()->execute('UPDATE observacion SET observacion_resuelta = ? WHERE observacion_solicitud = ? AND observacion_seccion = ? AND observacion_resuelta IS NULL', array(date('Y-m-d H:i:s'), $s->solicitud_id, $c));
+		}
+		return $x;
+	}
+
+	/** Cierra la parte de OPAIN y la pasa a la empresa. */
+	public static function asignar($id)
+	{
+		self::operar($id, 'asignar', function ($s, $db) {
+			$errores = array();
+			self::_proveedor($s->solicitud_empresa, $errores);
+			if ($errores) {
+				throw new Core_Model_Aviso($errores['empresa']);
+			}
+			$x = self::_cerrarMias($s);
+			foreach ($x->formato->secciones as $clave => $sec) {
+				if (in_array($sec['responsable'], array('proveedor', 'ambos'))) {
+					$db->execute('UPDATE solicitud_seccion SET solsec_abierta = 1 WHERE solsec_solicitud = ? AND solsec_clave = ?', array($s->solicitud_id, $clave));
+				}
+			}
+			self::cambiar($s, 'pendiente_proveedor', array('solicitud_asignada' => date('Y-m-d H:i:s')), 'solicitud.asignar');
+			self::avisar($s, self::conPermiso(array('solicitud.completar', 'usuarios.administrar'), $s->solicitud_empresa), 'OPAIN le asignó una solicitud', "Entre para tomarla y completarla.\n\nQué se necesita: {$s->solicitud_encargo}");
+		});
+	}
+
+	public static function tomar($id)
+	{
+		self::operar($id, null, function ($s) {
+			$yo = self::_yo();
+			if ($s->solicitud_responsable) {
+				$quien = Core_Model_Solicitud_Expediente::nombres($s)->responsable;
+				throw new Core_Model_Aviso((int) $s->solicitud_responsable === (int) $yo->user_id ? 'Usted ya tiene esta solicitud.' : "$quien ya tomó esta solicitud.");
+			}
+			if (!self::puede('tomar', $s)) {
+				throw new Core_Model_Aviso('Esta solicitud no se puede tomar.');
+			}
+			$campos = array('solicitud_responsable' => $yo->user_id);
+			$s->solicitud_estado === 'pendiente_proveedor' ? self::cambiar($s, 'en_proveedor', $campos, 'solicitud.tomar') : self::_actualizar($s, $campos, 'solicitud.tomar');
+			self::avisar($s, array($s->solicitud_solicitante), 'El proveedor tomó la solicitud', "{$yo->user_names}, de {$yo->empresa_nombre}, la está completando.");
+		});
+	}
+
+	public static function liberar($id)
+	{
+		self::operar($id, 'liberar', function ($s) {
+			self::_auditarSecciones($s, array_keys((new Core_Model_Solicitud_Expediente($s))->secciones));
+			$campos = array('solicitud_responsable' => null);
+			$s->solicitud_estado === 'en_proveedor' ? self::cambiar($s, 'pendiente_proveedor', $campos, 'solicitud.liberar') : self::_actualizar($s, $campos, 'solicitud.liberar');
+		});
+	}
+
+	public static function reasignar($id, $userId)
+	{
+		self::operar($id, 'reasignar', function ($s) use ($userId) {
+			if (!in_array((int) $userId, self::conPermiso(array('solicitud.completar'), $s->solicitud_empresa), true)) {
+				throw new Core_Model_Aviso('Elija a una persona activa de su empresa que pueda completar solicitudes.');
+			}
+			self::_auditarSecciones($s, array_keys((new Core_Model_Solicitud_Expediente($s))->secciones));
+			$campos = array('solicitud_responsable' => $userId);
+			$s->solicitud_estado === 'pendiente_proveedor' ? self::cambiar($s, 'en_proveedor', $campos, 'solicitud.reasignar') : self::_actualizar($s, $campos, 'solicitud.reasignar');
+			self::avisar($s, array($userId), 'Le asignaron esta solicitud', self::_yo()->user_names . ' le pasó esta solicitud para que la continúe.');
+		});
+	}
+
+	/** Envia a revision lo diligenciado, o las correcciones. */
+	public static function enviar($id)
+	{
+		self::operar($id, null, function ($s, $db) {
+			if (!in_array($s->solicitud_estado, array('en_proveedor', 'con_observaciones'))) {
+				throw new Core_Model_Aviso('Esta solicitud no está pendiente de envío.');
+			}
+			$x = self::_cerrarMias($s);
+			foreach ($db->execute('SELECT solsec_clave FROM solicitud_seccion WHERE solsec_solicitud = ? AND solsec_abierta = 1', array($s->solicitud_id))->fetchAsObject() as $f) {
+				if ($x->formato->secciones[$f->solsec_clave]['responsable'] !== 'secretario') {
+					return; // falta la otra parte: sigue con observaciones
+				}
+			}
+			self::cambiar($s, 'revision_opain', array(), 'solicitud.enviar');
+			self::avisar($s, array($s->solicitud_solicitante), 'Lista para su revisión', 'El proveedor terminó su parte. Revísela para firmarla o devolverla con observaciones.');
+		});
+	}
+
+	/**
+	 * Reabre secciones con observaciones. La usan la revision de OPAIN y el
+	 * cierre de un punto del comite.
+	 *
+	 * @param array $obs lista de [seccion, texto, origen]
+	 */
+	public static function observar($s, array $obs)
+	{
+		$x = new Core_Model_Solicitud_Expediente($s);
+		$ahora = date('Y-m-d H:i:s');
+		$avisa = array($s->solicitud_solicitante);
+		$detalle = array();
+		foreach ($obs as list($clave, $texto, $origen)) {
+			if (!isset($x->formato->secciones[$clave]) || $x->formato->secciones[$clave]['responsable'] === 'secretario' || trim($texto) === '') {
+				throw new Core_Model_Aviso('Cada sección señalada necesita su observación.');
+			}
+			self::_db()->execute('INSERT INTO observacion (observacion_solicitud, observacion_seccion, observacion_texto, observacion_origen, observacion_user, observacion_fecha) VALUES (?, ?, ?, ?, ?, ?)', array($s->solicitud_id, $clave, trim($texto), $origen, self::_yo()->user_id, $ahora));
+			self::_db()->execute('UPDATE solicitud_seccion SET solsec_abierta = 1 WHERE solsec_solicitud = ? AND solsec_clave = ?', array($s->solicitud_id, $clave));
+			if ($x->formato->secciones[$clave]['responsable'] !== 'opain') {
+				$avisa = array_merge($avisa, self::delProveedor($s));
+			}
+			$detalle[] = $x->formato->secciones[$clave]['titulo'] . ': ' . trim($texto);
+		}
+		if (!$detalle) {
+			throw new Core_Model_Aviso('Señale al menos una sección y escriba qué se debe corregir.');
+		}
+		self::cambiar($s, 'con_observaciones', array(), 'solicitud.observar');
+		self::avisar($s, $avisa, 'Tiene observaciones por corregir', implode("\n", $detalle));
+	}
+
+	public static function devolver($id, array $textos)
+	{
+		self::operar($id, 'revisar', function ($s) use ($textos) {
+			$obs = array();
+			foreach ($textos as $clave => $texto) {
+				if (is_string($texto) && trim($texto) !== '') {
+					$obs[] = array($clave, $texto, 'Revisión de OPAIN: ' . self::_yo()->user_names);
+				}
+			}
+			self::observar($s, $obs);
+		});
+	}
+
+	/** Firma la seccion 7 y congela la revision que vera el comite. */
+	public static function firmar($id, $nombre, $rol, $acepta)
+	{
+		self::operar($id, 'revisar', function ($s, $db) use ($nombre, $rol, $acepta) {
+			if ($nombre === '' || $rol === '' || !$acepta) {
+				throw new Core_Model_Aviso('Para firmar, escriba nombre y rol, y marque la aceptación.');
+			}
+			$x = new Core_Model_Solicitud_Expediente($s);
+			foreach ($x->formato->secciones as $clave => $sec) {
+				if ($sec['responsable'] !== 'secretario' && $x->errores($clave)) {
+					throw new Core_Model_Aviso("«{$sec['titulo']}» ya no cumple las reglas (por ejemplo, la fecha propuesta ya pasó). Devuélvala para que la corrijan.");
+				}
+			}
+			$ids = array();
+			foreach ($x->archivos as $lista) {
+				foreach ($lista as $a) {
+					$ids[] = (int) $a->adjunto_id;
+				}
+			}
+			$n = $s->solicitud_revision + 1;
+			$db->execute('INSERT INTO solicitud_revision (revision_solicitud, revision_numero, revision_contenido, revision_firma_user, revision_firma_nombre, revision_firma_rol, revision_firma_ip, revision_fecha) VALUES (?, ?, ?, ?, ?, ?, ?, ?)', array(
+				$s->solicitud_id, $n, json_encode(array('valores' => $x->valores, 'adjuntos' => $ids), JSON_UNESCAPED_UNICODE), self::_yo()->user_id, mb_substr($nombre, 0, 190), mb_substr($rol, 0, 190), isset($_SERVER['REMOTE_ADDR']) ? $_SERVER['REMOTE_ADDR'] : '', date('Y-m-d H:i:s'),
+			));
+			self::cambiar($s, 'lista_comite', array('solicitud_revision' => $n), 'solicitud.firmar');
+			self::avisar($s, self::conPermiso(array('comite.sesiones'), self::opain()), 'Lista para comité', "La firmó $nombre. Ya la puede agregar a una sesión.");
+		});
+	}
+
+	public static function cancelar($id, $motivo)
+	{
+		self::operar($id, 'cancelar', function ($s, $db) use ($motivo) {
+			if ($motivo === '') {
+				throw new Core_Model_Aviso('Escriba el motivo de la cancelación.');
+			}
+			$asignada = $s->solicitud_asignada !== null;
+			self::cambiar($s, 'cancelada', array('solicitud_motivo' => $motivo), 'solicitud.cancelar');
+			$db->execute("UPDATE sesion_item SET item_estado = 'cerrado', item_resultado = 'cancelada', item_cerrado = ? WHERE item_solicitud = ? AND item_estado <> 'cerrado'", array(date('Y-m-d H:i:s'), $s->solicitud_id));
+			if ($asignada) {
+				self::avisar($s, array_merge(self::delProveedor($s), array($s->solicitud_solicitante)), 'Solicitud cancelada', "Motivo: $motivo");
+			}
+		});
+	}
+
+	public static function ejecutar($id, array $d)
+	{
+		self::operar($id, 'ejecutar', function ($s) use ($d) {
+			$i = strtotime(str_replace('T', ' ', $d['inicio']));
+			$f = strtotime(str_replace('T', ' ', $d['fin']));
+			if (!in_array($d['resultado'], array('exitosa', 'revertida'), true) || !$i || !$f || $f <= $i || $f > time() + 300) {
+				throw new Core_Model_Aviso('Indique el resultado y las horas reales. El fin debe ser posterior al inicio y no puede estar en el futuro.');
+			}
+			if ($d['resultado'] === 'revertida' && $d['nota'] === '') {
+				throw new Core_Model_Aviso('Explique por qué se revirtió el cambio.');
+			}
+			self::cambiar($s, 'ejecutada', array('solicitud_resultado' => $d['resultado'], 'solicitud_resultado_nota' => $d['nota'], 'solicitud_ejecutada_inicio' => date('Y-m-d H:i:s', $i), 'solicitud_ejecutada_fin' => date('Y-m-d H:i:s', $f)), 'solicitud.ejecutar');
+			self::avisar($s, array_merge(array($s->solicitud_solicitante), self::delProveedor($s)), 'Cambio ejecutado', ($d['resultado'] === 'exitosa' ? 'Se ejecutó con éxito.' : 'Se revirtió.') . ($d['nota'] !== '' ? "\n{$d['nota']}" : '') . "\nFalta aceptar los entregables para cerrarla.");
+		});
+	}
+
+	public static function cerrar($id, $nota, $acepta)
+	{
+		self::operar($id, 'cerrar', function ($s) use ($nota, $acepta) {
+			if (!$acepta) {
+				throw new Core_Model_Aviso('Marque que revisó los entregables contra sus criterios de aceptación.');
+			}
+			self::cambiar($s, 'cerrada', array('solicitud_cierre_nota' => $nota), 'solicitud.cerrar');
+			self::avisar($s, array_merge(array($s->solicitud_solicitante), self::delProveedor($s)), 'Solicitud cerrada', 'OPAIN aceptó los entregables.' . ($nota !== '' ? "\n$nota" : ''));
+		});
+	}
+
+	public static function ticket($id, $ticket)
+	{
+		self::operar($id, 'ticket', fn($s) => self::_actualizar($s, array('solicitud_ticket' => mb_substr($ticket, 0, 60)), 'solicitud.ticket'));
+	}
+
+	/** Cambia la empresa mientras sigue en borrador. */
+	public static function empresa($id, $empresa)
+	{
+		self::operar($id, 'asignar', function ($s) use ($empresa) {
+			$errores = array();
+			self::_proveedor($empresa, $errores);
+			if ($errores) {
+				throw new Core_Model_Aviso($errores['empresa']);
+			}
+			self::_actualizar($s, array('solicitud_empresa' => $empresa), 'solicitud.empresa');
+		});
+	}
+
+	/** Solo quien lleva la solicitud le escribe al proveedor; lo del comite queda en OPAIN. */
+	public static function puedeCompartir($s)
+	{
+		return $s->solicitud_asignada !== null && self::_esDeOpain($s) && Core_Model_Permisos::puede('solicitud.revisar');
+	}
+
+	/** Un comentario de OPAIN es interno, salvo que se comparta a proposito. */
+	public static function comentar($id, $texto, $compartir = false)
+	{
+		self::operar($id, 'comentar', function ($s, $db) use ($texto, $compartir) {
+			if ($texto === '') {
+				throw new Core_Model_Aviso('Escriba el comentario.');
+			}
+			$opain = self::_yo()->empresa_tipo === 'opain';
+			$db->execute('INSERT INTO comentario (comentario_solicitud, comentario_user, comentario_texto, comentario_interno, comentario_fecha) VALUES (?, ?, ?, ?, ?)', array($s->solicitud_id, self::_yo()->user_id, mb_substr($texto, 0, 5000), $opain && !($compartir && self::puedeCompartir($s)) ? 1 : 0, date('Y-m-d H:i:s')));
+			Core_Model_Auditoria::registrar('solicitud.comentar', array('entidad' => 'comentario', 'entidad_id' => $db->getInsertId(), 'solicitud' => $s->solicitud_id));
+		});
+	}
+}

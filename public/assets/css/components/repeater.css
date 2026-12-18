@@ -1,0 +1,213 @@
+/* Componente "repeater" (Core_Model_Formato_Repetidor): un solo contenedor para las
+   tablas del formato, sin tarjetas anidadas. Tres formas: fila, bloque y plan.
+   También la línea de tiempo de la ventana (Core_Model_Formato_Pintor::cronograma). */
+@layer components {
+  :root {
+    --rep-borde: var(--line);
+    --rep-cabeza-bg: var(--surface-2);
+    --rep-fila-min: 56px;
+    --rep-hora-linea: var(--blue-100);
+    --rep-plan-cols: 28px 84px minmax(0, 1fr) 96px 156px 32px;
+  }
+
+  /* Línea de tiempo de la ventana */
+  .crono { display: grid; gap: var(--s-3); padding: var(--s-4); border: 1px solid var(--line); border-radius: var(--r-lg); background: var(--surface-2); }
+  .crono__cabeza { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: var(--s-2) var(--s-4); }
+  .crono__titulo { font-size: var(--fs-label); line-height: 18px; color: var(--muted); }
+  .crono__rango { font-size: var(--fs-ui); line-height: 20px; font-weight: 600; color: var(--ink); }
+  .crono__total { display: grid; justify-items: end; line-height: 1.2;
+    & strong { font-family: var(--font-display); font-size: var(--fs-card); font-weight: 700; color: var(--ink); }
+    & span { font-size: var(--fs-meta); color: var(--muted); } }
+  .crono__barra { position: relative; height: 10px; border-radius: var(--r-sm); background: var(--gray-100); overflow: hidden; }
+  /* Posición y ancho en % del tiempo total; 1 px de aire entre tramos seguidos. */
+  .crono__tramo { position: absolute; inset-block: 0; left: calc(var(--ini, 0) * 1%); width: calc(var(--ancho, 0) * 1%); clip-path: inset(0 1px 0 0);
+    transition: left var(--t) var(--ease), width var(--t) var(--ease); }
+  .crono__tramo--uno, .crono__marca--uno { background: var(--blue); }
+  .crono__tramo--dos, .crono__marca--dos { background: var(--low-cian); }
+  .crono__tramo--contingencia, .crono__marca--contingencia {
+    background: repeating-linear-gradient(135deg, var(--line-strong) 0 3px, transparent 3px 6px); box-shadow: inset 0 0 0 1px var(--line-strong);
+  }
+  .crono__leyenda { display: flex; flex-wrap: wrap; gap: var(--s-1) var(--s-5); font-size: var(--fs-meta); line-height: 18px; color: var(--ink-2);
+    & li { display: inline-flex; align-items: center; gap: 6px; } }
+  .crono__marca { flex: none; width: 10px; height: 10px; border-radius: 2px; }
+
+  /* ---------- Contenedor ---------- */
+  .rep { container: rep / inline-size; display: grid; gap: 6px; min-width: 0; }
+  .rep[hidden] { display: none; }
+  .rep > .campo__ayuda { margin-top: -2px; }
+  .rep em, .rep__cabeza em { font-style: normal; font-weight: 400; color: var(--muted); text-transform: none; }
+  .rep__aviso {
+    display: flex; align-items: flex-start; gap: var(--s-2); padding: 10px 12px; border-radius: var(--r-md);
+    background: var(--yellow-50); color: var(--ink-2); font-size: var(--fs-meta); line-height: 18px;
+    & .icono { flex: none; width: 16px; height: 16px; margin-top: 1px; color: var(--warn); }
+  }
+  .rep__caja { border: 1px solid var(--rep-borde); border-radius: var(--r-lg); background: var(--surface); overflow: clip; }
+
+  /* Encabezado de columnas, una sola vez */
+  .rep__cabeza {
+    display: grid; grid-template-columns: var(--rep-cols); column-gap: var(--s-3); padding: 8px 12px;
+    background: var(--rep-cabeza-bg); border-bottom: 1px solid var(--rep-borde);
+    font-size: var(--fs-caps); line-height: 16px; font-weight: 600; text-transform: uppercase; color: var(--muted);
+  }
+
+  /* Filas */
+  .rep__filas { display: grid; }
+  .rep__fila {
+    display: grid; grid-template-columns: var(--rep-cols); gap: 6px var(--s-3); align-items: start;
+    min-height: var(--rep-fila-min); padding: 10px 12px; background: var(--surface);
+    & + & { border-top: 1px solid var(--rep-borde); }
+  }
+  .rep__celda { display: grid; gap: 4px; min-width: 0; }
+  .rep textarea.control { min-height: var(--control-h); resize: none; field-sizing: content; max-height: 40vh; }
+  .rep__fila--bloque textarea.control { min-height: 72px; }
+  .control--calculado { display: flex; align-items: center; background: var(--surface-2); color: var(--ink-2); }
+
+  /* Asa (número; al pasar el mouse, el ícono de arrastrar) y eliminar */
+  .rep__asa {
+    display: grid; place-items: center; width: 28px; height: var(--control-h); border-radius: var(--r-sm);
+    color: var(--muted); cursor: grab; touch-action: none;
+    & .icono { display: none; width: 16px; height: 16px; }
+    & .rep__n { font-size: var(--fs-label); font-weight: 600; }
+    &:hover, &:focus-visible { background: var(--gray-50); color: var(--ink); }
+    &:focus-visible { outline: none; box-shadow: var(--ring); }
+  }
+  .rep__fila:hover > .rep__asa, .rep__fila:hover > .rep__bloque-cabeza > .rep__asa, .rep__asa:focus-visible {
+    & .icono { display: block; }
+    & .rep__n { display: none; }
+  }
+  .rep__quitar {
+    display: grid; place-items: center; width: 32px; height: 32px; margin-top: 4px; border-radius: var(--r-sm); color: var(--muted);
+    & .icono { width: 18px; height: 18px; }
+    &:hover { background: var(--danger-50); color: var(--danger); }
+    &:focus-visible { outline: none; box-shadow: var(--ring); color: var(--danger); }
+  }
+  .rep__fila[data-arrastrando] { position: relative; z-index: 2; background: var(--blue-50); box-shadow: var(--sh-2); cursor: grabbing; }
+
+  /* Vacío y pie */
+  .rep__vacio { display: none; }
+  .rep__filas:empty + .rep__vacio {
+    display: grid; justify-items: start; gap: var(--s-3); padding: var(--s-4);
+    & p { font-size: var(--fs-label); color: var(--muted); }
+    & p span { color: var(--ink-2); }
+  }
+  .rep__caja:has(.rep__filas:empty) :is(.rep__cabeza, .rep__pie) { display: none; }
+  .rep__pie { border-top: 1px solid var(--rep-borde); }
+  .rep__agregar {
+    display: flex; align-items: center; justify-content: center; gap: 6px; width: calc(100% - 24px); height: var(--control-h); margin: 10px 12px;
+    border: 1px dashed var(--line-strong); border-radius: var(--r-md); background: transparent;
+    font-size: var(--fs-ui); font-weight: 600; color: var(--cian);
+    & .icono { width: 18px; height: 18px; }
+    &:hover { background: var(--blue-50); border-color: var(--cian); }
+    &:focus-visible { outline: none; box-shadow: var(--ring); }
+  }
+  .rep__resumen { padding: 8px 12px; border-top: 1px solid var(--rep-borde); background: var(--blue-50); font-size: var(--fs-label); line-height: 20px; color: var(--ink-2); }
+  .rep__resumen:empty { display: none; }
+
+  /* ---------- Bloque (riesgos, costos) ---------- */
+  .rep__fila--bloque { grid-template-columns: minmax(0, 1fr); gap: 0; padding: 4px 12px 16px; }
+  .rep__bloque-cabeza {
+    display: flex; align-items: center; gap: var(--s-2); height: 40px;
+    & strong { flex: 1; font-size: var(--fs-label); font-weight: 600; color: var(--ink); }
+    & .rep__asa { height: 32px; margin-left: -6px; }
+    & .rep__quitar { margin-top: 0; }
+  }
+  .rep__bloque-cuerpo { display: grid; gap: var(--s-3); }
+  .rep__par { display: grid; grid-template-columns: minmax(0, 1fr) 20px minmax(0, 1fr); gap: var(--s-2); align-items: start; }
+  .rep__flecha { margin-top: 46px; color: var(--muted); & .icono { width: 18px; height: 18px; } }
+  .rep__resto { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: var(--s-3); }
+
+  /* ---------- Plan (tareas con hora) ---------- */
+  .rep--plan { --rep-cols: var(--rep-plan-cols); }
+  .tarea__hora {
+    position: relative; display: grid; align-content: start; gap: 1px; min-height: var(--control-h);
+    padding: 3px 4px 3px 10px; border-left: 2px solid var(--rep-hora-linea); border-radius: 0 var(--r-sm) var(--r-sm) 0;
+  }
+  .tarea__ini { font-family: var(--font-mono); font-size: 13px; line-height: 18px; font-weight: 500; color: var(--ink); white-space: nowrap; }
+  .tarea__fin { font-family: var(--font-mono); font-size: 12px; line-height: 16px; color: var(--muted); white-space: nowrap; }
+  .tarea__ini sup, .tarea__fin sup { font-size: 10px; color: var(--muted); }
+  .tarea:has([data-fijo]:checked) .tarea__hora { background: var(--yellow-50); border-left-color: var(--yellow); }
+  .tarea__pin {
+    position: absolute; top: 2px; right: 0; display: grid; place-items: center; width: 22px; height: 22px; border-radius: var(--r-sm);
+    color: var(--muted); opacity: 0; transition: opacity var(--t-fast) var(--ease);
+    & .icono { width: 14px; height: 14px; }
+    &:hover { background: var(--gray-100); color: var(--ink); }
+    &:focus-visible { opacity: 1; outline: none; box-shadow: var(--ring); }
+    &[aria-pressed="true"] { opacity: 1; color: var(--blue-dark); }
+  }
+  .tarea:hover .tarea__pin, .tarea:focus-within .tarea__pin { opacity: 1; }
+
+  .tarea__duracion { position: relative; }
+  .minutos { position: relative; display: block;
+    & .control { padding-right: 40px; -moz-appearance: textfield; }
+    & .control::-webkit-inner-spin-button, & .control::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+    & > span { position: absolute; right: 12px; top: 50%; translate: 0 -50%; font-size: var(--fs-label); color: var(--muted); pointer-events: none; } }
+  .atajos {
+    position: absolute; top: calc(var(--control-h) + 4px); left: 0; z-index: 6; display: flex; gap: 2px; padding: 3px;
+    border: 1px solid var(--line); border-radius: var(--r-md); background: var(--surface); box-shadow: var(--sh-2);
+    & button { min-width: 30px; height: 28px; padding: 0 6px; border-radius: var(--r-sm); font-size: var(--fs-label); font-variant-numeric: tabular-nums; color: var(--ink-2); }
+    & button:hover { background: var(--blue-50); color: var(--ink); }
+  }
+
+  .tarea__responsable .control + .control { margin-top: 4px; }
+
+  /* Hora fija: sin JavaScript, casilla y campo; con JavaScript, el pin la abre. */
+  .tarea__fija { grid-column: 3 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2) var(--s-3); font-size: var(--fs-meta); color: var(--ink-2);
+    & .control { width: 220px; min-height: 36px; padding-block: 7px; font-size: var(--fs-label); }
+    & .campo__error { flex-basis: 100%; } }
+  .tarea__fijar { display: inline-flex; align-items: center; gap: 6px; & input { accent-color: var(--cian); } }
+  .tarea__fija-etiqueta { display: inline-flex; align-items: center; gap: 6px; & .icono { width: 14px; height: 14px; color: var(--warn); } }
+  .rep:not([data-js]) .tarea__fija-etiqueta { display: none; }
+  .rep[data-js] .tarea__fijar { display: none; }
+  .rep[data-js] .tarea:not(:has([data-fijo]:checked)) .tarea__fija { display: none; }
+
+  /* Pestañas de los planes (control segmentado) */
+  .planes { display: grid; gap: var(--s-3); }
+  /* Con pestañas, el título del plan lo dice la pestaña: queda solo para lectores de pantalla. */
+  .planes:has(> .seg:not([hidden])) .rep > legend { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .seg { display: inline-flex; justify-self: start; gap: 2px; padding: 3px; border-radius: var(--r-md); background: var(--gray-100); max-width: 100%; overflow-x: auto; }
+  .seg__tab {
+    display: inline-flex; align-items: center; gap: 6px; height: 34px; padding: 0 12px; border-radius: 8px; white-space: nowrap;
+    font-size: var(--fs-label); font-weight: 500; color: var(--ink-2);
+    &:hover { color: var(--ink); }
+    &[aria-selected="true"] { background: var(--surface); color: var(--ink); box-shadow: var(--sh-1); }
+    &:focus-visible { outline: none; box-shadow: var(--ring); }
+  }
+  .seg__n { min-width: 20px; padding: 0 6px; border-radius: var(--r-pill); background: var(--gray-50); font-size: var(--fs-chip); line-height: 18px; color: var(--muted); text-align: center; }
+  .seg__tab[aria-selected="true"] .seg__n { background: var(--blue-50); color: var(--blue); }
+  .seg__punto { width: 6px; height: 6px; border-radius: 50%; background: var(--danger); }
+  .seg__punto[hidden] { display: none; }
+
+  .crono + .campos, .crono + .datos { margin-top: var(--s-4); }
+  .tabla--plan td:first-child { width: 48px; }
+
+  /* ---------- Angosto: el contenedor, no la pantalla ---------- */
+  /* Filas de 2-3 columnas: aguantan en línea hasta 480 px; debajo, una celda por línea con su etiqueta. */
+  @container rep (max-width: 480px) {
+    .rep--fila .rep__cabeza { display: none; }
+    .rep--fila .rep__fila { grid-template-columns: 36px minmax(0, 1fr) 44px; }
+    .rep--fila .rep__fila > .rep__asa { grid-column: 1; grid-row: 1; }
+    .rep--fila .rep__fila > .rep__quitar { grid-column: 3; grid-row: 1; }
+    .rep--fila .rep__celda { grid-column: 2; }
+    .rep--fila .rep__celda::before { content: attr(data-etiqueta); font-size: var(--fs-meta); line-height: 16px; color: var(--muted); }
+  }
+
+  @container rep (max-width: 600px) {
+    .rep--plan .rep__cabeza, .rep--bloque .rep__cabeza { display: none; }
+
+    /* Plan en dos líneas: la tarea arriba (con mover y eliminar); hora, duración y responsable abajo. */
+    .tarea { column-gap: var(--s-2); grid-template-columns: 28px 36px 84px minmax(0, 1fr) 40px;
+      grid-template-areas: "asa tarea tarea tarea quitar" "hora hora dur resp resp" "fija fija fija fija fija"; }
+    .tarea > .tarea__tarea { grid-area: tarea; }
+    .tarea > .tarea__hora { grid-area: hora; }
+    .tarea > .tarea__duracion { grid-area: dur; }
+    .tarea > .tarea__responsable { grid-area: resp; }
+    .tarea > .rep__asa { grid-area: asa; }
+    .tarea > .rep__quitar { grid-area: quitar; justify-self: end; }
+    .tarea > .tarea__fija { grid-area: fija; & .control { width: 100%; } }
+
+    .rep__par { grid-template-columns: minmax(0, 1fr); }
+    .rep__flecha { margin: -4px 0; justify-self: center; rotate: 90deg; }
+  }
+  @media (max-width: 767px) { .rep__quitar { width: 40px; height: 40px; margin-top: 0; } }
+  @media (prefers-reduced-motion: reduce) { .crono__tramo, .tarea__pin { transition: none; } }
+}

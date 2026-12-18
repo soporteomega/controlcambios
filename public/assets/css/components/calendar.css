@@ -1,0 +1,58 @@
+/* Calendario (README §5): chips grises de 22 px con el punto del estado. */
+@layer components {
+  .cal-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--s-3); padding: var(--s-4) var(--s-6); border-bottom: 1px solid var(--line); }
+  .cal-head h2 { font-size: 18px; line-height: 26px; min-width: 12ch; }
+  .cal-head__nav { display: flex; align-items: center; gap: var(--s-2); }
+
+  .cal { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); }
+  .cal__wd { padding: var(--s-2) var(--s-3); border-bottom: 1px solid var(--line); background: var(--surface-2); font-size: 12px; font-weight: 600; color: var(--muted); }
+  .cal__day { position: relative; min-width: 0; min-height: 124px; padding: var(--s-2); border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); display: grid; grid-template-rows: auto; align-content: start; gap: 3px; }
+  .cal__day:nth-child(7n) { border-right: 0; }
+  .cal__day--weekend { background: var(--surface-2); }
+  .cal__day--out { background: var(--surface-2); }
+  .cal__day--out .cal__num { color: var(--muted); font-weight: 500; }
+  .cal__num { display: inline-grid; place-items: center; width: 26px; height: 26px; margin-bottom: 2px; border-radius: 50%; font-size: var(--fs-meta); font-weight: 600; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+  .cal__day--today .cal__num { background: var(--cian); color: var(--white); }
+  .cal__dname { display: none; }
+  .cal--week .cal__day { min-height: 320px; }
+
+  .cal-chip {
+    position: relative; display: flex; align-items: center; gap: 6px; height: 22px; padding: 0 6px 0 18px; min-width: 0;
+    border-radius: 4px; background: var(--gray-100); color: var(--ink);
+    &::before { content: ""; position: absolute; left: 7px; top: 50%; width: 6px; height: 6px; margin-top: -3px; border-radius: 50%; background: var(--dot); }
+    font-size: 12px; line-height: 22px; font-weight: 500; text-decoration: none; white-space: nowrap;
+    transition: background-color var(--t-fast) var(--ease);
+    &:hover { background: var(--line); text-decoration: none; }
+    & time { font-variant-numeric: tabular-nums; font-weight: 600; }
+    & span { overflow: hidden; text-overflow: ellipsis; }
+  }
+  .cal--week .cal-chip { height: auto; min-height: 22px; white-space: normal; padding-block: 4px; line-height: 16px; flex-direction: column; align-items: flex-start; gap: 2px; &::before { top: 12px; } & span { overflow: visible; } }
+  .cal-more { justify-self: start; height: 22px; padding: 0 6px; border-radius: var(--r-sm); color: var(--cian); font-size: 12px; font-weight: 600; &:hover { background: var(--gray-50); } }
+  .cal-pop {
+    position: fixed; inset: 0; margin: auto; height: fit-content; max-height: 70vh; overflow-y: auto; width: 280px; padding: var(--s-3); display: none;
+    @supports (position-area: bottom) { inset: auto; margin: 4px 0 0; position-area: bottom span-right; position-try-fallbacks: flip-block, flip-inline; }
+    border: 1px solid var(--line); border-radius: var(--r-lg); background: var(--surface); box-shadow: var(--sh-3);
+    &:popover-open { display: grid; gap: 4px; animation: pop-in var(--t) var(--ease); }
+    & h3 { font-size: var(--fs-label); margin-bottom: var(--s-1); }
+  }
+
+  /* Leyenda como filtros */
+  .cal-legend { display: flex; flex-wrap: wrap; gap: var(--s-2); padding: var(--s-4) var(--s-6); border-top: 1px solid var(--line); }
+  .cal-legend a {
+    display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 10px; border-radius: var(--r-sm);
+    border: 1px solid var(--line); color: var(--ink-2); font-size: var(--fs-meta); text-decoration: none;
+    &:hover { border-color: var(--line-strong); text-decoration: none; }
+    &[aria-current] { background: var(--gray-100); border-color: transparent; color: var(--ink); font-weight: 600; }
+  }
+
+  @media (max-width: 767px) {
+    .cal { display: block; }
+    .cal__wd, .cal__day--empty, .cal__day--out { display: none; }
+    .cal__day { min-height: 0; border-right: 0; padding: var(--s-3) var(--s-4); grid-template-columns: 56px minmax(0, 1fr); column-gap: var(--s-3); }
+    .cal__day > :not(.cal__num):not(.cal__dname) { grid-column: 2; }
+    .cal__num { grid-row: 1 / span 9; }
+    .cal__dname { display: block; grid-column: 2; font-size: 12px; color: var(--muted); }
+    .cal-chip { height: 32px; }
+    .cal-head, .cal-legend { padding-inline: var(--s-4); }
+  }
+}

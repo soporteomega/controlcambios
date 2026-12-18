@@ -1,0 +1,16 @@
+/* Cifras de resumen: una sola franja dividida por líneas. El clic filtra el listado. */
+@layer components {
+  .kpis {
+    display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1px; overflow: hidden;
+    border: 1px solid var(--line); border-radius: var(--r-lg); background: var(--line);
+  }
+  .kpi { display: grid; gap: 2px; align-content: start; padding: var(--s-4) var(--s-5); background: var(--surface); color: inherit; text-decoration: none; transition: background-color var(--t-fast) var(--ease); }
+  a.kpi:hover { background: var(--gray-50); text-decoration: none; }
+  a.kpi:focus-visible { box-shadow: inset var(--ring); border-radius: 0; }
+  .kpi__label { font-size: var(--fs-label); line-height: 18px; color: var(--ink-2); }
+  .kpi__num { font-family: var(--font-display); font-size: 1.75rem; line-height: 36px; font-weight: 600; letter-spacing: var(--track-title); font-variant-numeric: tabular-nums; color: var(--ink); }
+  .kpi__meta { font-size: var(--fs-meta); line-height: 18px; color: var(--muted); }
+
+  @media (max-width: 1099px) { .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 420px) { .kpi { padding: var(--s-3) var(--s-4); } }
+}

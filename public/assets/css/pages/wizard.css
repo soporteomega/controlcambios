@@ -1,0 +1,80 @@
+/* Wizard (README §6.3): tres zonas en escritorio; stepper compacto y panel en acordeón en móvil. */
+@layer pages {
+  /* Al enfocar un campo, que no quede debajo de la barra de acciones. */
+  html:has([data-wizard]) { scroll-padding-bottom: 112px; }
+  .wizard { display: grid; grid-template-columns: 228px minmax(0, 720px) 280px; gap: var(--s-6); align-items: start; justify-content: center; }
+  .wizard__steps { position: sticky; top: calc(var(--topbar-h) + var(--s-6)); }
+  .wizard__main { min-width: 0; display: grid; gap: var(--s-4); }
+  .wizard__aside { position: sticky; top: calc(var(--topbar-h) + var(--s-6)); min-width: 0; }
+
+  .wizard-card { padding-bottom: 0; display: grid; gap: var(--s-5); }
+  .wizard-card > form { display: grid; gap: var(--s-5); }
+  .step-head { display: grid; grid-template-columns: 40px minmax(0, 1fr) auto; gap: var(--s-4); align-items: start; padding-bottom: var(--s-5); border-bottom: 1px solid var(--line); }
+  .step-head__num {
+    display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%;
+    background: var(--yellow); color: var(--blue-dark); font-family: var(--font-display); font-weight: 700; font-size: 16px;
+  }
+  .step-head__num--quiet { background: var(--gray-100); color: var(--ink-2); }
+  .previa .wizard-card { max-width: 860px; }
+  .step-head__text { display: grid; gap: var(--s-1); }
+  .step-head__text h2 { font-size: var(--fs-step); line-height: 28px; font-weight: 700; letter-spacing: var(--track-title); }
+  .step-head__text p { color: var(--muted); font-size: var(--fs-ui); line-height: 20px; }
+
+  /* Barra de acciones: sticky al pie de la tarjeta. Ocupa su lugar en el flujo,
+     así que nunca tapa el último campo. */
+  .wizard-bar {
+    position: sticky; bottom: 0; z-index: 5;
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--s-3);
+    min-height: 64px; margin: 0 calc(-1 * var(--s-6)); padding: var(--s-3) var(--s-6);
+    background: var(--surface); border-top: 1px solid var(--line); box-shadow: var(--sh-up);
+    border-radius: 0 0 var(--r-lg) var(--r-lg);
+  }
+  .wizard-bar--static { position: static; box-shadow: none; }
+  .wizard-bar__start, .wizard-bar__end { display: flex; align-items: center; gap: var(--s-2); }
+  .wizard-bar__start .btn--ghost { margin-left: calc(-1 * var(--s-3)); }
+  .wizard-bar__status { font-size: var(--fs-meta); color: var(--muted); }
+  .wizard-bar__status:not(:empty)::before { content: ""; display: inline-block; width: 6px; height: 6px; margin-right: 6px; border-radius: 50%; background: var(--ok); vertical-align: middle; }
+
+  /* Resumen */
+  .ready { display: grid; grid-template-columns: 40px minmax(0, 1fr) auto; gap: var(--s-4); align-items: center; padding: var(--s-4); border: 1px solid var(--line); border-radius: var(--r-lg); background: var(--surface-2); }
+  .ready__icon { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; color: var(--ok); }
+  .ready h3 { font-size: var(--fs-ui); }
+  .todo--inset { border: 1px solid var(--line); border-radius: var(--r-lg); overflow: hidden; }
+  .todo--inset .todo__row { padding-inline: var(--s-4); }
+  .acc__edit { padding-top: var(--s-4); }
+  .wizard-card > .acc-group { padding-bottom: var(--s-6); }
+  .wizard-card > .acc-group:last-child { padding-bottom: var(--s-6); }
+
+  /* Panel "Qué pidió OPAIN" */
+  .brief > summary { gap: var(--s-2); padding-inline: var(--s-5); font-size: var(--fs-label); & .icono { color: var(--muted); } }
+  .brief > .brief__body { display: grid; gap: var(--s-4); padding: var(--s-4) var(--s-5) var(--s-5); font-size: var(--fs-label); line-height: 20px; }
+  .brief .facts > div { grid-template-columns: 80px minmax(0, 1fr); }
+
+  @media (min-width: 1100px) {
+    :root[data-panel="cerrado"] .wizard { grid-template-columns: 228px minmax(0, 960px); }
+  }
+  @container content (max-width: 1100px) {
+    .wizard { grid-template-columns: 220px minmax(0, 1fr); }
+    .wizard__aside { position: static; grid-column: 2; grid-row: 1; }
+    .wizard__main { grid-column: 2; }
+    .wizard__steps { grid-row: 1 / span 2; }
+  }
+  @container content (max-width: 760px) {
+    .wizard { grid-template-columns: minmax(0, 1fr); }
+    .wizard__steps, .wizard__aside, .wizard__main { position: static; grid-column: 1; grid-row: auto; }
+  }
+  @media (max-width: 767px) {
+    .step-head { grid-template-columns: 32px minmax(0, 1fr); gap: var(--s-3); }
+    .step-head > .badge { grid-column: 1 / -1; justify-self: start; }
+    .step-head__num { width: 32px; height: 32px; font-size: 14px; }
+    .step-head__text h2 { font-size: 19px; line-height: 26px; }
+    .wizard-bar { margin-inline: calc(-1 * var(--s-4)); padding-inline: var(--s-4); }
+    /* Tres botones no caben en 358px: Anterior y el estado arriba, guardar abajo. */
+    .wizard-bar { row-gap: var(--s-2); }
+    .wizard-bar__end { width: 100%; }
+    .wizard-bar__end .btn { flex: 1; }
+    .ready { grid-template-columns: 40px minmax(0, 1fr); }
+    .ready form { grid-column: 1 / -1; }
+    .ready .btn { width: 100%; }
+  }
+}

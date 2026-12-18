@@ -1,0 +1,83 @@
+/* Piezas del detalle: pestañas, datos clave, línea de tiempo, acordeón y línea de estados. */
+@layer components {
+  /* Pestañas: sin JS son enlaces a cada sección; con JS (data-tabs) muestran una a la vez */
+  .tabs { display: flex; gap: var(--s-1); border-bottom: 1px solid var(--line); overflow-x: auto; scrollbar-width: none; }
+  .tabs a, .tabs button {
+    position: relative; display: inline-flex; align-items: center; gap: var(--s-2); height: 40px; padding: 0 var(--s-3);
+    color: var(--muted); font-size: var(--fs-ui); font-weight: 500; text-decoration: none; white-space: nowrap;
+    &:hover { color: var(--ink); text-decoration: none; }
+    &[aria-selected="true"] { color: var(--ink); font-weight: 600; }
+    &[aria-selected="true"]::after { content: ""; position: absolute; left: var(--s-2); right: var(--s-2); bottom: -1px; height: 2px; border-radius: 2px; background: var(--blue); }
+    & .count { height: 20px; min-width: 20px; font-size: 11.5px; }
+  }
+  [data-tab-panel][hidden] { display: none; }
+  [data-tab-panel] { display: grid; gap: var(--s-5); align-content: start; }
+  .tabs-js [data-tab-panel]:not([hidden]) { animation: revelar var(--t) var(--ease) both; }
+
+  /* Datos clave */
+  .datos { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: var(--s-4) var(--s-6); }
+  .datos dt { font-size: var(--fs-meta); line-height: 18px; color: var(--muted); font-weight: 500; }
+  .datos dd { margin-top: 2px; font-size: var(--fs-ui); line-height: 20px; color: var(--ink); overflow-wrap: anywhere; white-space: pre-line; }
+  .datos .ancho { grid-column: 1 / -1; }
+  .facts { display: grid; }
+  .facts > div { display: grid; grid-template-columns: 112px minmax(0, 1fr); gap: var(--s-3); padding: var(--s-3) 0; border-top: 1px solid var(--line); font-size: var(--fs-label); line-height: 20px; }
+  .facts > div:first-child { border-top: 0; padding-top: 0; }
+  .facts dt { color: var(--muted); }
+  .facts dd { color: var(--ink); font-weight: 500; overflow-wrap: anywhere; }
+
+  /* Línea de tiempo (historial, revisiones, comentarios) */
+  .linea { display: grid; gap: 0; }
+  .linea > li { position: relative; padding: 0 0 var(--s-4) 24px; font-size: var(--fs-label); line-height: 20px; color: var(--ink-2); }
+  .linea > li:last-child { padding-bottom: 0; }
+  .linea > li::before { content: ""; position: absolute; left: 3px; top: 6px; width: 9px; height: 9px; border-radius: 50%; background: var(--surface); border: 2px solid var(--line-strong); }
+  .linea > li:not(:last-child)::after { content: ""; position: absolute; left: 7px; top: 19px; bottom: 2px; width: 1px; background: var(--line); }
+  .linea > li > strong { color: var(--ink); font-weight: 600; }
+  .linea .texto { margin-top: var(--s-1); color: var(--ink); }
+
+  /* Comentarios */
+  .comments { display: grid; gap: var(--s-4); }
+  .comment { display: grid; grid-template-columns: 32px minmax(0, 1fr); gap: var(--s-3); }
+  .comment .avatar { width: 32px; height: 32px; font-size: 11.5px; }
+  .comment__head { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-1) var(--s-2); font-size: var(--fs-label); line-height: 20px; & strong { color: var(--ink); } & span { color: var(--muted); font-size: var(--fs-meta); } }
+  .comment__body { margin-top: 2px; font-size: var(--fs-ui); line-height: 22px; color: var(--ink); white-space: pre-line; overflow-wrap: anywhere; }
+
+  /* Acordeón */
+  details.acc { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-lg); }
+  details.acc > summary {
+    display: flex; align-items: center; gap: var(--s-3); min-height: 52px; padding: var(--s-3) var(--s-6);
+    font-size: var(--fs-ui); font-weight: 600; color: var(--ink); cursor: pointer; list-style: none; border-radius: var(--r-lg);
+    &::-webkit-details-marker { display: none; }
+    &:hover { background: var(--surface-2); }
+    &::after { content: ""; margin-left: auto; width: 8px; height: 8px; flex: none; border: solid var(--muted); border-width: 0 1.75px 1.75px 0; rotate: 45deg; translate: 0 -2px; transition: rotate var(--t) var(--ease); }
+    & > .badge { margin-left: auto; }
+    & > .badge + * { margin-left: 0; }
+  }
+  details.acc > summary:has(> .badge)::after { margin-left: var(--s-2); }
+  details.acc[open] > summary { border-bottom: 1px solid var(--line); border-radius: var(--r-lg) var(--r-lg) 0 0; }
+  details.acc[open] > summary::after { rotate: 225deg; translate: 0 2px; }
+  details.acc > :not(summary) { padding: var(--s-5) var(--s-6); }
+  details.acc[open] > :not(summary) { animation: revelar var(--t) var(--ease) both; }
+  .acc__title { display: grid; gap: 2px; & .meta { font-weight: 400; } }
+  .acc-group { display: grid; gap: var(--s-3); }
+
+  /* Línea de estados del ciclo */
+  .lifecycle { display: flex; align-items: flex-start; counter-reset: fase; }
+  .lifecycle__step { position: relative; flex: 1; display: grid; justify-items: center; gap: var(--s-2); text-align: center; min-width: 0; }
+  .lifecycle__step::before { content: ""; position: absolute; top: 9px; left: -50%; width: 100%; height: 2px; background: var(--line); z-index: 0; }
+  .lifecycle__step:first-child::before { display: none; }
+  .lifecycle__dot { position: relative; z-index: 1; display: grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; border: 2px solid var(--line-strong); background: var(--surface); color: var(--white);
+    & .icono { width: 11px; height: 11px; stroke-width: 3; } }
+  .lifecycle__label { font-size: 12px; line-height: 16px; color: var(--muted); padding-inline: 2px; }
+  .lifecycle__step--done::before, .lifecycle__step--now::before { background: var(--ok); }
+  .lifecycle__step--done .lifecycle__dot { background: var(--ok); border-color: var(--ok); }
+  .lifecycle__step--now .lifecycle__dot { border-color: var(--blue); background: var(--surface); }
+  .lifecycle__step--now .lifecycle__dot::after { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--blue); }
+  .lifecycle__step--now .lifecycle__label { color: var(--ink); font-weight: 600; }
+  .lifecycle--warn .lifecycle__step--now .lifecycle__dot { border-color: var(--warn); &::after { background: var(--warn); } }
+  .lifecycle--stopped .lifecycle__step--now .lifecycle__dot { border-color: var(--danger); &::after { background: var(--danger); } }
+  @container (max-width: 520px) {
+    .lifecycle { flex-direction: column; gap: var(--s-2); }
+    .lifecycle__step { grid-template-columns: 20px 1fr; justify-items: start; text-align: left; align-items: center; }
+    .lifecycle__step::before { top: auto; bottom: 50%; left: 9px; width: 2px; height: 100%; }
+  }
+}

@@ -1,0 +1,4 @@
+/* Movimiento: solo responde a una acción (cambiar de pestaña, abrir un acordeón). */
+@layer utilities {
+  @keyframes revelar { from { opacity: 0; } }
+}

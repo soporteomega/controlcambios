@@ -1,0 +1,33 @@
+<?php
+// Copiar como config.local.php en este mismo directorio y completar con los
+// valores reales de este servidor. config.local.php NO va a git (ver
+// .gitignore) — se crea a mano una sola vez en cada entorno (local, staging,
+// produccion) y el deploy nunca lo toca.
+//
+// $config ya existe en este punto (definido en config.php); acá solo se
+// sobreescriben los campos que tienen secretos.
+
+$config['staging']['db']['name'] = '';
+$config['staging']['db']['user'] = '';
+$config['staging']['db']['password'] = '';
+
+$config['production']['db']['name'] = '';
+$config['production']['db']['user'] = '';
+$config['production']['db']['password'] = '';
+
+// Clave y IV usados por IdCrypt para cifrar/descifrar IDs. Deben ser iguales
+// en todos los servidores que necesiten interpretar los mismos IDs cifrados
+// (p.ej. staging y produccion si comparten enlaces). IV: exactamente 16
+// caracteres.
+$config['secret_key'] = '';
+$config['secret_iv'] = '';
+
+// Direccion publica de este servidor, para los enlaces de los correos.
+// $config['production']['app']['url'] = 'https://...';
+
+// Entorno de ESTE servidor: 'production', 'staging' o 'development'.
+// En la maquina local es OBLIGATORIO poner 'development': sin esta linea la
+// aplicacion se comporta como produccion y el generator responde 404.
+// Tambien lo usa el deploy para aplicar las migraciones de la base (db/migrar.php --deploy).
+// Sin esta linea el deploy sube el codigo pero NO migra, y lo avisa en el log.
+$config['entorno'] = '';
