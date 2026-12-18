@@ -9,7 +9,7 @@ Contexto general en el [plan maestro](../plan-maestro.md).
 3. Implementar y comprobar cada criterio.
 4. Anotar decisiones y pendientes en su archivo, y actualizar el estado allí y en esta tabla.
 
-Estados: Pendiente, En curso, Bloqueada, Hecha. Para una historia nueva, copiar [la plantilla](_plantilla.md).
+Estados: Pendiente, En curso, Bloqueada, Hecha, Reemplazada. Para una historia nueva, copiar [la plantilla](_plantilla.md).
 
 | ID | Historia | Hito | Tamaño | Depende de | Estado |
 |---|---|---|---|---|---|
@@ -35,10 +35,11 @@ Estados: Pendiente, En curso, Bloqueada, Hecha. Para una historia nueva, copiar 
 | 4.3 | [Correos y avisos](4.3-correos-y-avisos.md) | H3 | M | 4.1 | Hecha |
 | 4.4 | [Ejecución y cierre](4.4-ejecucion-y-cierre.md) | H3 | S | 5.3 | Hecha |
 | 5.1 | [Comité y cargos](5.1-comite-y-cargos.md) | H3 | M | 1.5 | Hecha |
-| 5.2 | [Sesión y agenda](5.2-sesion-y-agenda.md) | H3 | L | 5.1, 4.2 | Hecha |
-| 5.3 | [Decisión](5.3-decision.md) | H3 | L | 5.2 | Hecha |
-| 5.4 | [Pantalla de sesión](5.4-pantalla-de-sesion.md) | H3 | M | 5.3 | Hecha |
-| 5.5 | [Acta](5.5-acta.md) | H3 | M | 5.3 | Hecha |
+| 5.2 | [Sesión y agenda](5.2-sesion-y-agenda.md) | H3 | L | 5.1, 4.2 | Reemplazada por 5.6 |
+| 5.3 | [Decisión](5.3-decision.md) | H3 | L | 5.2 | Reemplazada por 5.6 |
+| 5.4 | [Pantalla de sesión](5.4-pantalla-de-sesion.md) | H3 | M | 5.3 | Reemplazada por 5.6 |
+| 5.5 | [Acta](5.5-acta.md) | H3 | M | 5.3 | Reemplazada por 5.6 |
+| 5.6 | [Comité simple](5.6-comite-simple.md) | H3 | L | 5.1, 4.2 | Hecha |
 | 2.2 | [Visor](2.2-visor.md) | H4 | M | 2.1 | Hecha |
 | 6.1 | [Excel oficial](6.1-excel-oficial.md) | H4 | L | 3.1, 4.2 | Hecha |
 | 6.2 | [PDF](6.2-pdf.md) | H4 | M | 4.2 | Hecha |
@@ -59,4 +60,4 @@ Estados: Pendiente, En curso, Bloqueada, Hecha. Para una historia nueva, copiar 
 
 ## Datos de prueba
 
-En local, `php bin/demo.php [clave]` crea empresas, usuarios `*@demo.local` y solicitudes en cada estado. Solo funciona en desarrollo.
+En local, `php bin/demo.php [clave]` crea empresas, usuarios `*@demo.local` y solicitudes en cada estado. Solo funciona en desarrollo. Con `--limpiar` borra antes todas las solicitudes, sesiones, avisos y auditoría, y conserva las cuentas reales, los formatos, los roles y la configuración: `php bin/demo.php [clave] --limpiar`.

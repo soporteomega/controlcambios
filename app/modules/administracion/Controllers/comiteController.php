@@ -94,9 +94,6 @@ class Administracion_comiteController extends Administracion_mainController
 					throw new Core_Model_Aviso('El nombre del cargo no puede quedar vacío.');
 				}
 				if (!empty($c['quitar'])) {
-					if ($db->execute("SELECT 1 FROM item_cargo INNER JOIN sesion_item ON item_id = itemcar_item WHERE itemcar_cargo = ? AND item_estado <> 'cerrado'", array((int) $cargoId))->fetchAsObject()) {
-						throw new Core_Model_Aviso("«{$nombre}» decide en una sesión abierta. Quítelo después de cerrarla.");
-					}
 					$db->execute('UPDATE comite_cargo SET cargo_estado = 2 WHERE cargo_id = ? AND cargo_comite = ?', array((int) $cargoId, $id));
 					continue;
 				}

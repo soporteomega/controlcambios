@@ -48,6 +48,7 @@ class Core_Model_Solicitud_Flujo
 			case 'liberar': return in_array($e, array('en_proveedor', 'con_observaciones')) && $responsable && self::_esDelProveedor($s);
 			case 'reasignar': return in_array($e, array('pendiente_proveedor', 'en_proveedor', 'revision_opain', 'con_observaciones')) && $p('solicitud.reasignar') && self::_esDelProveedor($s);
 			case 'revisar': return $e === 'revision_opain' && $p('solicitud.revisar') && self::_esDeOpain($s);
+			case 'decidir': return $e === 'en_comite' && (bool) Core_Model_Comite::misCargos();
 			case 'cancelar': return Core_Model_Solicitud_Estados::permite($e, 'cancelada') && $p('solicitud.cancelar') && self::_esDeOpain($s);
 			case 'ejecutar': return $e === 'aprobada' && ($p('solicitud.cerrar') && self::_esDeOpain($s) || $responsable && $p('solicitud.completar') && self::_esDelProveedor($s));
 			case 'cerrar': return $e === 'ejecutada' && $p('solicitud.cerrar') && self::_esDeOpain($s);
@@ -65,7 +66,7 @@ class Core_Model_Solicitud_Flujo
 		}
 		$e = $s->solicitud_estado;
 		if ($seccion['responsable'] === 'secretario') {
-			return in_array($e, array('lista_comite', 'en_comite')) && Core_Model_Permisos::puede('comite.sesiones');
+			return $e === 'en_comite' && Core_Model_Permisos::puede('comite.sesiones');
 		}
 		if (!$fila->solsec_abierta) {
 			return false;
@@ -370,8 +371,8 @@ class Core_Model_Solicitud_Flujo
 	}
 
 	/**
-	 * Reabre secciones con observaciones. La usan la revision de OPAIN y el
-	 * cierre de un punto del comite.
+	 * Reabre secciones con observaciones. La usan la revision de OPAIN y la
+	 * decision del comite.
 	 *
 	 * @param array $obs lista de [seccion, texto, origen]
 	 */
@@ -412,10 +413,32 @@ class Core_Model_Solicitud_Flujo
 		});
 	}
 
-	/** Firma la seccion 7 y congela la revision que vera el comite. */
-	public static function firmar($id, $nombre, $rol, $acepta)
+	/**
+	 * Lo que pone quien firma de las secciones internas de OPAIN: sus campos
+	 * obligatorios (prioridad y tipo de cambio). Lo demas lo completa el secretario.
+	 */
+	public static function alFirmar($formato)
 	{
-		self::operar($id, 'revisar', function ($s, $db) use ($nombre, $rol, $acepta) {
+		$r = array();
+		foreach ($formato->secciones as $clave => $sec) {
+			if ($sec['responsable'] === 'secretario') {
+				$sec['campos'] = array_values(array_filter($sec['campos'], fn($c) => !empty($c['obligatorio']) && empty($c['condicion']['campo']) && !in_array($c['tipo'], array('archivo', 'tabla', 'calculado'))));
+				if ($sec['campos']) {
+					$r[$clave] = $sec;
+				}
+			}
+		}
+		return $r;
+	}
+
+	/**
+	 * Firma la seccion 7, congela la revision y la pasa a decision del comite.
+	 *
+	 * @param array $tecnologia campo => valor, de lo que pide alFirmar()
+	 */
+	public static function firmar($id, $nombre, $rol, $acepta, array $tecnologia = array())
+	{
+		self::operar($id, 'revisar', function ($s, $db) use ($nombre, $rol, $acepta, $tecnologia) {
 			if ($nombre === '' || $rol === '' || !$acepta) {
 				throw new Core_Model_Aviso('Para firmar, escriba nombre y rol, y marque la aceptación.');
 			}
@@ -424,6 +447,19 @@ class Core_Model_Solicitud_Flujo
 				if ($sec['responsable'] !== 'secretario' && $x->errores($clave)) {
 					throw new Core_Model_Aviso("«{$sec['titulo']}» ya no cumple las reglas (por ejemplo, la fecha propuesta ya pasó). Devuélvala para que la corrijan.");
 				}
+			}
+			$deciden = Core_Model_Comite::quienesDeciden();
+			if (!$deciden) {
+				throw new Core_Model_Aviso('Nadie puede decidir todavía. Pida que asignen una persona en «Cargos del comité».');
+			}
+			foreach (self::alFirmar($x->formato) as $clave => $sec) {
+				$r = Core_Model_Formato_Validador::limpiar($sec, $tecnologia);
+				if ($e = Core_Model_Formato_Validador::validar($sec, $r)) {
+					throw new Core_Model_Aviso('Para firmar, complete: ' . implode(', ', array_map(fn($k) => $x->formato->campos[$k]['etiqueta'], array_keys($e))) . '.', $e);
+				}
+				$db->execute('UPDATE solicitud_seccion SET solsec_respuestas = ?, solsec_version = solsec_version + 1, solsec_user = ?, solsec_fecha = ? WHERE solsec_solicitud = ? AND solsec_clave = ?', array(self::_json($r + $x->secciones[$clave]->respuestas), self::_yo()->user_id, date('Y-m-d H:i:s'), $s->solicitud_id, $clave));
+				self::_auditarSecciones($s, array($clave));
+				$x->valores = $r + $x->valores;
 			}
 			$ids = array();
 			foreach ($x->archivos as $lista) {
@@ -435,20 +471,19 @@ class Core_Model_Solicitud_Flujo
 			$db->execute('INSERT INTO solicitud_revision (revision_solicitud, revision_numero, revision_contenido, revision_firma_user, revision_firma_nombre, revision_firma_rol, revision_firma_ip, revision_fecha) VALUES (?, ?, ?, ?, ?, ?, ?, ?)', array(
 				$s->solicitud_id, $n, json_encode(array('valores' => $x->valores, 'adjuntos' => $ids), JSON_UNESCAPED_UNICODE), self::_yo()->user_id, mb_substr($nombre, 0, 190), mb_substr($rol, 0, 190), isset($_SERVER['REMOTE_ADDR']) ? $_SERVER['REMOTE_ADDR'] : '', date('Y-m-d H:i:s'),
 			));
-			self::cambiar($s, 'lista_comite', array('solicitud_revision' => $n), 'solicitud.firmar');
-			self::avisar($s, self::conPermiso(array('comite.sesiones'), self::opain()), 'Lista para comité', "La firmó $nombre. Ya la puede agregar a una sesión.");
+			self::cambiar($s, 'en_comite', array('solicitud_revision' => $n), 'solicitud.firmar');
+			self::avisar($s, $deciden, 'Espera su decisión en el comité', "La firmó $nombre. Ábrala para aprobarla o devolverla. Basta con que decida una persona.");
 		});
 	}
 
 	public static function cancelar($id, $motivo)
 	{
-		self::operar($id, 'cancelar', function ($s, $db) use ($motivo) {
+		self::operar($id, 'cancelar', function ($s) use ($motivo) {
 			if ($motivo === '') {
 				throw new Core_Model_Aviso('Escriba el motivo de la cancelación.');
 			}
 			$asignada = $s->solicitud_asignada !== null;
 			self::cambiar($s, 'cancelada', array('solicitud_motivo' => $motivo), 'solicitud.cancelar');
-			$db->execute("UPDATE sesion_item SET item_estado = 'cerrado', item_resultado = 'cancelada', item_cerrado = ? WHERE item_solicitud = ? AND item_estado <> 'cerrado'", array(date('Y-m-d H:i:s'), $s->solicitud_id));
 			if ($asignada) {
 				self::avisar($s, array_merge(self::delProveedor($s), array($s->solicitud_solicitante)), 'Solicitud cancelada', "Motivo: $motivo");
 			}

@@ -283,3 +283,15 @@ Pedido: quitar lo que se ve "hecho por IA" (bordes de color, degradados, píldor
 - **Asistente desde OPAIN**: no hay captura `admin-wizard` porque en los datos de prueba OPAIN no tiene una solicitud con pasos para diligenciar. Es la misma vista del proveedor.
 - **Copias de seguridad**: los originales de `panel.php`, `acceso.php`, `constructor.js` y los archivos borrados están en el scratchpad de la sesión, que se puede limpiar. Si se quieren conservar, hay que moverlos.
 - **Navegadores**: el anclaje de popovers (`position-area`) y View Transitions son mejora progresiva; sin soporte, los popovers se centran y el menú cambia sin animación.
+
+---
+
+## Comité simple (18/12/2026)
+
+Cambio de proceso, no solo visual: ver [5.6](stories/5.6-comite-simple.md).
+
+- Menú: «Sesiones del comité» pasa a «Comité».
+- Detalle de la solicitud: ventana «Decidir», y prioridad y tipo de cambio en la de firma.
+- Comité: lo que espera decisión y la lista de sesiones. Sesión: decisiones, notas y acta.
+- Se eliminan la sala (`sala.php`, `sala.js`) y sus estilos en `committee.css`.
+- Inicio y tablero: un solo estado, «En comité».

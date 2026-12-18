@@ -12,7 +12,6 @@ class Core_Model_Solicitud_Estados
 		'pendiente_proveedor' => array('nombre' => 'Pendiente del proveedor', 'color' => 'cian', 'hex' => '#2f78b3', 'icono' => 'reloj'),
 		'en_proveedor' => array('nombre' => 'En el proveedor', 'color' => 'cian', 'hex' => '#1b4a75', 'icono' => 'lapiz'),
 		'revision_opain' => array('nombre' => 'En revisión de OPAIN', 'color' => 'azul', 'hex' => '#1c3455', 'icono' => 'buscar'),
-		'lista_comite' => array('nombre' => 'Lista para comité', 'color' => 'purple', 'hex' => '#5a4fb0', 'icono' => 'calendario'),
 		'en_comite' => array('nombre' => 'En comité', 'color' => 'purple', 'hex' => '#29235c', 'icono' => 'comite'),
 		'con_observaciones' => array('nombre' => 'Con observaciones', 'color' => 'warn', 'hex' => '#8a5f00', 'icono' => 'alerta'),
 		'aprobada' => array('nombre' => 'Aprobada', 'color' => 'ok', 'hex' => '#14694a', 'icono' => 'check'),
@@ -25,15 +24,14 @@ class Core_Model_Solicitud_Estados
 		'borrador' => array('pendiente_proveedor', 'cancelada'),
 		'pendiente_proveedor' => array('en_proveedor', 'cancelada'),
 		'en_proveedor' => array('pendiente_proveedor', 'revision_opain', 'cancelada'),
-		'revision_opain' => array('con_observaciones', 'lista_comite', 'cancelada'),
-		'lista_comite' => array('en_comite', 'cancelada'),
-		'en_comite' => array('aprobada', 'con_observaciones', 'lista_comite', 'cancelada'),
+		'revision_opain' => array('con_observaciones', 'en_comite', 'cancelada'),
+		'en_comite' => array('aprobada', 'con_observaciones', 'cancelada'),
 		'con_observaciones' => array('revision_opain', 'cancelada'),
 		'aprobada' => array('ejecutada'),
 		'ejecutada' => array('cerrada'),
 	);
 
-	const INTERNOS = array('lista_comite' => 'revision_opain', 'en_comite' => 'revision_opain');
+	const INTERNOS = array('en_comite' => 'revision_opain');
 
 	/** El estado como lo debe ver quien esta conectado. */
 	public static function visible($estado)

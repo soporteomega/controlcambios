@@ -65,7 +65,6 @@ if (matchMedia('(max-width: 1099px)').matches) {
 if (document.querySelector('[data-wizard]')) {
   import('./modules/wizard.js').then((m) => m.iniciar()).catch(() => import('./modules/toast.js').then((t) => t.avisar('No se pudo activar el guardado automático. Use "Guardar y continuar".', 'error')));
 }
-if (document.querySelector('[data-sala]')) { import('./modules/sala.js').then((m) => m.iniciar()); }
 document.querySelectorAll('[data-tabs]').forEach((t) => import('./modules/tabs.js').then((m) => m.iniciar(t)));
 const selectores = document.querySelectorAll('select[data-selector]');
 if (selectores.length) { import('./modules/selector.js').then((m) => m.iniciar(selectores)).catch(() => {}); } // si falla, queda la lista nativa

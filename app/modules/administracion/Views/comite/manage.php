@@ -19,18 +19,18 @@ echo Ui::parcial('page-header', array(
   <form method="post" action="/administracion/comite/cargos">
     <?= $oc ?>
     <div class="card__head card__head--rule">
-      <div class="section-title"><h2 id="t-cargos">Cargos que deciden</h2><p>La solicitud se aprueba cuando todos aprueban. Si alguno pide correcciones, vuelve a la empresa y, ya corregida, pasa a otra sesión. El suplente decide si el titular no lo ha hecho. Aquí aparecen las personas de OPAIN con el rol Aprobador.</p></div>
+      <div class="section-title"><h2 id="t-cargos">Cargos que deciden</h2><p>Al firmarse una solicitud, todos reciben el aviso y basta con que uno decida: la aprueba o la devuelve. El suplente puede decidir igual que el titular. Aquí aparecen las personas de OPAIN con el rol Aprobador.</p></div>
     </div>
     <div class="tabla-caja">
       <table class="tabla tabla--tarjetas">
-        <thead><tr><th scope="col">Cargo</th><th scope="col">Titular</th><th scope="col">Suplente</th><th scope="col">Decide por defecto</th><th scope="col">Quitar</th></tr></thead>
+        <thead><tr><th scope="col">Cargo</th><th scope="col">Titular</th><th scope="col">Suplente</th><th scope="col">Puede decidir</th><th scope="col">Quitar</th></tr></thead>
         <tbody>
           <?php foreach ($this->cargos as $c) { $n = "cargo[{$c->cargo_id}]"; ?>
             <tr>
               <td><input class="control" aria-label="Nombre del cargo" name="<?= $n ?>[nombre]" value="<?= $this->e($c->cargo_nombre) ?>"></td>
               <td data-t="Titular"><?= $lista("{$n}[titular]", $c->cargo_titular, 'Titular de ' . $c->cargo_nombre) ?></td>
               <td data-t="Suplente"><?= $lista("{$n}[suplente]", $c->cargo_suplente, 'Suplente de ' . $c->cargo_nombre) ?></td>
-              <td data-t="Por defecto"><label class="check"><input type="checkbox" name="<?= $n ?>[requerido]" value="1" <?= $c->cargo_requerido ? 'checked' : '' ?>><span class="sr-only">Decide por defecto</span></label></td>
+              <td data-t="Puede decidir"><label class="check"><input type="checkbox" name="<?= $n ?>[requerido]" value="1" <?= $c->cargo_requerido ? 'checked' : '' ?>><span class="sr-only">Puede decidir</span></label></td>
               <td data-t="Quitar"><label class="check check--danger"><input type="checkbox" name="<?= $n ?>[quitar]" value="1"><span class="sr-only">Quitar el cargo <?= $this->e($c->cargo_nombre) ?></span></label></td>
             </tr>
           <?php } ?>
@@ -48,7 +48,7 @@ echo Ui::parcial('page-header', array(
 </section>
 
 <section class="card" aria-labelledby="t-asis">
-  <div class="card__head"><div class="section-title"><h2 id="t-asis">Asistentes</h2><p>Reciben la convocatoria, ven la agenda y comentan. Aquí aparecen las personas de OPAIN con el rol Asistente del comité.</p></div><span class="count"><?= count($this->miembros) ?></span></div>
+  <div class="card__head"><div class="section-title"><h2 id="t-asis">Asistentes</h2><p>Ven lo que está en comité y comentan. Aquí aparecen las personas de OPAIN con el rol Asistente del comité.</p></div><span class="count"><?= count($this->miembros) ?></span></div>
   <div class="grid">
     <div class="col-6">
       <?php if ($this->miembros) { ?>

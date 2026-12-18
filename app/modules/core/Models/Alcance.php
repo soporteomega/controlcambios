@@ -31,12 +31,10 @@ class Core_Model_Alcance
 			$p[] = $yo->user_empresa_id;
 		}
 		if ($opain && Core_Model_Permisos::puedeAlguno(array('comite.asistir', 'comite.decidir'))) {
-			// Lo que va a una sesion de su comite.
-			$o[] = "(EXISTS (SELECT 1 FROM sesion_item i INNER JOIN sesion se ON se.sesion_id = i.item_sesion
-				WHERE i.item_solicitud = s.solicitud_id AND se.sesion_estado <> 'cancelada'
-				AND (EXISTS (SELECT 1 FROM comite_miembro m WHERE m.miembro_comite = se.sesion_comite AND m.miembro_user = ?)
-				  OR EXISTS (SELECT 1 FROM comite_cargo c WHERE c.cargo_comite = se.sesion_comite AND c.cargo_estado = 1 AND ? IN (c.cargo_titular, c.cargo_suplente)))))";
-			array_push($p, $yo->user_id, $yo->user_id);
+			// Lo que espera decision en su comite y lo que ya se decidio en el.
+			$o[] = "(s.solicitud_estado = 'en_comite' AND EXISTS (SELECT 1 FROM comite co WHERE co.comite_estado = 1 AND " . Core_Model_Comite::esParte('co.comite_id') . '))';
+			$o[] = '(EXISTS (SELECT 1 FROM sesion_item i INNER JOIN sesion se ON se.sesion_id = i.item_sesion WHERE i.item_solicitud = s.solicitud_id AND ' . Core_Model_Comite::esParte('se.sesion_comite') . '))';
+			array_push($p, $yo->user_id, $yo->user_id, $yo->user_id, $yo->user_id);
 		}
 		return $o ? array('(' . implode(' OR ', $o) . ')', $p) : array('1 = 0', array());
 	}

@@ -1,78 +1,31 @@
-/* Comité: sesiones, agenda y sala (README §6.5). */
+/* Comité: sesiones y decisión (README §6.5). */
 @layer pages {
   /* Lista de sesiones */
   .session-list { display: grid; gap: 2px; margin-inline: calc(-1 * var(--s-3)); }
-  .session--row { grid-template-columns: 48px minmax(0, 1fr) auto 18px; margin-inline: 0; }
-  .session__state { display: flex; }
-  .session--live .session__date { background: var(--blue); color: var(--white); }
-  .session__body strong { display: flex; align-items: center; gap: var(--s-2); }
+  .session--row { grid-template-columns: 48px minmax(0, 1fr) 18px; margin-inline: 0; }
 
-  /* Agenda */
-  .agenda { display: grid; counter-reset: none; }
-  .agenda__item { display: grid; grid-template-columns: 28px minmax(0, 1fr) auto; gap: var(--s-3) var(--s-4); padding: var(--s-4) 0; border-top: 1px solid var(--line); }
-  .agenda__item:first-child { border-top: 0; padding-top: 0; }
-  .agenda__item:last-child { padding-bottom: 0; }
-  .agenda__n {
-    display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%;
-    background: var(--gray-100); color: var(--ink-2); font-size: var(--fs-label); font-weight: 700; font-variant-numeric: tabular-nums;
-  }
-  .agenda__body { display: grid; gap: var(--s-1); min-width: 0; grid-column: 2 / -1; }
-  .agenda__item:has(.agenda__side) .agenda__body { grid-column: 2; }
-  .agenda__top { display: flex; align-items: start; justify-content: space-between; gap: var(--s-3); }
-  .agenda__title { font-size: var(--fs-ui); line-height: 20px; font-weight: 600; color: var(--ink); text-decoration: none; overflow-wrap: anywhere; }
-  a.agenda__title:hover { color: var(--cian); }
-  .agenda__who { display: flex; gap: var(--s-2); align-items: start; font-size: var(--fs-label); line-height: 20px; color: var(--ink-2, var(--muted));
-    & .icono { margin-top: 2px; color: var(--muted); } }
-  .agenda__note { font-size: var(--fs-label); color: var(--muted); white-space: pre-line; }
-  .agenda__actions { display: flex; flex-wrap: wrap; gap: var(--s-1); margin-top: var(--s-2); margin-left: calc(-1 * var(--s-3));
-    & form { display: contents; } & form.row { display: flex; gap: 0; } }
-  .agenda__side { display: flex; align-items: center; }
-
-  .agenda--compact .agenda__item { padding: var(--s-3) var(--s-3); margin-inline: calc(-1 * var(--s-3)); border-radius: var(--r-md); align-items: center; border-top: 0; }
-  .agenda--compact .agenda__item + .agenda__item { margin-top: 2px; }
-  .agenda--compact .agenda__body { gap: 0; }
-  .agenda--compact .agenda__title { font-weight: 500; }
-  .agenda__item--now { background: var(--gray-100);
-    & .agenda__n { background: var(--blue); color: var(--white); }
-    & .agenda__title { font-weight: 600; } }
-  .agenda--compact .agenda__item:has(.badge--ok) .agenda__n { color: var(--ok); }
+  /* Lo decidido en una sesión */
+  .decided__item { display: grid; gap: var(--s-1); padding: var(--s-4) 0; border-top: 1px solid var(--line); }
+  .decided__item:first-child { border-top: 0; padding-top: 0; }
+  .decided__item:last-child { padding-bottom: 0; }
+  .decided__item .btn { margin-left: calc(-1 * var(--s-3)); }
+  .decided__top { display: flex; align-items: start; justify-content: space-between; gap: var(--s-3); }
+  .decided__title { font-size: var(--fs-ui); line-height: 20px; font-weight: 600; color: var(--ink); text-decoration: none; overflow-wrap: anywhere; }
+  .decided__title:hover { color: var(--cian); }
+  .decided__who { font-size: var(--fs-label); line-height: 20px; color: var(--ink-2); }
+  .decided__note { font-size: var(--fs-label); color: var(--muted); white-space: pre-line; }
 
   .people { display: grid; gap: var(--s-3); }
   .people .person { display: grid; grid-template-columns: 32px minmax(0, 1fr) auto; }
   .prose { white-space: pre-line; max-width: 72ch; }
 
-  /* Sala: vista de proyección con +2 px de tipografía */
-  .sala { display: grid; gap: var(--s-6); font-size: calc(var(--fs-body) + 2px); line-height: 24px; }
-  .sala .meta, .sala .campo__ayuda { font-size: calc(var(--fs-meta) + 1px); }
-  .sala__head { display: grid; gap: var(--s-2); }
-  .sala__live { display: inline-flex; align-items: center; gap: var(--s-2); width: fit-content; height: 28px; padding: 0 var(--s-3); border-radius: var(--r-sm); background: var(--gray-100); color: var(--ink-2); font-size: var(--fs-label); font-weight: 500; }
-  .sala__pulse { width: 8px; height: 8px; border-radius: 50%; background: var(--st-aprobada); }
-  .sala__titulo { font-size: clamp(28px, 2.2vw + 14px, 38px); line-height: 1.15; letter-spacing: var(--track-title); }
-  .sala__sub { color: var(--muted); font-size: calc(var(--fs-ui) + 2px); }
-
-  /* Decisiones de los cargos (HTML del controlador: pila, fila, progreso, cargos, cargo) */
-  .sala__cargos { display: grid; gap: var(--s-4); }
-  .sala__cargos strong { font-size: calc(var(--fs-card) + 2px); font-family: var(--font-display); }
-  .progreso { height: 8px; border-radius: var(--r-pill); background: var(--gray-100); overflow: hidden;
-    & > i { display: block; width: var(--v); height: 100%; border-radius: inherit; background: var(--blue); transition: width var(--t-slow) var(--ease); } }
-  .cargos { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: var(--s-3); }
-  .cargo { display: grid; align-content: start; gap: var(--s-1); padding: var(--s-4); border: 1px solid var(--line); border-radius: var(--r-lg); background: var(--surface-2);
-    & strong { font-family: var(--font-ui); font-size: var(--fs-ui); color: var(--ink); }
-    & .texto { margin-top: var(--s-1); padding-top: var(--s-2); border-top: 1px solid var(--line); color: var(--ink); white-space: pre-line; } }
-  .cargo--aprobar, .cargo--observar { & > strong::before { content: ""; display: inline-block; width: 8px; height: 8px; margin-right: 8px; border-radius: 50%; vertical-align: 1px; background: var(--dot); } }
-  .cargo--aprobar { --dot: var(--st-aprobada); }
-  .cargo--observar { --dot: var(--st-con_observaciones); }
-
+  /* Ventana de decisión: lo que se corrige solo se pide al devolver */
   .choice--aprobar:has(:checked) .choice__mark { background: var(--ok); border-color: var(--ok); }
   .choice--observar:has(:checked) .choice__mark { background: var(--warn); border-color: var(--warn); }
   .obs { padding: var(--s-4); border: 1px solid var(--line); border-radius: var(--r-lg); background: var(--surface-2); gap: var(--s-3);
     & > legend { float: left; width: 100%; padding: 0; margin-bottom: calc(-1 * var(--s-2)); } }
+  .decision { padding: 4px var(--s-2) 4px 4px; margin: -4px; } /* aire para el borde de foco */
+  .decision:not(:has([value="observar"]:checked)) .obs { display: none; }
 
-  @media (max-width: 767px) {
-    .session--row { grid-template-columns: 48px minmax(0, 1fr) 18px; }
-    .session--row .session__state { grid-column: 2; grid-row: 2; }
-    .session--row .todo__go { grid-row: 1 / span 2; grid-column: 3; }
-    .session--row .session__date { grid-row: 1 / span 2; }
-    .agenda__top { flex-wrap: wrap; }
-  }
+  @media (max-width: 767px) { .decided__top { flex-wrap: wrap; } }
 }

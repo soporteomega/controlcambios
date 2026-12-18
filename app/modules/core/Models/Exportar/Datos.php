@@ -44,7 +44,7 @@ class Core_Model_Exportar_Datos
 		$c = json_decode($r[0]->revision_contenido, true);
 		$secretario = array();
 		if ((int) $r[0]->revision_numero === (int) $s->solicitud_revision) {
-			// La seccion de Tecnologia se llena despues de la firma.
+			// La seccion de Tecnologia se puede completar despues de la firma.
 			foreach ($this->secciones as $k => $sec) {
 				if ($sec['responsable'] === 'secretario') {
 					$secretario += $x->secciones[$k]->respuestas;
@@ -54,13 +54,14 @@ class Core_Model_Exportar_Datos
 		$this->valores = $secretario + $c['valores'];
 		$this->archivos = Core_Model_Adjunto::deSolicitud($s->solicitud_id, $c['adjuntos']);
 		if (Core_Model_Zona::esProveedor()) {
+			// La revision guarda tambien lo interno que puso quien firmo (prioridad, tipo).
+			$this->valores = array_filter($this->valores, fn($k) => !isset($this->formato->campos[$k]) || isset($this->secciones[$this->formato->campos[$k]['seccion']]), ARRAY_FILTER_USE_KEY);
 			return; // el comite es interno de OPAIN: esa parte queda en blanco
 		}
 		$i = $db->execute("SELECT i.*, se.sesion_numero, se.sesion_fecha FROM sesion_item i INNER JOIN sesion se ON se.sesion_id = i.item_sesion WHERE i.item_revision = ? AND i.item_resultado NOT IN ('aplazada', 'cancelada') ORDER BY i.item_id DESC LIMIT 1", array($r[0]->revision_id))->fetchAsObject();
 		if ($i) {
 			$this->item = $i[0];
-			// Las decisiones se muestran cuando el punto ya se cerro y son definitivas.
-			$this->cargos = $i[0]->item_estado === 'cerrado' ? Core_Model_Comite::cargosDe($i[0]->item_id) : array();
+			$this->cargos = Core_Model_Comite::cargosDe($i[0]->item_id);
 		}
 	}
 
@@ -124,7 +125,7 @@ class Core_Model_Exportar_Datos
 
 	protected function _aprobada()
 	{
-		if (!$this->item || $this->item->item_estado !== 'cerrado') {
+		if (!$this->item) {
 			return '';
 		}
 		return $this->item->item_resultado === 'aprobada' ? 'si' : 'no';

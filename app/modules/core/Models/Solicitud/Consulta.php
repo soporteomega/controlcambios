@@ -13,7 +13,7 @@ class Core_Model_Solicitud_Consulta
 	const FECHAS = array(
 		'ejecucion' => 's.solicitud_inicio',
 		'creacion' => 's.solicitud_fecha',
-		'comite' => "(SELECT MAX(se.sesion_fecha) FROM sesion_item i INNER JOIN sesion se ON se.sesion_id = i.item_sesion WHERE i.item_solicitud = s.solicitud_id AND se.sesion_estado <> 'cancelada')",
+		'comite' => "(SELECT MAX(se.sesion_fecha) FROM sesion_item i INNER JOIN sesion se ON se.sesion_id = i.item_sesion WHERE i.item_solicitud = s.solicitud_id)",
 	);
 
 	/**
@@ -97,9 +97,7 @@ class Core_Model_Solicitud_Consulta
 			if ($puede('solicitud.cerrar')) {
 				$g['Por ejecutar o cerrar'] = self::listar($mias + array('estado' => array('aprobada', 'ejecutada')));
 			}
-			if ($puede('comite.sesiones')) {
-				$g['Listas para una sesión'] = self::listar(array('estado' => 'lista_comite'));
-			}
+			$g['Por decidir en el comité'] = Core_Model_Comite::porDecidir();
 		}
 		return array_filter($g);
 	}

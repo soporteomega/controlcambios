@@ -37,7 +37,7 @@ echo Ui::parcial('page-header', array(
   foreach (array(
     array('En el proveedor', $suma('pendiente_proveedor', 'en_proveedor', 'con_observaciones'), $url(array('estado' => 'en_proveedor'))),
     array('En revisión de OPAIN', $suma('revision_opain'), $url(array('estado' => 'revision_opain'))),
-    array('Para comité', $suma('lista_comite', 'en_comite'), $url(array('estado' => 'lista_comite'))),
+    array('En comité', $suma('en_comite'), $url(array('estado' => 'en_comite'))),
     array('Aprobadas', $suma('aprobada', 'ejecutada'), $url(array('estado' => 'aprobada'))),
   ) as list($etiqueta, $valor, $enlace)) {
     echo Ui::parcial('kpi', array('etiqueta' => $etiqueta, 'valor' => $valor, 'url' => $enlace, 'total' => $total));

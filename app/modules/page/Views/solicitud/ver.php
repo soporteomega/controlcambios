@@ -16,8 +16,10 @@ $abre = fn($d, $texto, $clase, $icono = '') => '<button class="' . $clase . '" t
 
 // Una sola acción principal (amarilla); el resto, secundarias o en "Más"
 $principal = '';
-if ($editables) {
-  $principal = '<a class="btn btn--main" href="' . $z . '/solicitud/paso?id=' . $id . '">' . Ui::icono('lapiz') . ($s->solicitud_estado === 'con_observaciones' ? 'Corregir' : 'Continuar diligenciando') . '</a>';
+if ($puede('decidir')) {
+  $principal = $abre('d_decidir', 'Decidir', 'btn btn--main', 'comite');
+} elseif ($editables) {
+  $principal = '<a class="btn btn--main" href="' . $z . '/solicitud/paso?id=' . $id . '">' . Ui::icono('lapiz') . ($s->solicitud_estado === 'con_observaciones' ? 'Corregir' : ($s->solicitud_estado === 'en_comite' ? 'Completar Tecnología' : 'Continuar diligenciando')) . '</a>';
 } elseif ($puede('tomar')) {
   $principal = $form('tomar', 'Tomar esta solicitud', 'btn btn--main', 'persona');
 } elseif ($puede('revisar')) {
@@ -28,6 +30,7 @@ if ($editables) {
   $principal = $abre('d_cerrar', 'Aceptar entregables y cerrar', 'btn btn--main', 'check-circulo');
 }
 $secundarias = '';
+if ($editables && $puede('decidir')) { $secundarias .= '<a class="btn btn--secondary" href="' . $z . '/solicitud/paso?id=' . $id . '">' . Ui::icono('lapiz') . 'Completar Tecnología</a>'; }
 if ($editables && $puede('tomar')) { $secundarias .= $form('tomar', 'Tomar', 'btn btn--secondary', 'persona'); }
 if ($puede('revisar')) {
   if (!$editables) { $secundarias .= $abre('d_devolver', 'Devolver con observaciones', 'btn btn--secondary', 'mensaje'); }
@@ -51,7 +54,7 @@ $fases = $opain
   ? array('Borrador', 'En el proveedor', 'Revisión OPAIN', 'Comité', 'Aprobada', 'Ejecutada', 'Cerrada')
   : array('En su empresa', 'Revisión OPAIN', 'Aprobada', 'Ejecutada', 'Cerrada');
 $indice = $opain
-  ? array('borrador' => 0, 'pendiente_proveedor' => 1, 'en_proveedor' => 1, 'con_observaciones' => 1, 'revision_opain' => 2, 'lista_comite' => 3, 'en_comite' => 3, 'aprobada' => 4, 'ejecutada' => 5, 'cerrada' => 7)
+  ? array('borrador' => 0, 'pendiente_proveedor' => 1, 'en_proveedor' => 1, 'con_observaciones' => 1, 'revision_opain' => 2, 'en_comite' => 3, 'aprobada' => 4, 'ejecutada' => 5, 'cerrada' => 7)
   : array('pendiente_proveedor' => 0, 'en_proveedor' => 0, 'con_observaciones' => 0, 'revision_opain' => 1, 'aprobada' => 2, 'ejecutada' => 3, 'cerrada' => 5);
 $ahora = $indice[$estado] ?? null;
 
@@ -106,14 +109,14 @@ $historia = $this->historia;
       <?php foreach ($this->decisiones as $d) {
         $res = $d->item_resultado !== '' ? Core_Model_Comite::RESULTADOS[$d->item_resultado] : null; ?>
         <section class="card">
-          <div class="card__head"><h2>Comité, sesión <?= (int) $d->sesion_numero ?></h2><?= $res ? Ui::badge($res[0], $res[1]) : Ui::badge('Agendada para el ' . Ui::fecha($d->sesion_fecha), 'purple') ?></div>
+          <div class="card__head"><h2>Comité, sesión <?= (int) $d->sesion_numero ?></h2><?= $res ? Ui::badge($res[0], $res[1]) : '' ?></div>
           <?php if ($d->aprobaciones) { ?>
             <ul class="votes">
               <?php foreach ($d->aprobaciones as $a) { $dec = Core_Model_Comite::DECISIONES[$a->aprobacion_decision]; ?>
                 <li class="vote">
                   <span class="avatar avatar--sm" aria-hidden="true"><?= Ui::e(Ui::iniciales($a->aprobacion_nombre)) ?></span>
                   <span class="vote__who"><strong><?= Ui::e($a->aprobacion_cargo_nombre) ?></strong><span class="meta"><?= Ui::e($a->aprobacion_nombre) ?>, <?= Ui::fecha($a->aprobacion_fecha) ?></span><?php if ($a->aprobacion_comentario) { ?><span class="texto"><?= Ui::e($a->aprobacion_comentario) ?></span><?php } ?></span>
-                  <?= Ui::badge($dec[0], $dec[1]) ?>
+                  <?php if (count($d->aprobaciones) > 1) { echo Ui::badge($dec[0], $dec[1]); } ?>
                 </li>
               <?php } ?>
             </ul>
@@ -181,7 +184,7 @@ $historia = $this->historia;
         <div><dt>Responsable</dt><dd><?= Ui::e($n->responsable ?: 'Nadie la ha tomado') ?></dd></div>
         <div><dt>Área</dt><dd><?= Ui::e($n->area ?: 'Sin área') ?></dd></div>
         <div><dt>Ejecución</dt><dd class="num"><?= $s->solicitud_inicio ? Ui::fecha($s->solicitud_inicio) : 'Sin definir' ?></dd></div>
-        <?php if ($opain && $this->decisiones) { $ult = end($this->decisiones); ?><div><dt>Comité</dt><dd>Sesión <?= (int) $ult->sesion_numero ?>, <?= Ui::fecha($ult->sesion_fecha, false) ?></dd></div><?php } ?>
+        <?php if ($opain && $this->decisiones) { $ult = $this->decisiones[0]; ?><div><dt>Comité</dt><dd>Sesión <?= (int) $ult->sesion_numero ?>, <?= Ui::fecha($ult->sesion_fecha, false) ?></dd></div><?php } ?>
       </dl>
     </section>
     <?php if ($this->revisiones) { ?>
@@ -199,7 +202,41 @@ if ($puede('revisar')) {
   $obs = '';
   foreach ($x->formato->secciones as $k => $sec) { if ($sec['responsable'] !== 'secretario') { $obs .= $campo("obs_$k", Ui::e($sec['titulo']), '<textarea class="control control--short" id="k_obs_' . Ui::e($k) . '" name="obs[' . Ui::e($k) . ']"></textarea>'); } }
   echo $modal('d_devolver', 'Devolver con observaciones', 'devolver', '<div class="modal__scroll">' . $obs . '</div>', 'Devolver', '', 'Escriba solo en las secciones que se deben corregir. Las demás quedan bloqueadas.');
-  echo $modal('d_firmar', 'Firmar la solicitud', 'firmar', '<div class="campos">' . str_replace('class="campo"', 'class="campo campo--6"', $campo('nombre', 'Nombre del autorizado', '<input class="control" id="k_nombre" name="nombre" required value="' . Ui::e($this->usuario->user_names) . '">') . $campo('rol', 'Rol', '<input class="control" id="k_rol" name="rol" required value="' . Ui::e($this->usuario->user_cargo) . '">')) . '</div><label class="choice choice--row"><input type="checkbox" name="acepta" value="1" required><span class="choice__mark">' . Ui::icono('check') . '</span><span class="choice__body"><span class="choice__title">Revisé el contenido y autorizo presentarlo al comité</span><span class="choice__text">Quedan registrados su usuario, la fecha y la dirección IP.</span></span></label>', 'Firmar');
+  // Lo obligatorio de la sección interna (prioridad y tipo de cambio) se elige al firmar.
+  $tec = '';
+  foreach (Flujo::alFirmar($x->formato) as $sec) { $tec .= str_replace('aria-required="true"', 'required', Core_Model_Formato_Pintor::formulario($sec, $x->valores)); }
+  echo $modal('d_firmar', 'Firmar y pasar a comité', 'firmar', '<div class="campos">' . str_replace('class="campo"', 'class="campo campo--6"', $campo('nombre', 'Nombre del autorizado', '<input class="control" id="k_nombre" name="nombre" required value="' . Ui::e($this->usuario->user_names) . '">') . $campo('rol', 'Rol', '<input class="control" id="k_rol" name="rol" required value="' . Ui::e($this->usuario->user_cargo) . '">')) . '</div>' . $tec . '<label class="choice choice--row"><input type="checkbox" name="acepta" value="1" required><span class="choice__mark">' . Ui::icono('check') . '</span><span class="choice__body"><span class="choice__title">Revisé el contenido y autorizo pasarlo al comité</span><span class="choice__text">Quedan registrados su usuario, la fecha y la dirección IP.</span></span></label>', 'Firmar y pasar a comité');
+}
+if ($this->misCargos) {
+  $cargos = $this->misCargos;
+  $uno = count($cargos) === 1;
+  $num = Core_Model_Comite::ultimoNumero($cargos[0]->cargo_comite);
+  ob_start(); ?>
+  <div class="modal__scroll decision">
+    <?php if ($uno) { ?><input type="hidden" name="cargo" value="<?= Core_Model_IdCrypt::encrypt($cargos[0]->cargo_id) ?>">
+    <?php } else { ?><div class="campo"><label class="campo__etiqueta" for="k_cargo">Decide como</label><select class="control" id="k_cargo" name="cargo"><?php foreach ($cargos as $c) { ?><option value="<?= Core_Model_IdCrypt::encrypt($c->cargo_id) ?>"><?= Ui::e($c->cargo_nombre) ?></option><?php } ?></select></div><?php } ?>
+    <fieldset>
+      <legend class="sr-only">Decisión</legend>
+      <div class="choices choices--two">
+        <?php foreach (array('aprobar' => array('Aprobar', 'Se puede ejecutar en la ventana propuesta.', 'check-circulo'), 'observar' => array('Devolver para corregir', 'Vuelve a quien debe ajustarla.', 'alerta')) as $v => $t) { ?>
+          <label class="choice choice--<?= $v ?>">
+            <input type="radio" name="decision" value="<?= $v ?>" required>
+            <span class="choice__icon"><?= Ui::icono($t[2]) ?></span>
+            <span class="choice__body"><span class="choice__title"><?= $t[0] ?></span><span class="choice__text"><?= $t[1] ?></span></span>
+            <span class="choice__mark" aria-hidden="true"><?= Ui::icono('check') ?></span>
+          </label>
+        <?php } ?>
+      </div>
+    </fieldset>
+    <fieldset class="stack obs">
+      <legend class="campo__etiqueta">Qué se debe corregir</legend>
+      <p class="campo__ayuda">Escriba solo en las secciones que deben cambiar. Esto es lo que le llega a la empresa.</p>
+      <?php foreach ($x->formato->secciones as $k => $sec) { if ($sec['responsable'] !== 'secretario') { echo $campo("dec_$k", Ui::e($sec['titulo']), '<textarea class="control control--short" id="k_dec_' . Ui::e($k) . '" name="obs[' . Ui::e($k) . ']"></textarea>'); } } ?>
+    </fieldset>
+    <?= $campo('comentario', 'Comentario interno <span class="muted">(opcional)</span>', '<textarea class="control control--short" id="k_comentario" name="comentario"></textarea>', 'La empresa no lo ve.') ?>
+    <?= $campo('numero', 'Sesión del comité n.º', '<input class="control" type="number" min="1" max="' . Core_Model_Comite::MAX_SESION . '" id="k_numero" name="numero" required value="' . $num . '">', 'Viene con la última usada. Si fue otra reunión, cambie el número.') ?>
+  </div>
+  <?php echo $modal('d_decidir', 'Su decisión' . ($uno ? ' como ' . $cargos[0]->cargo_nombre : ''), 'decidir', ob_get_clean(), 'Registrar decisión', '', 'Queda en firme al registrarla: nadie más tiene que decidir.');
 }
 if ($puede('reasignar')) {
   $op = ''; foreach ($this->equipo as $u) { $op .= '<option value="' . Core_Model_IdCrypt::encrypt($u->user_id) . '"' . ($u->user_id == $s->solicitud_responsable ? ' selected' : '') . '>' . Ui::e($u->user_names) . '</option>'; }

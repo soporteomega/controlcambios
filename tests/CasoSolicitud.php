@@ -11,6 +11,8 @@ abstract class CasoSolicitud extends Caso
 	protected $aAdmin;
 	protected $b1;
 	protected $sec;
+	/** cargo => quien decide por el */
+	protected $votan;
 
 	protected function setUp(): void
 	{
@@ -23,6 +25,7 @@ abstract class CasoSolicitud extends Caso
 		$this->a2 = $this->usuario($this->a, array('proveedor'));
 		$this->aAdmin = $this->usuario($this->a, array('admin_empresa'));
 		$this->b1 = $this->usuario($this->b, array('admin_empresa', 'proveedor'));
+		$this->votan = $this->cargos();
 	}
 
 	protected function respuestas()
@@ -69,7 +72,7 @@ abstract class CasoSolicitud extends Caso
 			'pendiente_proveedor' => fn() => Core_Model_Solicitud_Flujo::asignar($id),
 			'en_proveedor' => function () use ($id) { $this->como($this->a1); Core_Model_Solicitud_Flujo::tomar($id); },
 			'revision_opain' => function () use ($id) { $this->llenar($id, array('general', 'ventana', 'justificacion', 'planes', 'riesgos_sec', 'entregables_sec')); Core_Model_Solicitud_Flujo::enviar($id); },
-			'lista_comite' => function () use ($id) { $this->como($this->sol); Core_Model_Solicitud_Flujo::firmar($id, 'Ana Ruiz', 'Solicitante', true); },
+			'en_comite' => function () use ($id) { $this->firmar($id); },
 		) as $llega => $paso) {
 			if ($this->estado($id) === $estado) {
 				break;
@@ -78,6 +81,23 @@ abstract class CasoSolicitud extends Caso
 			$this->assertSame($llega, $this->estado($id));
 		}
 		return $id;
+	}
+
+	protected function firmar($id)
+	{
+		$this->como($this->sol);
+		Core_Model_Solicitud_Flujo::firmar($id, 'Ana Ruiz', 'Solicitante', true, array('prioridad' => 'media', 'tipo_cambio' => 'estandar'));
+	}
+
+	/** Asigna una persona nueva como titular de cada cargo. Devuelve cargo => usuario. */
+	protected function cargos()
+	{
+		$votan = array();
+		foreach ($this->db->execute('SELECT cargo_id FROM comite_cargo WHERE cargo_estado = 1 AND cargo_comite = (SELECT MIN(comite_id) FROM comite) ORDER BY cargo_orden')->fetchAsObject() as $c) {
+			$votan[$c->cargo_id] = $this->usuario($this->opain, array('aprobador'));
+			$this->db->execute('UPDATE comite_cargo SET cargo_titular = ?, cargo_suplente = NULL WHERE cargo_id = ?', array($votan[$c->cargo_id], $c->cargo_id));
+		}
+		return $votan;
 	}
 
 	protected function estado($id)

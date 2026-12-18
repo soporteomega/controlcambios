@@ -13,7 +13,7 @@ return array(
 		array(30, '/administracion/solicitud', 'lista', 'Solicitudes', $puede('solicitud.ver', 'solicitud.ver_todas')),
 		array(20, '/administracion/tablero', 'tablero', 'Tablero', $puede('solicitud.ver_todas')),
 		array(21, '/administracion/calendario', 'calendario', 'Calendario', $puede('solicitud.ver_todas')),
-		array(31, '/administracion/sesiones', 'comite', 'Sesiones del comité', $puede('comite.sesiones', 'comite.decidir', 'comite.asistir', 'comite.administrar', 'auditoria.ver')),
+		array(31, '/administracion/sesiones', 'comite', 'Comité', $puede('comite.sesiones', 'comite.decidir', 'comite.asistir', 'comite.administrar', 'auditoria.ver')),
 	),
 	'Gestión' => array(
 		array(22, '/administracion/empresa', 'empresa', 'Empresas', $puede('empresas.administrar')),

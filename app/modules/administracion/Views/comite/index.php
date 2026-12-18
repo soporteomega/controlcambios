@@ -3,7 +3,7 @@ use Core_Model_Ui as Ui;
 
 echo Ui::parcial('page-header', array(
 	'titulo' => 'Cargos del comité',
-	'subtitulo' => 'Quién decide en cada comité y quién asiste.',
+	'subtitulo' => 'Quién puede aprobar o devolver en cada comité y quién lo sigue.',
 ));
 ?>
 <div class="grid">

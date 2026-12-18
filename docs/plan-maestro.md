@@ -17,11 +17,11 @@ OPAIN tramita cada cambio en un Excel manual (`GTE-FR-0029`) que pasa por OPAIN,
 | Altas | OPAIN invita a la empresa por correo; la cuenta principal de la empresa crea sus propios usuarios |
 | Superadministradores | Varios. Incluye una cuenta de Omega como desarrollador, separada de sus usuarios como proveedor |
 | Permisos | Roles como **plantillas** + permisos agregados o quitados **por usuario** |
-| Comité | Deciden los cargos requeridos (por defecto los 4 del formato). Se aprueba cuando todos aprueban; si no, se devuelve para corregir. No hay rechazo (decidido el 16/12/2026). Los demás ven y comentan |
+| Comité | Basta con que decida **un** cargo: aprueba o devuelve para corregir, y el resultado es inmediato (decidido el 18/12/2026). No hay rechazo (decidido el 16/12/2026). Los demás ven y comentan |
 | Observaciones | Se reabren solo las secciones señaladas. Vuelve como nueva revisión, con las aprobaciones en cero |
 | Formatos | Constructor visual en el administrador, con versiones. Plantilla `.xlsx` con marcadores por versión |
 | Exportación | Excel idéntico + PDF |
-| Correos | A los involucrados según el estado. El comité recibe convocatoria y resultado |
+| Correos | A los involucrados según el estado. Quienes deciden reciben el aviso al firmarse |
 | Calendario | Por ventana de ejecución, con selector a fecha de comité o de creación. Color por estado |
 | Código | El README aplica solo a `page`. JavaScript propio sin `var`, solo `const` y `let` |
 
@@ -59,9 +59,9 @@ Los dos ejemplos son **Excel**, no Word/PDF. Ambos: código `GTE-FR-0029`, versi
 
 ## 2. Preguntas abiertas (para OPAIN, por prioridad)
 
-1. ¿Confirman que deciden los 4 cargos? ¿Cada uno tiene suplente?
+1. ¿Confirman que basta con que decida uno de los 4 cargos? El formato dice «de la Dir. de Tecnología **o** de los Jefes». ¿Cada uno tiene suplente?
 2. Resuelta el 16/12/2026: los proveedores no participan en el comité ni saben de él.
-3. ¿Cómo se aprueba una **emergencia** que no puede esperar la sesión?
+3. Resuelta el 18/12/2026: una emergencia se decide igual, sin esperar sesión.
 4. ¿El código del cambio viene de una mesa de ayuda o lo genera la plataforma?
 5. ¿La aceptación registrada (usuario, fecha, IP) reemplaza la firma en el MVP?
 6. ¿La "Aprobación Usuario Funcional" bloquea la ejecución o es informativa?
@@ -74,13 +74,12 @@ Los dos ejemplos son **Excel**, no Word/PDF. Ambos: código `GTE-FR-0029`, versi
 
 - Cada persona trabaja en una sola zona (decidido el 16/12/2026): OPAIN en `administracion`, los proveedores en `page`. El README aplica solo a `page`.
 - El comité es interno de OPAIN (decidido el 16/12/2026). La empresa solo ve el estado: mientras la solicitud pasa por el comité le aparece «En revisión de OPAIN». No ve sesiones, cargos, votos, notas ni la sección 8, y su PDF o Excel lleva esa parte en blanco.
-- En el comité presenta la persona de OPAIN que lleva la solicitud.
-- Emergencia = **sesión extraordinaria** con las mismas reglas, sin esperar la fecha ordinaria.
+- La sesión solo es un número que se escribe al decidir, para la casilla del formato y el acta.
 - El sistema genera un consecutivo (`CC-2026-0001`) y hay un campo aparte para el ticket de OPAIN.
 - La firma es una aceptación registrada, no una firma electrónica certificada.
 - El usuario funcional se registra, pero no bloquea.
-- Antes del comité, el solicitante de OPAIN revisa lo del proveedor y firma la sección 7.
-- Sin quórum obligatorio: se registra asistencia y basta con los cargos requeridos.
+- Antes del comité, el solicitante de OPAIN revisa lo del proveedor, elige prioridad y tipo de cambio, y firma la sección 7.
+- Sin quórum ni asistencia por persona: si hace falta, va en las notas de la sesión.
 - Los módulos de sitio web (contenidos, publicidad, paleta) se ocultan del menú; no se borran.
 
 ---
@@ -108,10 +107,9 @@ erDiagram
   SOLICITUD_REVISION ||--o{ OBSERVACION : recibe
   COMITE ||--o{ COMITE_CARGO : "cargos que deciden"
   COMITE ||--o{ COMITE_MIEMBRO : "asistentes"
-  COMITE ||--o{ SESION : convoca
-  SESION ||--o{ SESION_ITEM : agenda
-  SOLICITUD_REVISION ||--o{ SESION_ITEM : "se presenta en"
-  SESION ||--o{ SESION_ASISTENCIA : registra
+  COMITE ||--o{ SESION : numera
+  SESION ||--o{ SESION_ITEM : agrupa
+  SOLICITUD_REVISION ||--o{ SESION_ITEM : "se decide en"
   COMITE_CARGO ||--o{ APROBACION : emite
   USER ||--o{ NOTIFICACION : recibe
   USER ||--o{ AUDITORIA : genera
@@ -134,11 +132,9 @@ stateDiagram-v2
   EnProveedor --> PendienteProveedor: la libera
   EnProveedor --> RevisionOPAIN: envia secciones 2 a 5
   RevisionOPAIN --> ConObservaciones: OPAIN devuelve
-  RevisionOPAIN --> ListaComite: OPAIN firma
-  ListaComite --> EnComite: entra a una sesion
-  EnComite --> Aprobada: todos los cargos aprueban
+  RevisionOPAIN --> EnComite: OPAIN firma
+  EnComite --> Aprobada: un cargo aprueba
   EnComite --> ConObservaciones: un cargo la devuelve
-  EnComite --> ListaComite: se aplaza
   ConObservaciones --> RevisionOPAIN: secciones corregidas
   Aprobada --> Ejecutada: exitosa o revertida
   Ejecutada --> Cerrada: entregables aceptados
@@ -147,15 +143,17 @@ stateDiagram-v2
 
 - **Cancelada** es posible desde cualquier estado anterior a Aprobada, con motivo obligatorio.
 - Las transiciones viven en **una sola clase**. Cada una valida permiso, estado y datos, y en la misma transacción guarda estado, auditoría y correos por enviar.
-- El punto espera la decisión de todos los cargos, para que la empresa corrija de una sola vez. Si un cambio no se va a hacer, OPAIN lo cancela con su motivo. Al cerrar el punto de agenda, el resultado queda fijo.
+- El primer cargo que decide define el resultado y queda fijo. Si un cambio no se va a hacer, OPAIN lo cancela con su motivo.
 
 ### Comité en el MVP
 
-1. **Antes:** el secretario crea la sesión, agrega solicitudes listas, ordena la agenda, asigna presentador y marca los cargos requeridos. Se envía la convocatoria; los asistentes pueden **comentar antes**, lo que acorta la reunión.
-2. **Durante:** una pantalla para proyectar muestra una solicitud a la vez, con el estado de los 4 cargos. Cada aprobador decide desde su equipo o celular. Se registra asistencia.
-3. **Después:** se genera el acta en PDF y se envían los resultados.
+1. **Firmar:** OPAIN firma, elige prioridad y tipo de cambio, y la solicitud les llega a los cargos que deciden.
+2. **Decidir:** uno de ellos la abre, desde su equipo o celular, y la aprueba o la devuelve. Escribe el número de la sesión, que viene con el último usado.
+3. **Acta:** sale en PDF por número de sesión, con las decisiones y notas opcionales.
 
-**Fase 2:** quórum configurable, voto por área, delegaciones temporales, vía rápida para cambios estándar, sesiones recurrentes.
+Detalle en la historia [5.6](stories/5.6-comite-simple.md).
+
+**Fase 2:** aprobación de varios cargos según el tipo de cambio, delegaciones temporales, vía rápida para cambios estándar.
 
 ---
 
@@ -165,7 +163,7 @@ stateDiagram-v2
 
 | Parte | Dónde | Cómo |
 |---|---|---|
-| Zona del proveedor: inicio, solicitudes, wizard, sesiones del comité, Mi equipo | `app/modules/page`, en `/page` | A mano, con el README |
+| Zona del proveedor: inicio, solicitudes, wizard, Mi equipo | `app/modules/page`, en `/page` | A mano, con el README |
 | Zona de OPAIN: las mismas pantallas del trámite, más empresas, usuarios, permisos, formatos, calendario, auditoría | `app/modules/administracion`, en `/administracion` | Catálogos con el **generador**; lo demás a mano |
 | Reglas compartidas: permisos, estados, auditoría, exportación, correos | `app/modules/core/Models` | A mano |
 
@@ -192,7 +190,7 @@ stateDiagram-v2
 | Administrador de empresa | Usuarios y solicitudes de su empresa |
 | Solicitante OPAIN | Crear, sección 1, asignar, revisar, firmar |
 | Proveedor | Tomar y completar lo asignado a su empresa |
-| Secretario del comité | Sesiones, agenda, sección 8, acta |
+| Secretario del comité | Notas y número de las sesiones, sección 8, acta |
 | Aprobador | Decidir por su cargo |
 | Asistente del comité | Ver y comentar |
 | Auditor | Solo lectura y auditoría |
@@ -226,8 +224,7 @@ stateDiagram-v2
 | Asignada | Cuenta principal y usuarios activos del proveedor |
 | Tomada / enviada a revisión | Solicitante |
 | Con observaciones | Responsable de cada sección reabierta y solicitante |
-| Lista para comité | Secretario |
-| Sesión convocada | Aprobadores, asistentes y quien lleva cada solicitud |
+| Firmada, en comité | Titulares y suplentes que deciden |
 | Aprobada | Solicitante, con el detalle; proveedor, solo el resultado |
 | Ejecutada / cerrada | Solicitante y proveedor |
 
@@ -314,6 +311,7 @@ Tamaño relativo: S, M, L, XL. Todas son MVP salvo las de fase 2.
 | 5.3 | Decisión | Aplica la regla de todos los requeridos. Al devolver, indica qué corregir por sección | L |
 | 5.4 | Pantalla de sesión | Legible en proyector, se actualiza sola | M |
 | 5.5 | Acta | PDF con asistencia, decisiones y observaciones | M |
+| 5.6 | Comité simple | Reemplaza 5.2 a 5.5: firmar, decidir con un cargo y acta por número de sesión | L |
 
 ### E6. Salidas y panel
 | ID | Historia | Criterios | T |

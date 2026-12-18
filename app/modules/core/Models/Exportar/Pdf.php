@@ -106,21 +106,17 @@ class Core_Model_Exportar_Pdf
 		$h = '<table><tr><th>Cargo</th><th>Persona</th><th>Decisión</th><th>Fecha</th><th>Comentario</th></tr>';
 		foreach ($cargos as $c) {
 			$com = array_filter(array_merge(array($c->aprobacion_comentario), array_values(json_decode((string) $c->aprobacion_secciones, true) ?: array())));
-			$h .= '<tr><td>' . Ui::e($c->cargo_nombre) . '</td><td>' . Ui::e($c->aprobacion_nombre) . '</td><td>' . Ui::e($c->aprobacion_id ? Core_Model_Comite::DECISIONES[$c->aprobacion_decision][0] : 'Sin decisión') . '</td><td>' . Ui::fecha($c->aprobacion_fecha) . '</td><td>' . nl2br(Ui::e(implode("\n", $com))) . '</td></tr>';
+			$h .= '<tr><td>' . Ui::e($c->cargo_nombre) . '</td><td>' . Ui::e($c->aprobacion_nombre) . '</td><td>' . Ui::e(Core_Model_Comite::DECISIONES[$c->aprobacion_decision][0]) . '</td><td>' . Ui::fecha($c->aprobacion_fecha) . '</td><td>' . nl2br(Ui::e(implode("\n", $com))) . '</td></tr>';
 		}
 		return $h . '</table>';
 	}
 
 	public static function acta($se)
 	{
-		$h = self::_encabezado('ACTA DE SESIÓN DEL COMITÉ', Ui::e($se->comite_nombre), '<strong>Sesión:</strong> ' . (int) $se->sesion_numero . ' (' . ($se->sesion_tipo === 'extraordinaria' ? 'extraordinaria' : 'ordinaria') . ') &nbsp; <strong>Inicio:</strong> ' . Ui::fecha($se->sesion_abierta) . ' &nbsp; <strong>Fin:</strong> ' . Ui::fecha($se->sesion_cerrada) . ' &nbsp; <strong>Lugar:</strong> ' . Ui::e($se->sesion_lugar ?: 'Sin definir'));
-		$h .= '<h2>ASISTENCIA</h2><table><tr><th>Nombre</th><th>Cargo o empresa</th><th>Asistió</th></tr>';
-		foreach (Core_Model_Comite::participantes($se) as $p) {
-			$h .= '<tr><td>' . Ui::e($p->user_names) . '</td><td>' . Ui::e($p->cargo ?: $p->empresa_nombre) . '</td><td>' . ($p->presente ? 'Sí' : 'No') . '</td></tr>';
-		}
-		$h .= '</table><h2>SOLICITUDES TRATADAS</h2>';
-		foreach (Core_Model_Comite::agenda($se->sesion_id) as $n => $i) {
-			$h .= '<table style="margin-top:6pt"><tr><th colspan="2" style="font-size:8.5pt">' . ($n + 1) . '. ' . Ui::e("{$i->solicitud_codigo} · {$i->solicitud_titulo}") . '</th></tr><tr><td class="e">Proveedor</td><td>' . Ui::e($i->empresa_nombre) . '</td></tr><tr><td class="e">Presentó</td><td>' . Ui::e($i->item_presentador) . '&nbsp;</td></tr><tr><td class="e">Ventana propuesta</td><td>' . Ui::fecha($i->solicitud_inicio) . ' a ' . Ui::fecha($i->solicitud_fin) . '</td></tr><tr><td class="e">Resultado</td><td><strong>' . Ui::e(isset(Core_Model_Comite::RESULTADOS[$i->item_resultado]) ? Core_Model_Comite::RESULTADOS[$i->item_resultado][0] : '') . '</strong></td></tr>' . ($i->item_nota ? '<tr><td class="e">Nota</td><td>' . nl2br(Ui::e($i->item_nota)) . '</td></tr>' : '') . '</table>' . self::_decisiones($i->cargos);
+		$h = self::_encabezado('ACTA DE SESIÓN DEL COMITÉ', Ui::e($se->comite_nombre), '<strong>Sesión:</strong> ' . (int) $se->sesion_numero . ' &nbsp; <strong>Fecha:</strong> ' . Ui::fecha($se->sesion_fecha, false));
+		$h .= '<h2>SOLICITUDES DECIDIDAS</h2>';
+		foreach (Core_Model_Comite::decididas($se->sesion_id) as $n => $i) {
+			$h .= '<table style="margin-top:6pt"><tr><th colspan="2" style="font-size:8.5pt">' . ($n + 1) . '. ' . Ui::e("{$i->solicitud_codigo} · {$i->solicitud_titulo}") . '</th></tr><tr><td class="e">Proveedor</td><td>' . Ui::e($i->empresa_nombre) . '</td></tr><tr><td class="e">Revisión</td><td>' . (int) $i->revision_numero . '</td></tr><tr><td class="e">Ventana propuesta</td><td>' . Ui::fecha($i->solicitud_inicio) . ' a ' . Ui::fecha($i->solicitud_fin) . '</td></tr><tr><td class="e">Resultado</td><td><strong>' . Ui::e(Core_Model_Comite::RESULTADOS[$i->item_resultado][0] ?? '') . '</strong></td></tr>' . ($i->item_nota ? '<tr><td class="e">Nota</td><td>' . nl2br(Ui::e($i->item_nota)) . '</td></tr>' : '') . '</table>' . ($i->cargos ? self::_decisiones($i->cargos) : '');
 		}
 		$h .= $se->sesion_notas ? '<h2>NOTAS</h2><table><tr><td>' . nl2br(Ui::e($se->sesion_notas)) . '</td></tr></table>' : '';
 		return self::_pdf($h, "Acta de la sesión {$se->sesion_numero} · Generada el " . date('d/m/Y H:i'));

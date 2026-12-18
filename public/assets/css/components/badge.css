@@ -16,7 +16,6 @@
   .st-pendiente_proveedor { --dot: var(--st-pendiente_proveedor); }
   .st-en_proveedor { --dot: var(--st-en_proveedor); }
   .st-revision_opain { --dot: var(--st-revision_opain); }
-  .st-lista_comite { --dot: var(--st-lista_comite); }
   .st-en_comite { --dot: var(--st-en_comite); }
   .st-con_observaciones { --dot: var(--st-con_observaciones); }
   .st-aprobada { --dot: var(--st-aprobada); }

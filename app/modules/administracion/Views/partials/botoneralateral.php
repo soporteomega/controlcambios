@@ -4,7 +4,7 @@ $sitio = $puede('sitio.administrar');
 $opciones = array(
 	array(19, '/administracion/inicio', 'fas fa-house', 'Inicio', true),
 	array(30, '/administracion/solicitud', 'fas fa-list-check', 'Solicitudes', $puede('solicitud.ver', 'solicitud.ver_todas')),
-	array(31, '/administracion/sesiones', 'fas fa-gavel', 'Sesiones del comité', $puede('comite.sesiones', 'comite.decidir', 'comite.asistir', 'comite.administrar', 'auditoria.ver')),
+	array(31, '/administracion/sesiones', 'fas fa-gavel', 'Comité', $puede('comite.sesiones', 'comite.decidir', 'comite.asistir', 'comite.administrar', 'auditoria.ver')),
 	array(20, '/administracion/tablero', 'fas fa-gauge-high', 'Tablero', $puede('solicitud.ver_todas')),
 	array(21, '/administracion/calendario', 'far fa-calendar-alt', 'Calendario', $puede('solicitud.ver_todas')),
 	array(22, '/administracion/empresa', 'far fa-building', 'Empresas', $puede('empresas.administrar')),

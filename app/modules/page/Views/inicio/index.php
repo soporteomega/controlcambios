@@ -23,7 +23,7 @@ $puedeCrear = $esOpain && Core_Model_Permisos::puede('solicitud.crear');
 // Hero: una línea con datos reales y una sola acción principal
 if ($decision) {
   $linea = 'Tiene <strong>' . $plural(count($this->decisiones), 'solicitud', 'solicitudes') . '</strong> esperando su decisión en el comité.';
-  $principal = array('Decidir ' . $decision->solicitud_codigo, $z . '/sesiones/sala?id=' . Core_Model_IdCrypt::encrypt($decision->item_sesion));
+  $principal = array('Decidir ' . $decision->solicitud_codigo, $ver($decision));
   $sobre = $decision->solicitud_titulo;
 } elseif ($primera) {
   $linea = $esOpain
@@ -42,7 +42,7 @@ $kpis = $esOpain
   ? array(
     array('Esperan por usted', $porHacer, $z . '/solicitud'),
     array('En el proveedor', $cuenta('pendiente_proveedor', 'en_proveedor'), $z . '/solicitud?estado=en_proveedor'),
-    array('Para comité', $cuenta('lista_comite', 'en_comite'), $z . '/solicitud?estado=lista_comite'),
+    array('En comité', $cuenta('en_comite'), $z . '/solicitud?estado=en_comite'),
     array('Aprobadas', $cuenta('aprobada'), $z . '/solicitud?estado=aprobada'),
   )
   : array(
@@ -53,7 +53,6 @@ $kpis = $esOpain
   );
 
 $actividad = (new Core_Model_DbTable_Notificacion())->ultimas($u->user_id, 5);
-$sesiones = $esOpain ? $this->sesiones : array();
 ?>
 <div class="dash">
   <?php
@@ -167,30 +166,17 @@ $sesiones = $esOpain ? $this->sesiones : array();
       <?php if ($esOpain) { ?>
         <section class="card" aria-labelledby="comite">
           <div class="card__head">
-            <h2 id="comite">Próximo comité</h2>
-            <a class="btn btn--ghost btn--sm" href="<?= $z ?>/sesiones">Sesiones</a>
+            <h2 id="comite">En comité</h2>
+            <?php if (Core_Model_Permisos::puedeAlguno(array('comite.sesiones', 'comite.decidir', 'comite.asistir', 'comite.administrar', 'auditoria.ver'))) { ?><a class="btn btn--ghost btn--sm" href="<?= $z ?>/sesiones">Ver comité</a><?php } ?>
           </div>
-          <?php if ($sesiones) {
-            $prox = $sesiones[0];
-            $fecha = new DateTime($prox->sesion_fecha);
-            $dia = (new IntlDateFormatter('es_CO', IntlDateFormatter::NONE, IntlDateFormatter::NONE, null, null, "EEEE, HH:mm"))->format($fecha); ?>
-            <a class="session" href="<?= $z ?>/sesiones/sesion?id=<?= Core_Model_IdCrypt::encrypt($prox->sesion_id) ?>">
-              <span class="session__date"><span><?= Ui::e($fecha->format('d')) ?></span><small><?= Ui::e(rtrim((new IntlDateFormatter('es_CO', IntlDateFormatter::NONE, IntlDateFormatter::NONE, null, null, 'MMM'))->format($fecha), '.')) ?></small></span>
-              <span class="session__body">
-                <strong>Sesión <?= (int) $prox->sesion_numero ?></strong>
-                <span class="meta"><?= Ui::e($dia) ?>, <?= $plural((int) $prox->items, 'solicitud', 'solicitudes') ?></span>
-              </span>
-              <?= Ui::icono('chevron-der', 'todo__go') ?>
-            </a>
-            <?php if (count($sesiones) > 1) { ?>
-              <ul class="legend session__more">
-                <?php foreach (array_slice($sesiones, 1) as $x) { ?>
-                  <li><a class="legend__row" href="<?= $z ?>/sesiones/sesion?id=<?= Core_Model_IdCrypt::encrypt($x->sesion_id) ?>">Sesión <?= (int) $x->sesion_numero ?><span class="num meta"><?= Ui::fecha($x->sesion_fecha) ?></span></a></li>
-                <?php } ?>
-              </ul>
-            <?php } ?>
+          <?php if ($this->enComite) { ?>
+            <ul class="legend">
+              <?php foreach (array_slice($this->enComite, 0, 5) as $x) { ?>
+                <li><a class="legend__row" href="<?= $ver($x) ?>"><?= Ui::e($x->solicitud_titulo) ?><span class="num meta"><?= Ui::e($x->solicitud_codigo) ?></span></a></li>
+              <?php } ?>
+            </ul>
           <?php } else { ?>
-            <p class="meta">No hay sesiones programadas.</p>
+            <p class="meta">Ninguna solicitud espera la decisión del comité.</p>
           <?php } ?>
         </section>
       <?php } ?>

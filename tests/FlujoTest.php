@@ -6,7 +6,7 @@ class FlujoTest extends CasoSolicitud
 {
 	public function testCaminoHastaElComite()
 	{
-		$id = $this->en('lista_comite');
+		$id = $this->en('en_comite');
 		$s = $this->db->execute('SELECT * FROM solicitud WHERE solicitud_id = ?', array($id))->fetchAsObject()[0];
 		$this->assertMatchesRegularExpression('/^CC-\d{4}-\d{4}$/', $s->solicitud_codigo);
 		$this->assertSame('Portal <b>web</b> & móvil', $s->solicitud_titulo);
@@ -16,7 +16,19 @@ class FlujoTest extends CasoSolicitud
 		$this->assertSame('Latencia < 5 ms', $v['descripcion'], 'el texto no se recorta');
 		$this->assertSame(array('CCTV', 'OTRO'), $v['sistemas'], 'una opción inventada se descarta');
 		$this->assertArrayNotHasKey('total', $v['costos'][0], 'el total no se recibe, se calcula');
-		$this->assertGreaterThan(0, $this->uno("SELECT COUNT(*) FROM correo_cola WHERE correo_asunto LIKE '%Lista para comité%'"));
+		$this->assertSame(array('media', 'estandar'), array($v['prioridad'], $v['tipo_cambio']), 'lo que eligió quien firmó');
+		$this->assertSame(count($this->votan), (int) $this->uno("SELECT COUNT(*) FROM notificacion WHERE notificacion_titulo LIKE '%Espera su decisión en el comité' AND notificacion_user IN (" . implode(',', $this->votan) . ')'));
+	}
+
+	public function testNoSeFirmaSinPrioridadYTipoNiSinQuienDecida()
+	{
+		$id = $this->en('revision_opain');
+		$this->como($this->sol);
+		$this->rechaza(fn() => Flujo::firmar($id, 'Ana', 'Solicitante', true), 'Prioridad asignada, Tipo de cambio');
+		$this->rechaza(fn() => Flujo::firmar($id, 'Ana', 'Solicitante', true, array('prioridad' => 'inventada', 'tipo_cambio' => 'estandar')), 'Prioridad asignada');
+		$this->db->execute('UPDATE comite_cargo SET cargo_titular = NULL, cargo_suplente = NULL');
+		$this->rechaza(fn() => $this->firmar($id), 'Nadie puede decidir');
+		$this->assertSame('revision_opain', $this->estado($id));
 	}
 
 	public function testSoloUnoLaToma()

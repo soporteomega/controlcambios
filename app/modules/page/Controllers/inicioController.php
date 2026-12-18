@@ -11,7 +11,7 @@ class Page_inicioController extends Page_appController
 		$this->titulo('Inicio');
 		$this->_view->pendientes = Core_Model_Solicitud_Consulta::pendientes();
 		$this->_view->porEstado = Core_Model_Solicitud_Consulta::porEstado();
-		$this->_view->sesiones = Core_Model_Comite::proximas();
+		$this->_view->enComite = $this->usuario->empresa_tipo === 'opain' ? Core_Model_Solicitud_Consulta::listar(array('estado' => 'en_comite'), 'ventana') : array();
 		$this->_view->decisiones = Core_Model_Comite::porDecidir();
 	}
 
