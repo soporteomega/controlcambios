@@ -1,11 +1,15 @@
 <?php
 define('DEFAULT_TITLE', 'Framework Omega');// titulo general para toda la pagina
 
+// Aca van los valores de CADA entorno. Cual de ellos usa este servidor se elige
+// en un solo lugar: $config['entorno'] en config.local.php.
 $config = array(); //
 
 $config ['production']= array();
 // Direccion publica, sin barra final. Es la que llevan los enlaces de los correos.
-$config ['production']['app']['url'] ='https://framework.omegasolucionesweb.com';
+// Vacia hasta tener el dominio definitivo: mientras tanto los correos fallan con
+// un aviso, en vez de llevar un enlace equivocado.
+$config ['production']['app']['url'] ='';
 $config ['production']['db'] = array();
 $config ['production']['db']['host'] ='localhost';
 $config ['production']['db']['name'] ='';
@@ -17,7 +21,7 @@ $config ['production']['db']['engine'] ='mysql';
 $config ['production']['cache'] = array('enabled' => 1, 'ttl' => 3600);
 
 $config ['staging']= array();
-$config ['staging']['app']['url'] ='https://xovis.omegasolucionesweb.com';
+$config ['staging']['app']['url'] ='https://opaincambios.omegasolucionesweb.com';
 $config ['staging']['db'] = array();
 $config ['staging']['db']['host'] ='localhost';
 // $config ['staging']['db']['name'] ='';

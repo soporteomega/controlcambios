@@ -7,6 +7,13 @@
 // $config ya existe en este punto (definido en config.php); acá solo se
 // sobreescriben los campos que tienen secretos.
 
+// OBLIGATORIO. Entorno de ESTE servidor: 'development', 'staging' o 'production'.
+// Es el unico lugar donde se elige; sin esta linea la aplicacion no arranca.
+// En la maquina local va 'development'.
+// Tambien lo usa el deploy para aplicar las migraciones de la base (db/migrar.php --deploy).
+// Sin esta linea el deploy sube el codigo pero NO migra, y lo avisa en el log.
+$config['entorno'] = '';
+
 $config['staging']['db']['name'] = '';
 $config['staging']['db']['user'] = '';
 $config['staging']['db']['password'] = '';
@@ -24,10 +31,3 @@ $config['secret_iv'] = '';
 
 // Direccion publica de este servidor, para los enlaces de los correos.
 // $config['production']['app']['url'] = 'https://...';
-
-// Entorno de ESTE servidor: 'production', 'staging' o 'development'.
-// En la maquina local es OBLIGATORIO poner 'development': sin esta linea la
-// aplicacion se comporta como produccion y el generator responde 404.
-// Tambien lo usa el deploy para aplicar las migraciones de la base (db/migrar.php --deploy).
-// Sin esta linea el deploy sube el codigo pero NO migra, y lo avisa en el log.
-$config['entorno'] = '';

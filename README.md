@@ -353,4 +353,17 @@ Corto, concreto, con dato. Ejemplos:
 - [ ] Ninguna pantalla queda con un hueco grande sin contenido o estado vacío diseñado.
 - [ ] Revisado en 390, 768, 1280 y 1920 px, con capturas antes y después.
 - [ ] Lighthouse accesibilidad ≥ 95.
- 
+
+---
+
+## 13. Entorno del servidor
+
+Se elige en **un solo lugar**: `$config['entorno']` en `app/config/config.local.php`. Ese archivo no va a git; cada servidor tiene el suyo (formato en `config.local.php.example`). Si falta la línea o el valor no es válido, la aplicación no arranca y lo avisa.
+
+| Valor | Qué cambia |
+|---|---|
+| `development` | Generador habilitado y detalle de errores. Los correos no salen, salvo con `$config['development']['correo']['enviar'] = 1`, y van solo al correo de pruebas |
+| `staging` | Los correos van solo al correo de pruebas |
+| `production` | Los correos salen a las personas reales |
+
+La base de datos, la dirección pública y el caché de cada entorno están en `app/config/config.php`; las claves, en `config.local.php`.

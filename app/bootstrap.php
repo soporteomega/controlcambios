@@ -107,34 +107,40 @@ spl_autoload_register('framework_autoload');
 include(APP_PATH . '/../vendor/autoload.php');
 
 /**
- * Entorno de este servidor.
+ * Entorno de este servidor: 'development', 'staging' o 'production'.
  *
- * 'development' habilita el generator, que escribe archivos PHP, y muestra el
- * detalle de los errores. Por eso nunca se deduce del dominio: el encabezado
- * Host lo escribe quien hace la peticion, y un "Host: localhost" contra
- * produccion bastaria para activarlo. Tiene que declararlo el servidor, con la
- * variable APPLICATION_ENV o con $config['entorno'] en config.local.php.
- * Cualquier caso no reconocido es 'production'.
+ * Se elige en UN solo lugar: $config['entorno'] en app/config/config.local.php.
+ * No se deduce del dominio, porque el encabezado Host lo escribe quien hace la
+ * peticion y 'development' habilita el generator, que escribe archivos PHP.
+ *
+ * Si falta o esta mal escrito la aplicacion se detiene: asumir 'production' en
+ * silencio haria que un servidor de pruebas escribiera a personas reales.
  */
 function framework_entorno()
 {
   $validos = array('development', 'staging', 'production');
 
-  $declarado = getenv('APPLICATION_ENV');
-  if (!$declarado) {
-    $config = array();
-    $archivo = APP_PATH . 'config/config.local.php';
-    if (file_exists($archivo)) {
-      require $archivo;
-    }
-    $declarado = isset($config['entorno']) ? $config['entorno'] : '';
+  $config = array();
+  $archivo = APP_PATH . 'config/config.local.php';
+  if (file_exists($archivo)) {
+    require $archivo;
   }
-  if ($declarado) {
-    return in_array($declarado, $validos, true) ? $declarado : 'production';
+  $entorno = isset($config['entorno']) ? $config['entorno'] : '';
+  if (in_array($entorno, $validos, true)) {
+    return $entorno;
   }
 
-  $host = isset($_SERVER['HTTP_HOST']) ? $_SERVER['HTTP_HOST'] : '';
-  return $host === 'xovis.omegasolucionesweb.com' ? 'staging' : 'production';
+  $aviso = "Falta declarar el entorno de este servidor, o no es válido. En app/config/config.local.php debe ir la línea: "
+    . "\$config['entorno'] = '...'; con uno de estos valores: " . implode(', ', $validos) . '.';
+  if (PHP_SAPI === 'cli') {
+    fwrite(STDERR, $aviso . PHP_EOL);
+    exit(1);
+  }
+  error_log($aviso);
+  http_response_code(500);
+  header('Content-Type: text/plain; charset=utf-8');
+  echo $aviso;
+  exit(1);
 }
 define('APPLICATION_ENV', framework_entorno());
 
