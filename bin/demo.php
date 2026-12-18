@@ -41,7 +41,7 @@ if ($limpiar) {
 		$db->execute("DELETE FROM empresa WHERE $vacias");
 	});
 	foreach ($archivos as $x) {
-		@unlink(STORAGE_PATH . 'adjuntos/' . $x->a);
+		@unlink(FILE_PATH . 'adjuntos/' . $x->a);
 	}
 	echo "Base limpia.\n";
 }

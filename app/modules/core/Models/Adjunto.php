@@ -44,7 +44,7 @@ class Core_Model_Adjunto
 			throw new Core_Model_Aviso('La solicitud ya tiene el máximo de ' . self::MAX_POR_SOLICITUD . ' archivos.');
 		}
 		$archivo = date('Y/m/') . bin2hex(random_bytes(20));
-		$ruta = STORAGE_PATH . 'adjuntos/' . $archivo;
+		$ruta = FILE_PATH . 'adjuntos/' . $archivo;
 		if (!is_dir(dirname($ruta))) {
 			mkdir(dirname($ruta), 0750, true);
 		}
@@ -92,7 +92,7 @@ class Core_Model_Adjunto
 		if (!$a || !Core_Model_Alcance::solicitud($a[0]->adjunto_solicitud)) {
 			return null;
 		}
-		$a[0]->ruta = STORAGE_PATH . 'adjuntos/' . $a[0]->adjunto_archivo;
+		$a[0]->ruta = FILE_PATH . 'adjuntos/' . $a[0]->adjunto_archivo;
 		return is_file($a[0]->ruta) ? $a[0] : null;
 	}
 

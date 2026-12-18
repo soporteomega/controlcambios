@@ -58,12 +58,11 @@ define('APP_PATH', ROOT . '../app' . DS);
 define('VIEWS_PATH', APP_PATH . 'View' . DS);
 define('LAYOUTS_PATH', APP_PATH . 'layout' . DS);
 define('IMAGE_PATH', APP_PATH . "../public/images/");
+// files/adjuntos y files/plantillas son privados: public/.htaccess impide abrirlos por URL.
 define('FILE_PATH', APP_PATH . "../public/files/");
 define('PUBLIC_PATH', APP_PATH . "../public/");
 define('CACHE_PATH', APP_PATH . "../cache/");
 define('LOGS_PATH', APP_PATH . "../logs_app/");
-// Adjuntos y documentos generados: fuera de public, nunca accesibles por URL.
-define('STORAGE_PATH', APP_PATH . "../storage/");
 // SECRET_KEY y SECRET_IV se definen en app/config/config.php, una vez que
 // $config incorpora los valores reales de config.local.php (no trackeado).
 date_default_timezone_set('America/Bogota');

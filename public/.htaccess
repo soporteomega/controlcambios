@@ -1,4 +1,7 @@
 RewriteEngine On
+# Adjuntos y plantillas: solo se descargan por la aplicacion, que revisa permisos.
+RewriteRule ^files/(adjuntos|plantillas)(/|$) - [F,L,NC]
+
 RewriteCond %{REQUEST_FILENAME} !-f 
 RewriteCond %{REQUEST_FILENAME} !-d 
 

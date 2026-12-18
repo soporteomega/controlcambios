@@ -17,7 +17,7 @@ class Core_Model_Exportar_Excel
 	public static function plantilla($version)
 	{
 		$n = basename((string) $version->version_plantilla);
-		foreach (array(STORAGE_PATH . 'plantillas/', APP_PATH . 'formatos/') as $dir) {
+		foreach (array(FILE_PATH . 'plantillas/', APP_PATH . 'formatos/') as $dir) {
 			if ($n !== '' && is_file($dir . $n)) {
 				return $dir . $n;
 			}

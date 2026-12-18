@@ -307,10 +307,10 @@ class Core_Model_Formato_Constructor
 			throw new Core_Model_Aviso('La plantilla tiene marcadores que no existen en el formato: ' . implode(', ', array_map(fn($m) => '{{' . $m . '}}', array_slice($malos, 0, 10))));
 		}
 		$nombre = bin2hex(random_bytes(16)) . '.xlsx';
-		if (!is_dir(STORAGE_PATH . 'plantillas')) {
-			mkdir(STORAGE_PATH . 'plantillas', 0750, true);
+		if (!is_dir(FILE_PATH . 'plantillas')) {
+			mkdir(FILE_PATH . 'plantillas', 0750, true);
 		}
-		if (!(is_uploaded_file($f['tmp_name']) ? move_uploaded_file($f['tmp_name'], STORAGE_PATH . "plantillas/$nombre") : (PHP_SAPI === 'cli' && copy($f['tmp_name'], STORAGE_PATH . "plantillas/$nombre")))) {
+		if (!(is_uploaded_file($f['tmp_name']) ? move_uploaded_file($f['tmp_name'], FILE_PATH . "plantillas/$nombre") : (PHP_SAPI === 'cli' && copy($f['tmp_name'], FILE_PATH . "plantillas/$nombre")))) {
 			throw new Core_Model_Aviso('No se pudo guardar la plantilla.');
 		}
 		self::_db()->execute('UPDATE formato_version SET version_plantilla = ? WHERE version_id = ?', array($nombre, $id));
