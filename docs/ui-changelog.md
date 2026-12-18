@@ -285,7 +285,6 @@ Pedido: quitar lo que se ve "hecho por IA" (bordes de color, degradados, píldor
 - **Capturas "antes" perdidas**: Avisos y Mi equipo / Agregar persona se capturaron de nuevo después de cambiar el shell; quedaron en `docs/ui-screens/intermedio/` (shell nuevo, contenido viejo). El shell viejo de proveedor se ve en `antes/prov-inicio-1280.png`.
 - **Capturas a página completa**: el sidebar es sticky de `100dvh`; en las capturas de página completa se corta en la altura de la ventana. En el navegador acompaña el scroll.
 - **Módulos heredados del admin** (log, contenido y demás que no son del trámite) siguen con HTML de Bootstrap a través de `heredado.css`. Cuando se reescriban, se borran `heredado.css` y el parámetro `$vendor`.
-- **Vistas muertas**: `administracion/Views/index/{index,olvido,changepassword}.php` no se alcanzan (el controlador redirige a `/page/acceso`). No se borraron porque el controlador existe; se pueden quitar cuando se confirme.
 - **Botoneras viejas**: `mainController` todavía arma `botoneralateral` y `botonerasuperior`, que ya no se muestran. Por eso `skins/campana.css` sigue en el proyecto. Quitarlas es un cambio de controlador.
 - **Asistente desde OPAIN**: no hay captura `admin-wizard` porque en los datos de prueba OPAIN no tiene una solicitud con pasos para diligenciar. Es la misma vista del proveedor.
 - **Copias de seguridad**: los originales de `panel.php`, `acceso.php`, `constructor.js` y los archivos borrados están en el scratchpad de la sesión, que se puede limpiar. Si se quieren conservar, hay que moverlos.
