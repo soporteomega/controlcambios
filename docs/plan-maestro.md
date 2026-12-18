@@ -216,7 +216,7 @@ Detalle en la historia [5.6](stories/5.6-comite-simple.md).
 
 ### Correos y adjuntos
 
-- Los correos entran a `correo_cola` dentro de la transacción y un script programado los envía con reintentos. Un SMTP caído no bloquea el trámite. También hay avisos dentro de la aplicación.
+- Los correos salen al momento, después de guardar la acción, y quedan registrados en `correo_cola`. Un SMTP caído no bloquea el trámite: la pantalla dice a quién no le llegó. También hay avisos dentro de la aplicación.
 - Los adjuntos se guardan **fuera de `public`**, con nombre aleatorio y descarga que valida permiso y audita.
 
 | Evento | Reciben |
@@ -365,7 +365,7 @@ Historia 0.1: crear `docs/plan-maestro.md` y `docs/stories/`. Plantilla de story
 | El Excel oficial cambia y rompe marcadores | Validación al publicar. Prueba temprana del reemplazo en H2 |
 | Los aprobadores no entran a la plataforma | Decidir desde el celular con enlace directo. El secretario ve quién falta |
 | OPAIN no confirma quién decide | Cargos configurables, sin cambiar código |
-| El servidor no tiene tareas programadas | Confirmar (pregunta 8); sin ellas hay que replantear la cola de correos |
+| El servidor de correo es lento | Los correos salen al momento y la pantalla espera. Si molesta, volver a la cola con una tarea programada (pregunta 8) |
 | Datos personales (cédulas, celulares) | Acceso por permiso y política de conservación (pregunta 9) |
 
 **Bloquean hitos:** preguntas 1 a 3 antes de H3; 4 a 7 antes de H2; 8 antes de H1 (las invitaciones van por correo).

@@ -154,4 +154,96 @@ class FlujoTest extends CasoSolicitud
 		$this->como($this->sec);
 		$this->assertNotNull(Core_Model_Alcance::solicitud($id));
 	}
+
+	/** Reemplaza el envio; devuelve la lista, que se llena con cada destinatario. */
+	private function correos(callable $envio)
+	{
+		$para = new ArrayObject();
+		Core_Model_Correo::$envio = function ($a) use ($para, $envio) {
+			$para[] = $a;
+			return $envio($a);
+		};
+		return $para;
+	}
+
+	protected function tearDown(): void
+	{
+		Core_Model_Correo::$envio = null;
+		parent::tearDown();
+	}
+
+	private function registro($estado)
+	{
+		return (int) $this->uno('SELECT COUNT(*) FROM correo_cola WHERE correo_estado = ? AND correo_para LIKE ?', array($estado, '%@prueba.local'));
+	}
+
+	public function testLosCorreosSalenAlMomento()
+	{
+		$id = $this->nueva();
+		$antes = $this->registro('enviado');
+		$para = $this->correos(fn() => true);
+		Flujo::asignar($id);
+		$this->assertCount(3, $para, 'los dos que completan y quien administra la empresa');
+		$this->assertSame(3, $this->registro('enviado') - $antes);
+		$this->assertSame('', Core_Model_Correo::advertencia());
+	}
+
+	public function testUnCorreoQueFallaNoDetieneElTramite()
+	{
+		$id = $this->nueva();
+		$malo = $this->uno('SELECT user_email FROM user WHERE user_id = ?', array($this->a1));
+		$para = $this->correos(function ($a) use ($malo) {
+			if ($a === $malo) {
+				throw new Exception('rechazado');
+			}
+			return true;
+		});
+		Flujo::asignar($id);
+		$this->assertSame('pendiente_proveedor', $this->estado($id));
+		$this->assertCount(3, $para, 'los demás se envían');
+		$this->assertSame('rechazado', $this->uno('SELECT correo_error FROM correo_cola WHERE correo_para = ? ORDER BY correo_id DESC LIMIT 1', array($malo)));
+		$a = Core_Model_Correo::advertencia();
+		$this->assertStringContainsString($this->uno('SELECT user_names FROM user WHERE user_id = ?', array($this->a1)) . '.', $a);
+		$this->assertStringNotContainsString('rechazado', $a, 'el detalle técnico no se muestra');
+	}
+
+	public function testSinConexionNoSeInsisteConCadaPersona()
+	{
+		$id = $this->nueva();
+		$para = $this->correos(function () { throw new Exception('caído', Core_Model_Correo::SIN_CONEXION); });
+		Flujo::asignar($id);
+		$this->assertCount(1, $para);
+		$this->assertSame(3, $this->registro('fallido'));
+		$this->assertSame('pendiente_proveedor', $this->estado($id));
+	}
+
+	public function testLoRechazadoNoEnviaCorreos()
+	{
+		$id = $this->en('en_proveedor');
+		$para = $this->correos(fn() => true);
+		$this->como($this->a2);
+		$this->rechaza(fn() => Flujo::tomar($id));
+		// Falla despues de avisar: tampoco sale, ni queda para la siguiente.
+		$this->rechaza(fn() => Flujo::operar($id, null, function ($s) {
+			Flujo::avisar($s, array($this->sol), 'No debe salir', 'x');
+			throw new Core_Model_Aviso('falla');
+		}));
+		$this->assertCount(0, $para);
+		$this->como($this->aAdmin);
+		Flujo::reasignar($id, $this->a2);
+		$this->assertCount(1, $para);
+	}
+
+	public function testAdvierteSiNoHayCorreoValidoNiAQuienAvisar()
+	{
+		$this->db->execute("UPDATE user SET user_email = 'nada' WHERE user_id = ?", array($this->a1));
+		$id = $this->nueva();
+		Flujo::asignar($id);
+		$this->assertStringContainsString('No se pudo enviar el correo a: ', Core_Model_Correo::advertencia());
+
+		$this->db->execute('UPDATE user SET user_state = 2 WHERE user_empresa_id = ?', array($this->a));
+		$id = $this->nueva();
+		Flujo::asignar($id);
+		$this->assertStringContainsString('No hay una persona activa', Core_Model_Correo::advertencia());
+	}
 }

@@ -24,12 +24,12 @@ class Page_solicitudController extends Page_appController
 	}
 
 	/** Una accion del flujo: ejecuta y vuelve al detalle. */
-	protected function _accion(callable $trabajo, $ok)
+	protected function _accion(callable $trabajo, $ok, $avisado = '')
 	{
 		$s = $this->_solicitud();
 		$this->hacer(function () use ($trabajo, $s) {
 			$trabajo((int) $s->solicitud_id);
-		}, $ok, $this->_url($s->solicitud_id));
+		}, $ok, $this->_url($s->solicitud_id), $avisado);
 	}
 
 	public function indexAction()
@@ -283,7 +283,7 @@ class Page_solicitudController extends Page_appController
 	}
 	public function pdfAction() { $this->_documento('pdf'); }
 
-	public function asignarAction() { $this->_accion(fn($id) => Flujo::asignar($id), 'Solicitud asignada. Se avisó al proveedor.'); }
+	public function asignarAction() { $this->_accion(fn($id) => Flujo::asignar($id), 'Solicitud asignada.', 'Se avisó al proveedor.'); }
 	public function tomarAction()
 	{
 		$s = $this->_solicitud();
@@ -296,11 +296,11 @@ class Page_solicitudController extends Page_appController
 	public function reasignarAction() { $this->_accion(fn($id) => Flujo::reasignar($id, $this->id('usuario')), 'Solicitud reasignada.'); }
 	public function enviarAction() { $this->_accion(fn($id) => Flujo::enviar($id), 'Enviada.'); }
 	public function devolverAction() { $this->_accion(fn($id) => Flujo::devolver($id, $this->arreglo('obs')), 'Devuelta con observaciones.'); }
-	public function firmarAction() { $this->_accion(fn($id) => Flujo::firmar($id, $this->texto('nombre'), $this->texto('rol'), $this->texto('acepta') === '1', $this->arreglo('c')), 'Firmada. Se avisó a quienes deciden en el comité.'); }
+	public function firmarAction() { $this->_accion(fn($id) => Flujo::firmar($id, $this->texto('nombre'), $this->texto('rol'), $this->texto('acepta') === '1', $this->arreglo('c')), 'Firmada.', 'Se avisó a quienes deciden en el comité.'); }
 	public function decidirAction()
 	{
 		$aprueba = $this->texto('decision') === 'aprobar';
-		$this->_accion(fn($id) => Core_Model_Comite::decidir($id, $this->id('cargo'), $this->texto('decision'), $this->texto('comentario'), $this->arreglo('obs'), $this->texto('numero')), $aprueba ? 'Aprobada. Se avisó al solicitante y a la empresa.' : 'Devuelta para corregir. Se avisó a quien debe corregir.');
+		$this->_accion(fn($id) => Core_Model_Comite::decidir($id, $this->id('cargo'), $this->texto('decision'), $this->texto('comentario'), $this->arreglo('obs'), $this->texto('numero')), $aprueba ? 'Aprobada.' : 'Devuelta para corregir.', $aprueba ? 'Se avisó al solicitante y a la empresa.' : 'Se avisó a quien debe corregir.');
 	}
 	public function cancelarAction() { $this->_accion(fn($id) => Flujo::cancelar($id, $this->texto('motivo')), 'Solicitud cancelada.'); }
 	public function ejecutarAction() { $this->_accion(fn($id) => Flujo::ejecutar($id, array('resultado' => $this->texto('resultado'), 'inicio' => $this->texto('inicio'), 'fin' => $this->texto('fin'), 'nota' => $this->texto('nota'))), 'Ejecución registrada.'); }

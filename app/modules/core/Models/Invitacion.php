@@ -2,7 +2,8 @@
 
 /**
  * Enlaces para definir la clave: al invitar una cuenta nueva o al recuperarla.
- * Se envian al momento y no por la cola, para no guardar el codigo en claro.
+ * No pasan por Core_Model_Correo::avisar(), que guarda el texto: el codigo no
+ * debe quedar en claro.
  */
 class Core_Model_Invitacion
 {

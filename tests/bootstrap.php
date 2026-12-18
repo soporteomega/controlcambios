@@ -39,6 +39,7 @@ spl_autoload_register(function ($clase) {
 Config_Config::getInstance()->init(array(
 	'db' => array('host' => '127.0.0.1', 'name' => 'cc_pruebas', 'user' => 'root', 'password' => '', 'port' => '3306'),
 	'app' => array('url' => 'http://pruebas.local'),
+	'correo' => array('enviar' => 0),
 ));
 require_once __DIR__ . '/Caso.php';
 require_once __DIR__ . '/CasoSolicitud.php';

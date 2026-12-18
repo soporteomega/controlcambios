@@ -83,13 +83,16 @@ abstract class Page_appController extends Controllers_Abstract
 	/**
 	 * Ejecuta una operacion y vuelve a una pantalla con el resultado. Un
 	 * Core_Model_Aviso se le muestra al usuario; lo demas sigue como error.
+	 *
+	 * @param string $avisado se agrega a $ok solo si todos los correos salieron
 	 */
-	protected function hacer(callable $trabajo, $ok, $url)
+	protected function hacer(callable $trabajo, $ok, $url, $avisado = '')
 	{
 		$this->exigirPost();
 		try {
 			$destino = $trabajo();
-			$this->aviso($ok);
+			$falta = Core_Model_Correo::advertencia();
+			$this->aviso(trim($ok . ' ' . ($falta !== '' ? $falta : $avisado)), $falta !== '' ? 'warn' : 'ok');
 			$this->ir(is_string($destino) ? $destino : $url);
 		} catch (Core_Model_Aviso $e) {
 			$this->aviso($e->getMessage() . ($e->campos ? "\n" . implode("\n", array_unique($e->campos)) : ''), 'error');

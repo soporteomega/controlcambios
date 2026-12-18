@@ -80,10 +80,14 @@ class Core_Model_Solicitud_Flujo
 
 	/* ---------- Piezas comunes ---------- */
 
-	/** Bloquea la solicitud, comprueba la accion y ejecuta el trabajo en una transaccion. */
+	/**
+	 * Bloquea la solicitud, comprueba la accion y ejecuta el trabajo en una
+	 * transaccion. Los correos salen despues, cuando el cambio ya es definitivo.
+	 */
 	public static function operar($id, $accion, callable $trabajo)
 	{
-		return self::_db()->transaccion(function ($db) use ($id, $accion, $trabajo) {
+		Core_Model_Correo::descartar();
+		$r = self::_db()->transaccion(function ($db) use ($id, $accion, $trabajo) {
 			$s = Core_Model_Alcance::solicitud($id, true);
 			if (!$s) {
 				throw new Core_Model_Aviso('La solicitud no existe o no tiene acceso a ella.');
@@ -93,6 +97,8 @@ class Core_Model_Solicitud_Flujo
 			}
 			return $trabajo($s, $db);
 		});
+		Core_Model_Correo::enviarAcumulados();
+		return $r;
 	}
 
 	/** Cambia de estado. Es el unico lugar que escribe solicitud_estado. */

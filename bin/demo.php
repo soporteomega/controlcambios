@@ -15,6 +15,8 @@ use Core_Model_Comite as Comite;
 if (APPLICATION_ENV !== 'development') {
 	exit("Solo funciona en desarrollo.\n");
 }
+// Nada de esto se envia por correo: hay cuentas reales entre los destinatarios.
+Core_Model_Correo::$simular = true;
 $db = App::getDbConnection();
 $limpiar = in_array('--limpiar', $argv, true);
 $argv = array_values(array_diff($argv, array('--limpiar')));
@@ -192,7 +194,7 @@ $db->transaccion(function ($db) use ($opain, $como, $empresa, $persona) {
 	foreach ($db->execute("SELECT empresa_id FROM empresa WHERE empresa_tipo = 'proveedor' AND empresa_estado = 1 AND empresa_id NOT IN (?, ?)", array($redes, $web))->fetchAsObject() as $e) {
 		$crear('Actualización del sitio web corporativo', $e->empresa_id, null, 15, 'media', 1);
 	}
-	// Nada de esto se envia por correo: hay cuentas reales entre los destinatarios.
+	// Figurarian como enviados y no salieron.
 	$db->execute('DELETE FROM correo_cola WHERE correo_id > ?', array($correos));
 	$_SESSION = array();
 });

@@ -52,10 +52,9 @@ Estados: Pendiente, En curso, Bloqueada, Hecha, Reemplazada. Para una historia n
 ## Antes del piloto
 
 - Cambiar la clave SMTP y la de la base de staging (0.2).
-- Programar `php bin/correos.php` cada minuto y probar con un SMTP real (4.3).
+- Probar los correos con un SMTP real (4.3).
 - Llevar a OPAIN las preguntas del punto 2 del plan maestro. Lo construido usa los supuestos del punto 3.
 - Abrir el Excel exportado en Microsoft Excel (6.1).
-- Actualizar dependencias: `composer audit` reporta avisos en `phpmailer/phpmailer` (se corrige en 7.4.0), `masterminds/html5` y `squizlabs/php_codesniffer` (solo desarrollo).
 - Los Excel de `docs/` tienen datos de personas: decidir si entran al repositorio.
 
 ## Datos de prueba
