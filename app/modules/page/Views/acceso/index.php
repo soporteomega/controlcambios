@@ -1,7 +1,7 @@
 <?php use Core_Model_Ui as Ui; ?>
 <div class="auth__head">
-  <h1>Ingresar</h1>
-  <p>Use su correo o usuario de la plataforma.</p>
+  <h1>Bienvenidos</h1>
+  <p>Ingrese con su correo o usuario de la plataforma.</p>
 </div>
 <?php if ($this->aviso) { echo Ui::aviso($this->aviso['texto'], $this->aviso['tipo'], $this->aviso['tipo'] === 'error' ? 'alerta' : 'info'); } ?>
 <form class="stack auth__fields" method="post" action="/page/acceso/entrar">

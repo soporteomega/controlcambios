@@ -271,6 +271,13 @@ Pedido: quitar lo que se ve "hecho por IA" (bordes de color, degradados, píldor
 - Guardar vuelve a la misma pantalla con un aviso (antes llevaba a `/administracion/panel`). El resumen que repetía estos datos en `panel` se quitó; quedan los enlaces del pie y los últimos ingresos.
 - Causa del descuadre: `.row` existe en Bootstrap y en `utilities.css`; la separación de la segunda hacía saltar las columnas. Corregido para todos los módulos heredados en `heredado.css`.
 
+## Acceso con foto (2026-12-18)
+
+- Pedido: que el ingreso se parezca a certificados.opain.co, sin copiarlo y conservando el sistema v2.
+- Foto a la izquierda con velo azul plano; a la derecha, logo azul, «Bienvenidos» y formulario centrados. Aplica también a recuperar y definir contraseña. En móvil la foto es una franja superior.
+- Nuevos: `skins/page/images/acceso.webp` (foto de certificados.opain.co, 700 × 700) y `logoopain-azul.svg` (para fondo blanco). `Ui::logo()` recibe el archivo como segundo parámetro.
+- Se quitaron el cuadro `CC` y la lista de tres pasos del acceso.
+
 ---
 
 ## Pendientes y riesgos

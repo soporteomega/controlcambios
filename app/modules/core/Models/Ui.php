@@ -20,9 +20,9 @@ class Core_Model_Ui
 	 * Logo de OPAIN. Es blanco: va siempre sobre fondo oscuro. El archivo trae
 	 * mucho margen; svgView lo recorta para poder alinearlo con el texto.
 	 */
-	public static function logo($clase = '')
+	public static function logo($clase = '', $archivo = 'logoopain.svg')
 	{
-		$ruta = 'skins/page/images/logoopain.svg';
+		$ruta = 'skins/page/images/' . $archivo;
 		return '<img class="marca' . ($clase ? ' ' . self::e($clase) : '') . '" src="/' . $ruta . '?v=' . (int) @filemtime(PUBLIC_PATH . $ruta) . '#svgView(viewBox(27.5,24.5,276,48.5))" width="138" height="24" alt="OPAIN S.A.">';
 	}
 

@@ -270,7 +270,7 @@ Pensada para proyectar: tipografía +2 px, una solicitud en foco a pantalla anch
 Tabla de personas con avatar de iniciales, cargo, roles como badges pequeños y estado de invitación. "Agregar persona" como formulario en 2 columnas con las tarjetas seleccionables de rol.
  
 ### 6.7 Login
-Pantalla dividida: izquierda formulario limpio; derecha panel con degradado de marca y una frase corta de valor. Sin tarjeta flotante centrada.
+Pantalla dividida: izquierda foto de OPAIN con velo azul, el nombre de la plataforma y una frase corta; derecha logo azul, título y formulario centrados. En móvil la foto queda como franja superior. Sin tarjeta flotante.
  
 ---
  

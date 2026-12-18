@@ -1,7 +1,7 @@
 <?php
 /**
- * Pantallas de acceso (ingresar, recuperar y definir contraseña): formulario a
- * la izquierda y panel de marca a la derecha (README §6.8).
+ * Pantallas de acceso (ingresar, recuperar y definir contraseña): foto a la
+ * izquierda y formulario centrado a la derecha (README §6.7).
  */
 use Core_Model_Ui as Ui;
 ?>
@@ -13,25 +13,20 @@ use Core_Model_Ui as Ui;
 </head>
 <body class="auth-body">
   <div class="auth">
+    <aside class="auth__panel">
+      <img class="auth__foto" src="/skins/page/images/acceso.webp?v=<?= (int) @filemtime(PUBLIC_PATH . 'skins/page/images/acceso.webp') ?>" alt="" width="700" height="700">
+      <div class="auth__panel-body">
+        <strong>Control de Cambios</strong>
+        <p>Solicite, complete y apruebe los controles de cambio en un solo lugar.</p>
+      </div>
+    </aside>
     <main class="auth__form" id="principal">
       <div class="auth__inner">
-        <span class="auth__brand"><span class="side__logo"><img src="/skins/page/images/logo-o.png" alt="" width="30" height="26"></span><strong>Control de Cambios</strong></span>
+        <?= Ui::logo('auth__logo', 'logoopain-azul.svg') ?>
         <?= $this->raw($this->_content) ?>
       </div>
       <p class="auth__credit">Desarrollado por Omega Soluciones Web</p>
     </main>
-    <aside class="auth__panel">
-      <?= Ui::logo('auth__logo') ?>
-      <div class="auth__panel-body">
-        <h2>Cada cambio, claro y a tiempo.</h2>
-        <p>Solicite, complete y apruebe los controles de cambio en un solo lugar, con su historial completo.</p>
-        <ol class="auth__steps">
-          <li>OPAIN asigna la solicitud</li>
-          <li>El proveedor la diligencia</li>
-          <li>El comité decide</li>
-        </ol>
-      </div>
-    </aside>
   </div>
 </body>
 </html>
