@@ -15,7 +15,7 @@ use Core_Model_Ui as Ui;
   <div class="auth">
     <main class="auth__form" id="principal">
       <div class="auth__inner">
-        <span class="auth__brand"><span class="side__logo" aria-hidden="true">CC</span><strong>Control de Cambios</strong></span>
+        <span class="auth__brand"><span class="side__logo"><img src="/skins/page/images/logo-o.png" alt="" width="30" height="26"></span><strong>Control de Cambios</strong></span>
         <?= $this->raw($this->_content) ?>
       </div>
       <p class="auth__credit">Desarrollado por Omega Soluciones Web</p>

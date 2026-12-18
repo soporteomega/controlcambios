@@ -28,10 +28,9 @@
   }
   .side__logo {
     display: grid; place-items: center; flex: none; width: 36px; height: 36px; border-radius: var(--r-md);
-    background: var(--yellow); color: var(--blue-dark);
-    font-family: var(--font-display); font-weight: 800; font-size: 13.5px; letter-spacing: -.02em;
+    background: var(--blue-dark); /* el logo es blanco: necesita fondo oscuro también en el acceso */
   }
-  /* Menú abierto: logo de OPAIN. Cerrado (72 px) no se lee: queda el cuadro CC. */
+  /* Menú abierto: logo de OPAIN. Cerrado (72 px) no se lee: queda el símbolo (logo-o.png). */
   .side .side__logo { display: none; }
   .side__name { display: grid; gap: var(--s-2); padding: var(--s-1) var(--s-1) 0; line-height: 1.15; min-width: 0; }
   .side__name small { font-size: var(--fs-meta); color: var(--side-meta); }
@@ -169,10 +168,10 @@
     .content { padding: var(--s-6) var(--s-6) var(--s-10); }
     .col-8, .col-4, .col-6 { grid-column: 1 / -1; }
   }
-  /* Menú lateral con solo iconos: siempre en tableta; en escritorio, si la persona
-     lo cierra (js/modules/paneles.js pone data-lateral en <html>). */
+  /* Menú lateral con solo iconos: en tableta, salvo que la persona lo abra; en
+     escritorio, si lo cierra (js/modules/paneles.js pone data-lateral en <html>). */
   @media (min-width: 768px) and (max-width: 1099px) {
-    :root {
+    :root:not([data-lateral="abierto"]) {
       & .app { grid-template-columns: var(--side-w-mini) minmax(0, 1fr); }
       & :is(.side__name, .nav__label, .nav__item > span, .nav__count, .side__who, .side__credit) { display: none; }
       & .side__brand { justify-content: center; padding: 0; }

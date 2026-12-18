@@ -10,7 +10,7 @@ use Core_Model_Ui as Ui;
 ?>
 <aside class="side" id="lateral" aria-label="Menú lateral">
   <a class="side__brand" href="<?= Ui::e($inicio) ?>" title="Control de Cambios">
-    <span class="side__logo" aria-hidden="true">CC</span>
+    <span class="side__logo"><img src="/skins/page/images/logo-o.png" alt="" width="30" height="26"></span>
     <span class="side__name"><?= Ui::logo() ?><small>Control de Cambios</small></span>
   </a>
   <nav class="nav" aria-label="Principal">

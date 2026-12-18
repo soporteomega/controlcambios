@@ -11,7 +11,7 @@ use Core_Model_Ui as Ui;
 ?>
 <header class="topbar">
   <button class="icon-btn solo-movil" type="button" data-menu aria-controls="lateral" aria-expanded="false" aria-label="Abrir menú"><?= Ui::icono('menu', 'icono--20') ?></button>
-  <button class="icon-btn solo-ancho" type="button" data-alternar="lateral" aria-controls="lateral" aria-expanded="true" title="Cerrar el menú lateral" hidden><?= Ui::icono('lateral', 'icono--20') ?><span class="sr-only">Menú lateral</span></button>
+  <button class="icon-btn solo-escritorio" type="button" data-alternar="lateral" aria-controls="lateral" aria-expanded="true" title="Cerrar el menú lateral" hidden><?= Ui::icono('lateral', 'icono--20') ?><span class="sr-only">Menú lateral</span></button>
   <?php if ($buscar) { ?>
     <form class="search" action="<?= Ui::e($zona) ?>/solicitud" role="search">
       <label class="sr-only" for="buscar-global">Buscar solicitudes</label>
