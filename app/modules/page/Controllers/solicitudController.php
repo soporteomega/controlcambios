@@ -52,19 +52,21 @@ class Page_solicitudController extends Page_appController
 
 	public function nuevaAction()
 	{
-		if ($this->usuario->empresa_tipo !== 'opain' || !Core_Model_Permisos::puede('solicitud.crear')) {
+		if (!Flujo::puedeIniciar()) {
 			$this->noEncontrado();
 		}
 		$this->titulo('Nueva solicitud');
-		$this->_view->empresas = $this->_empresas();
+		$opain = $this->usuario->empresa_tipo === 'opain';
+		$this->_view->empresas = $opain ? $this->_empresas() : array();
+		$this->_view->encargados = $opain ? array() : Flujo::encargados();
 		$this->_view->formatos = Core_Model_Formato::publicados();
-		$this->_view->d = array('titulo' => '', 'encargo' => '', 'ticket' => '', 'empresa' => 0, 'version' => 0);
+		$this->_view->d = array('titulo' => '', 'encargo' => '', 'ticket' => '', 'empresa' => 0, 'persona' => 0, 'version' => 0);
 		$this->_view->errores = array();
 		if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
 			return;
 		}
 		$this->exigirPost();
-		$d = array('titulo' => $this->texto('titulo'), 'encargo' => $this->texto('encargo'), 'ticket' => $this->texto('ticket'), 'empresa' => $this->id('empresa'), 'version' => $this->id('version'));
+		$d = array('titulo' => $this->texto('titulo'), 'encargo' => $this->texto('encargo'), 'ticket' => $this->texto('ticket'), 'empresa' => $this->id('empresa'), 'persona' => $this->id('persona'), 'version' => $this->id('version'));
 		try {
 			$id = Flujo::crear($d);
 		} catch (Core_Model_Aviso $e) {
@@ -72,7 +74,7 @@ class Page_solicitudController extends Page_appController
 			$this->_view->errores = $e->campos + array('general' => $e->getMessage());
 			return;
 		}
-		$this->aviso('Solicitud creada. Complete sus datos y asígnela.');
+		$this->aviso($opain ? 'Solicitud creada. Complete sus datos y asígnela.' : 'Solicitud creada. Diligénciela y envíela a OPAIN; hasta entonces solo la ve su empresa.');
 		$this->ir($this->_url($id, 'paso'));
 	}
 
@@ -106,10 +108,11 @@ class Page_solicitudController extends Page_appController
 		$v->decisiones = Core_Model_Comite::historial($s->solicitud_id);
 		$v->misCargos = Flujo::puede('decidir', $s) ? Core_Model_Comite::misCargos() : array();
 		$v->equipo = Flujo::puede('reasignar', $s) ? $db->execute('SELECT user_id, user_names FROM user WHERE user_id IN (' . implode(',', Flujo::conPermiso(array('solicitud.completar'), $s->solicitud_empresa) ?: array(0)) . ') ORDER BY user_names')->fetchAsObject() : array();
+		$v->encargados = Flujo::puede('transferir', $s) ? array_filter(Flujo::encargados(), fn($u) => (int) $u->user_id !== (int) $s->solicitud_solicitante) : array();
 		$v->textos = $textos;
 	}
 
-	const HISTORIA = array('solicitud.crear' => 'Creó la solicitud', 'solicitud.asignar' => 'La asignó al proveedor', 'solicitud.tomar' => 'La tomó', 'solicitud.liberar' => 'La liberó', 'solicitud.reasignar' => 'La reasignó', 'solicitud.enviar' => 'La envió a revisión', 'solicitud.observar' => 'La devolvió con observaciones', 'solicitud.firmar' => 'La firmó', 'solicitud.agendar' => 'La agregó a una sesión', 'solicitud.aplazar' => 'La aplazó', 'solicitud.decidir' => 'Registró el resultado del comité', 'solicitud.ejecutar' => 'Registró la ejecución', 'solicitud.cerrar' => 'La cerró', 'solicitud.cancelar' => 'La canceló');
+	const HISTORIA = array('solicitud.crear' => 'Creó la solicitud', 'solicitud.asignar' => 'La asignó al proveedor', 'solicitud.tomar' => 'La tomó', 'solicitud.liberar' => 'La liberó', 'solicitud.reasignar' => 'La reasignó', 'solicitud.enviar' => 'La envió a revisión', 'solicitud.transferir' => 'La pasó a otra persona de OPAIN', 'solicitud.observar' => 'La devolvió con observaciones', 'solicitud.firmar' => 'La firmó', 'solicitud.agendar' => 'La agregó a una sesión', 'solicitud.aplazar' => 'La aplazó', 'solicitud.decidir' => 'Registró el resultado del comité', 'solicitud.ejecutar' => 'Registró la ejecución', 'solicitud.cerrar' => 'La cerró', 'solicitud.cancelar' => 'La canceló');
 
 	/** Wizard: una seccion a la vez. s=revisar es la vista previa. */
 	public function pasoAction()
@@ -132,9 +135,12 @@ class Page_solicitudController extends Page_appController
 		$v->editables = $editables;
 		$faltan = array();
 		foreach ($secciones as $k => $sec) {
-			$faltan[$k] = $sec['responsable'] === 'secretario' && !in_array($k, $editables, true) ? array() : $x->errores($k);
+			// Lo que llena OPAIN despues no es algo que le falte al proveedor.
+			$ajena = $sec['responsable'] === 'secretario' || $s->solicitud_iniciador && $sec['responsable'] === 'opain' && $this->usuario->empresa_tipo !== 'opain';
+			$faltan[$k] = $ajena && !in_array($k, $editables, true) ? array() : $x->errores($k);
 		}
 		$v->faltan = $faltan;
+		$v->encargados = $s->solicitud_estado === 'borrador' && $s->solicitud_iniciador ? Flujo::encargados() : array();
 		$v->errores = $this->texto('rev') !== '' && $clave !== 'revisar' ? $faltan[$clave] : array();
 		// Sin JavaScript, "agregar fila" vuelve con una fila vacia de mas.
 		$mas = $this->texto('mas');
@@ -294,7 +300,16 @@ class Page_solicitudController extends Page_appController
 	}
 	public function liberarAction() { $this->_accion(fn($id) => Flujo::liberar($id), 'Liberada. Otra persona de su empresa la puede tomar.'); }
 	public function reasignarAction() { $this->_accion(fn($id) => Flujo::reasignar($id, $this->id('usuario')), 'Solicitud reasignada.'); }
-	public function enviarAction() { $this->_accion(fn($id) => Flujo::enviar($id), 'Enviada.'); }
+	public function enviarAction() { $this->_accion(fn($id) => Flujo::enviar($id, $this->id('persona') ?: null), 'Enviada.'); }
+	public function transferirAction()
+	{
+		$s = $this->_solicitud();
+		// Vuelve a la lista: quien la pasa puede dejar de verla.
+		$this->hacer(function () use ($s) {
+			Flujo::transferir((int) $s->solicitud_id, $this->id('persona'));
+			return $this->zona . '/solicitud';
+		}, "{$s->solicitud_codigo} quedó a cargo de otra persona.", $this->_url($s->solicitud_id), 'Se le avisó.');
+	}
 	public function devolverAction() { $this->_accion(fn($id) => Flujo::devolver($id, $this->arreglo('obs')), 'Devuelta con observaciones.'); }
 	public function firmarAction() { $this->_accion(fn($id) => Flujo::firmar($id, $this->texto('nombre'), $this->texto('rol'), $this->texto('acepta') === '1', $this->arreglo('c')), 'Firmada.', 'Se avisó a quienes deciden en el comité.'); }
 	public function decidirAction()

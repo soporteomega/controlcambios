@@ -21,7 +21,8 @@ class Core_Model_Solicitud_Estados
 	);
 
 	const TRANSICIONES = array(
-		'borrador' => array('pendiente_proveedor', 'cancelada'),
+		// A revision pasa directo lo que inicia un proveedor.
+		'borrador' => array('pendiente_proveedor', 'revision_opain', 'cancelada'),
 		'pendiente_proveedor' => array('en_proveedor', 'cancelada'),
 		'en_proveedor' => array('pendiente_proveedor', 'revision_opain', 'cancelada'),
 		'revision_opain' => array('con_observaciones', 'en_comite', 'cancelada'),

@@ -8,6 +8,10 @@ $sec = $clave === 'revisar' ? null : $x->formato->secciones[$clave];
 $edita = $sec && in_array($clave, $this->editables, true);
 $mias = array_values(array_filter($this->editables, fn($c) => $x->formato->secciones[$c]['responsable'] !== 'secretario'));
 $opain = $this->usuario->empresa_tipo === 'opain';
+$propuesta = (bool) $s->solicitud_iniciador;
+// Un proveedor la inició y OPAIN completa su parte antes de firmar
+$porFirmar = $opain && $s->solicitud_estado === 'revision_opain';
+$eligePersona = !$opain && $propuesta && $s->solicitud_estado === 'borrador';
 
 // Pasos: las secciones visibles y, al final, el resumen
 $visibles = $x->visibles();
@@ -16,7 +20,8 @@ $listos = count(array_filter(array_keys($visibles), fn($k) => empty($this->falta
 $pct = $total ? (int) round($listos * 100 / $total) : 0;
 $claves = array_keys($visibles);
 $posicion = $clave === 'revisar' ? $total + 1 : array_search($clave, $claves, true) + 1;
-$tituloActual = $sec ? $sec['titulo'] : 'Resumen y envío';
+$cierre = $porFirmar ? 'Resumen' : 'Resumen y envío';
+$tituloActual = $sec ? $sec['titulo'] : $cierre;
 
 $check = Ui::icono('check');
 $candado = Ui::icono('candado');
@@ -54,7 +59,7 @@ $pie = function ($derecha) use ($url) {
       <li class="step step--<?= $clave === 'revisar' ? 'current' : 'todo' ?>">
         <a class="step__link" href="<?= Ui::e($url('revisar')) ?>"<?= $clave === 'revisar' ? ' aria-current="step"' : '' ?>>
           <span class="step__dot"><?= Ui::icono('enviar') ?></span>
-          <span class="step__text"><span class="step__title">Resumen y envío</span></span>
+          <span class="step__text"><span class="step__title"><?= $cierre ?></span></span>
         </a>
       </li>
     </ol>
@@ -93,12 +98,12 @@ $pie = function ($derecha) use ($url) {
         <header class="step-head">
           <span class="step-head__num"><?= Ui::icono('enviar') ?></span>
           <div class="step-head__text">
-            <h2 id="paso-titulo">Resumen y envío</h2>
-            <p>Revise cada sección antes de enviar.</p>
+            <h2 id="paso-titulo"><?= $cierre ?></h2>
+            <p>Revise cada sección antes de <?= $porFirmar ? 'firmar' : 'enviar' ?>.</p>
           </div>
         </header>
         <?php if ($mias && $pend) { ?>
-          <?= Ui::aviso('Faltan datos en ' . count($pend) . (count($pend) === 1 ? ' sección' : ' secciones') . '. Corríjalas para poder enviar.', 'warn', 'alerta') ?>
+          <?= Ui::aviso('Faltan datos en ' . count($pend) . (count($pend) === 1 ? ' sección' : ' secciones') . '. Corríjalas para poder ' . ($porFirmar ? 'firmar' : 'enviar') . '.', 'warn', 'alerta') ?>
           <ul class="todo todo--inset">
             <?php foreach ($pend as $k => $er) { ?>
               <li><a class="todo__row" href="<?= Ui::e($url($k)) ?>&amp;rev=1">
@@ -109,6 +114,22 @@ $pie = function ($derecha) use ($url) {
               </a></li>
             <?php } ?>
           </ul>
+        <?php } elseif ($mias && $porFirmar) { ?>
+          <div class="ready">
+            <span class="ready__icon"><?= Ui::icono('check') ?></span>
+            <div><h3>Los datos de OPAIN están completos</h3><p class="meta">Ya puede firmarla o devolverla desde el detalle.</p></div>
+            <a class="btn btn--main" href="<?= Ui::e("$z/solicitud/ver?id=$id") ?>">Ir a firmar</a>
+          </div>
+        <?php } elseif ($mias && $eligePersona) { ?>
+          <form class="form-card" method="post" action="<?= $z ?>/solicitud/enviar"><?= Ui::csrf() ?><input type="hidden" name="id" value="<?= $id ?>">
+            <div class="ready">
+              <span class="ready__icon"><?= Ui::icono('check') ?></span>
+              <div><h3>Todo listo para enviarla</h3><p class="meta">Al enviarla, la persona que elija recibe el aviso y usted ya no la podrá editar.</p></div>
+            </div>
+            <div class="campo"><label class="campo__etiqueta" for="persona">Persona de OPAIN que la recibe</label>
+              <select class="control" id="persona" name="persona" required><option value="">Elija una persona</option><?php foreach ($this->encargados as $u) { ?><option value="<?= Core_Model_IdCrypt::encrypt($u->user_id) ?>" <?= $u->user_id == $s->solicitud_solicitante ? 'selected' : '' ?>><?= Ui::e($u->user_names . ($u->user_cargo ? ' · ' . $u->user_cargo : '')) ?></option><?php } ?></select></div>
+            <div class="form-actions form-actions--end"><button class="btn btn--main"><?= Ui::icono('enviar') ?>Enviar a revisión de OPAIN</button></div>
+          </form>
         <?php } elseif ($mias) { $asigna = $s->solicitud_estado === 'borrador'; ?>
           <div class="ready">
             <span class="ready__icon"><?= Ui::icono('check') ?></span>
@@ -137,7 +158,7 @@ $pie = function ($derecha) use ($url) {
 
   <aside class="wizard__aside" data-panel aria-label="Encargo">
     <details class="acc brief" open data-colapsa-movil>
-      <summary><?= Ui::icono('mensaje') ?><?= $opain ? 'Encargo al proveedor' : 'Qué pidió OPAIN' ?></summary>
+      <summary><?= Ui::icono('mensaje') ?><?= $propuesta ? ($opain ? 'Qué propone el proveedor' : 'Qué se va a cambiar') : ($opain ? 'Encargo al proveedor' : 'Qué pidió OPAIN') ?></summary>
       <div class="brief__body">
         <p class="texto"><?= Ui::e($s->solicitud_encargo) ?></p>
         <dl class="facts">

@@ -301,3 +301,11 @@ Cambio de proceso, no solo visual: ver [5.6](stories/5.6-comite-simple.md).
 - Comité: lo que espera decisión y la lista de sesiones. Sesión: decisiones, notas y acta.
 - Se eliminan la sala (`sala.php`, `sala.js`) y sus estilos en `committee.css`.
 - Inicio y tablero: un solo estado, «En comité».
+
+## El proveedor inicia (18/12/2026)
+
+Ver [3.9](stories/3.9-proveedor-inicia.md).
+
+- «Nueva solicitud» para proveedores, en Inicio y Solicitudes, con su propia versión del formulario.
+- Resumen y envío: el proveedor confirma la persona de OPAIN. En revisión, OPAIN ve «Ir a firmar».
+- Detalle: «Iniciada por», «Completar datos de OPAIN», «Pasar a otra persona de OPAIN» y «Descartar borrador».

@@ -78,8 +78,8 @@ class Core_Model_Solicitud_Expediente
 	/** Datos de la empresa y de las personas, para mostrar y para exportar. */
 	public static function nombres($s)
 	{
-		return App::getDbConnection()->execute('SELECT e.empresa_nombre AS proveedor, a.area_nombre AS area, so.user_names AS solicitante, so.user_state AS solicitante_activo, r.user_names AS responsable
+		return App::getDbConnection()->execute('SELECT e.empresa_nombre AS proveedor, a.area_nombre AS area, so.user_names AS solicitante, so.user_state AS solicitante_activo, r.user_names AS responsable, i.user_names AS iniciador
 			FROM solicitud s LEFT JOIN empresa e ON e.empresa_id = s.solicitud_empresa LEFT JOIN area a ON a.area_id = s.solicitud_area
-			INNER JOIN user so ON so.user_id = s.solicitud_solicitante LEFT JOIN user r ON r.user_id = s.solicitud_responsable WHERE s.solicitud_id = ?', array($s->solicitud_id))->fetchAsObject()[0];
+			INNER JOIN user so ON so.user_id = s.solicitud_solicitante LEFT JOIN user r ON r.user_id = s.solicitud_responsable LEFT JOIN user i ON i.user_id = s.solicitud_iniciador WHERE s.solicitud_id = ?', array($s->solicitud_id))->fetchAsObject()[0];
 	}
 }

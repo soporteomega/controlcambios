@@ -32,6 +32,22 @@ class Core_Model_Solicitud_Flujo
 		return $yo->empresa_tipo !== 'opain' && $s->solicitud_empresa && (int) $s->solicitud_empresa === (int) $yo->user_empresa_id;
 	}
 
+	/** Borrador de un proveedor: OPAIN todavia no lo ve. */
+	protected static function _esBorradorDelProveedor($s)
+	{
+		return $s->solicitud_estado === 'borrador' && $s->solicitud_iniciador && self::_esDelProveedor($s);
+	}
+
+	/** Puede iniciar una solicitud, desde OPAIN o desde un proveedor. */
+	public static function puedeIniciar()
+	{
+		$yo = self::_yo();
+		if (!$yo) {
+			return false;
+		}
+		return $yo->empresa_tipo === 'opain' ? Core_Model_Permisos::puede('solicitud.crear') : Core_Model_Permisos::puede('solicitud.iniciar') && Core_Model_Permisos::puede('solicitud.completar');
+	}
+
 	/** Unica tabla de quien puede que. La usan las pantallas y las operaciones. */
 	public static function puede($accion, $s)
 	{
@@ -43,13 +59,14 @@ class Core_Model_Solicitud_Flujo
 		$p = fn($c) => Core_Model_Permisos::puede($c);
 		$responsable = $s->solicitud_responsable && (int) $s->solicitud_responsable === (int) $yo->user_id;
 		switch ($accion) {
-			case 'asignar': return $e === 'borrador' && $p('solicitud.crear') && self::_esDeOpain($s);
+			case 'asignar': return $e === 'borrador' && !$s->solicitud_iniciador && $p('solicitud.crear') && self::_esDeOpain($s);
 			case 'tomar': return in_array($e, array('pendiente_proveedor', 'con_observaciones')) && !$s->solicitud_responsable && $p('solicitud.completar') && self::_esDelProveedor($s);
 			case 'liberar': return in_array($e, array('en_proveedor', 'con_observaciones')) && $responsable && self::_esDelProveedor($s);
-			case 'reasignar': return in_array($e, array('pendiente_proveedor', 'en_proveedor', 'revision_opain', 'con_observaciones')) && $p('solicitud.reasignar') && self::_esDelProveedor($s);
+			case 'reasignar': return (in_array($e, array('pendiente_proveedor', 'en_proveedor', 'revision_opain', 'con_observaciones')) || self::_esBorradorDelProveedor($s)) && $p('solicitud.reasignar') && self::_esDelProveedor($s);
 			case 'revisar': return $e === 'revision_opain' && $p('solicitud.revisar') && self::_esDeOpain($s);
+			case 'transferir': return $e === 'revision_opain' && $s->solicitud_iniciador && $p('solicitud.revisar') && self::_esDeOpain($s);
 			case 'decidir': return $e === 'en_comite' && (bool) Core_Model_Comite::misCargos();
-			case 'cancelar': return Core_Model_Solicitud_Estados::permite($e, 'cancelada') && $p('solicitud.cancelar') && self::_esDeOpain($s);
+			case 'cancelar': return self::_esBorradorDelProveedor($s) ? $responsable || $p('solicitud.reasignar') : Core_Model_Solicitud_Estados::permite($e, 'cancelada') && $p('solicitud.cancelar') && self::_esDeOpain($s);
 			case 'ejecutar': return $e === 'aprobada' && ($p('solicitud.cerrar') && self::_esDeOpain($s) || $responsable && $p('solicitud.completar') && self::_esDelProveedor($s));
 			case 'cerrar': return $e === 'ejecutada' && $p('solicitud.cerrar') && self::_esDeOpain($s);
 			case 'comentar': return !in_array($e, array('borrador', 'cancelada', 'cerrada')) && Core_Model_Permisos::puedeAlguno(array('solicitud.crear', 'solicitud.revisar', 'solicitud.completar', 'comite.asistir', 'comite.decidir', 'comite.sesiones'));
@@ -72,9 +89,10 @@ class Core_Model_Solicitud_Flujo
 			return false;
 		}
 		if ($seccion['responsable'] === 'opain') {
-			return in_array($e, array('borrador', 'con_observaciones')) && Core_Model_Permisos::puede('solicitud.crear') && self::_esDeOpain($s);
+			// Si la inicio un proveedor, OPAIN llena su parte al revisarla.
+			return in_array($e, $s->solicitud_iniciador ? array('revision_opain', 'con_observaciones') : array('borrador', 'con_observaciones')) && Core_Model_Permisos::puede('solicitud.crear') && self::_esDeOpain($s);
 		}
-		return in_array($e, array('en_proveedor', 'con_observaciones')) && (int) $s->solicitud_responsable === (int) $yo->user_id
+		return (in_array($e, array('en_proveedor', 'con_observaciones')) || self::_esBorradorDelProveedor($s)) && (int) $s->solicitud_responsable === (int) $yo->user_id
 			&& Core_Model_Permisos::puede('solicitud.completar') && self::_esDelProveedor($s);
 	}
 
@@ -150,15 +168,82 @@ class Core_Model_Solicitud_Flujo
 		return $s->solicitud_responsable ? array($s->solicitud_responsable) : ($s->solicitud_empresa ? self::conPermiso(array('solicitud.completar'), $s->solicitud_empresa) : array());
 	}
 
+	/**
+	 * Personas de OPAIN a quienes un proveedor les puede dirigir una solicitud.
+	 * Los superadministradores no salen: administran la plataforma.
+	 */
+	public static function encargados()
+	{
+		$opain = self::opain();
+		$ids = array_diff(array_intersect(self::conPermiso(array('solicitud.crear'), $opain), self::conPermiso(array('solicitud.revisar'), $opain)), self::conPermiso(array(Core_Model_Permisos::SUPER), $opain));
+		return $ids ? self::_db()->execute('SELECT user_id, user_names, user_cargo FROM user WHERE user_id IN (' . implode(',', $ids) . ') ORDER BY user_names')->fetchAsObject() : array();
+	}
+
+	protected static function _exigirEncargado($persona)
+	{
+		if (!in_array((int) $persona, array_map(fn($u) => (int) $u->user_id, self::encargados()), true)) {
+			throw new Core_Model_Aviso('Elija a una persona de OPAIN de la lista.', array('persona' => 'Elija a una persona de OPAIN de la lista.'));
+		}
+	}
+
+	/** Datos del perfil que pide una seccion. */
+	protected static function _delPerfil(array $seccion, $user)
+	{
+		$r = array();
+		foreach ($seccion['campos'] as $c) {
+			if (!empty($c['perfil']) && isset($user->{$c['perfil']})) {
+				$r[$c['clave']] = (string) $user->{$c['perfil']};
+			}
+		}
+		return $r;
+	}
+
+	/** Precarga las secciones de OPAIN con el perfil de quien queda encargado. Devuelve las columnas por guardar. */
+	protected static function _encargar($s, $persona)
+	{
+		$u = self::_db()->execute('SELECT u.user_id, u.user_names, u.user_cedula, u.user_email, u.user_telefono, u.user_telefono_oficina, u.user_cargo, u.user_area_id, a.area_nombre FROM user u LEFT JOIN area a ON a.area_id = u.user_area_id WHERE u.user_id = ?', array($persona))->fetchAsObject()[0];
+		$x = new Core_Model_Solicitud_Expediente($s);
+		foreach ($x->formato->secciones as $clave => $sec) {
+			if ($sec['responsable'] === 'opain') {
+				// Lo que el perfil nuevo no trae queda vacio: no puede seguir siendo de otra persona.
+				$perfil = array_column(array_filter($sec['campos'], fn($c) => !empty($c['perfil'])), 'clave');
+				$r = self::_delPerfil($sec, $u) + array_diff_key($x->secciones[$clave]->respuestas, array_flip($perfil));
+				self::_db()->execute('UPDATE solicitud_seccion SET solsec_respuestas = ?, solsec_version = solsec_version + 1, solsec_user = ?, solsec_fecha = ? WHERE solsec_solicitud = ? AND solsec_clave = ?', array(self::_json($r), self::_yo()->user_id, date('Y-m-d H:i:s'), $s->solicitud_id, $clave));
+			}
+		}
+		return array('solicitud_solicitante' => $u->user_id, 'solicitud_area' => $u->user_area_id);
+	}
+
+	/** Abre o cierra la parte de OPAIN en una solicitud que inicio un proveedor. */
+	protected static function _parteDeOpain($s, $abierta)
+	{
+		if (!$s->solicitud_iniciador) {
+			return;
+		}
+		$claves = array_keys(array_filter(Core_Model_Formato::cargar($s->solicitud_version)->secciones, fn($sec) => $sec['responsable'] === 'opain'));
+		if (!$abierta) {
+			self::_auditarSecciones($s, $claves);
+		}
+		foreach ($claves as $clave) {
+			self::_db()->execute('UPDATE solicitud_seccion SET solsec_abierta = ? WHERE solsec_solicitud = ? AND solsec_clave = ?', array($abierta ? 1 : 0, $s->solicitud_id, $clave));
+		}
+	}
+
 	/* ---------- Operaciones ---------- */
 
+	/**
+	 * Inicia una solicitud. Desde OPAIN, quien la crea la lleva y elige la
+	 * empresa. Desde un proveedor, queda a nombre de quien la crea y va dirigida
+	 * a la persona de OPAIN que elige; OPAIN la ve cuando se envia.
+	 */
 	public static function crear(array $d)
 	{
 		$yo = self::_yo();
-		if (!$yo || $yo->empresa_tipo !== 'opain' || !Core_Model_Permisos::puede('solicitud.crear')) {
+		if (!self::puedeIniciar()) {
 			throw new Core_Model_Aviso('No tiene permiso para iniciar solicitudes.');
 		}
-		return self::_db()->transaccion(function ($db) use ($d, $yo) {
+		$opain = $yo->empresa_tipo === 'opain';
+		return self::_db()->transaccion(function ($db) use ($d, $yo, $opain) {
 			$errores = array();
 			if ($d['titulo'] === '') {
 				$errores['titulo'] = 'Escriba un título.';
@@ -166,12 +251,23 @@ class Core_Model_Solicitud_Flujo
 				$errores['titulo'] = 'El título admite hasta 255 caracteres.';
 			}
 			if ($d['encargo'] === '') {
-				$errores['encargo'] = 'Cuente al proveedor qué se necesita.';
+				$errores['encargo'] = $opain ? 'Cuente al proveedor qué se necesita.' : 'Cuente a OPAIN qué se va a cambiar y por qué.';
 			}
 			if (!$db->execute("SELECT 1 FROM formato_version WHERE version_id = ? AND version_estado = 'publicada'", array($d['version']))->fetchAsObject()) {
 				$errores['version'] = 'Elija el formato.';
 			}
-			self::_proveedor($d['empresa'], $errores);
+			if ($opain) {
+				self::_proveedor($d['empresa'], $errores);
+			} else {
+				// La empresa sale de la sesion, nunca de lo que llega en el formulario.
+				$d['empresa'] = $yo->user_empresa_id;
+				$d['ticket'] = '';
+				try {
+					self::_exigirEncargado($d['persona'] ?? 0);
+				} catch (Core_Model_Aviso $e) {
+					$errores += $e->campos;
+				}
+			}
 			if ($errores) {
 				throw new Core_Model_Aviso('Revise los datos.', $errores);
 			}
@@ -181,22 +277,19 @@ class Core_Model_Solicitud_Flujo
 			$fila = array(
 				'solicitud_codigo' => sprintf('CC-%d-%04d', $anio, $n), 'solicitud_ticket' => mb_substr($d['ticket'], 0, 60), 'solicitud_version' => $d['version'],
 				'solicitud_titulo' => $d['titulo'], 'solicitud_encargo' => $d['encargo'], 'solicitud_empresa' => $d['empresa'],
-				'solicitud_area' => $yo->user_area_id, 'solicitud_solicitante' => $yo->user_id, 'solicitud_fecha' => date('Y-m-d H:i:s'),
-			);
+				'solicitud_area' => $opain ? $yo->user_area_id : null, 'solicitud_solicitante' => $opain ? $yo->user_id : $d['persona'], 'solicitud_fecha' => date('Y-m-d H:i:s'),
+			) + ($opain ? array() : array('solicitud_iniciador' => $yo->user_id, 'solicitud_responsable' => $yo->user_id));
 			$db->execute('INSERT INTO solicitud (' . implode(', ', array_keys($fila)) . ') VALUES (' . implode(', ', array_fill(0, count($fila), '?')) . ')', array_values($fila));
 			$id = $db->getInsertId();
 			$formato = Core_Model_Formato::cargar($d['version']);
 			foreach ($formato->secciones as $clave => $seccion) {
-				$r = array();
+				$r = $opain && $seccion['responsable'] === 'opain' ? self::_delPerfil($seccion, $yo) : array();
 				foreach ($seccion['campos'] as $c) {
-					if (!empty($c['perfil']) && $seccion['responsable'] === 'opain' && isset($yo->{$c['perfil']})) {
-						$r[$c['clave']] = (string) $yo->{$c['perfil']};
-					}
 					if (!empty($c['papel']) && $c['papel'] === 'titulo') {
 						$r[$c['clave']] = $d['titulo'];
 					}
 				}
-				$db->execute("INSERT INTO solicitud_seccion (solsec_solicitud, solsec_clave, solsec_respuestas, solsec_auditada, solsec_abierta) VALUES (?, ?, ?, '{}', ?)", array($id, $clave, self::_json($r), $seccion['responsable'] === 'opain' ? 1 : 0));
+				$db->execute("INSERT INTO solicitud_seccion (solsec_solicitud, solsec_clave, solsec_respuestas, solsec_auditada, solsec_abierta) VALUES (?, ?, ?, '{}', ?)", array($id, $clave, self::_json($r), in_array($seccion['responsable'], $opain ? array('opain') : array('proveedor', 'ambos')) ? 1 : 0));
 			}
 			Core_Model_Auditoria::registrar('solicitud.crear', array('entidad' => 'solicitud', 'entidad_id' => $id, 'solicitud' => $id, 'despues' => $fila));
 			return $id;
@@ -358,12 +451,22 @@ class Core_Model_Solicitud_Flujo
 		});
 	}
 
-	/** Envia a revision lo diligenciado, o las correcciones. */
-	public static function enviar($id)
+	/**
+	 * Envia a revision lo diligenciado, o las correcciones.
+	 *
+	 * @param int|null $persona en el primer envio de un proveedor, quien la recibe en OPAIN; null deja la elegida al crearla
+	 */
+	public static function enviar($id, $persona = null)
 	{
-		self::operar($id, null, function ($s, $db) {
-			if (!in_array($s->solicitud_estado, array('en_proveedor', 'con_observaciones'))) {
+		self::operar($id, null, function ($s, $db) use ($persona) {
+			$primera = self::_esBorradorDelProveedor($s);
+			if (!$primera && !in_array($s->solicitud_estado, array('en_proveedor', 'con_observaciones'))) {
 				throw new Core_Model_Aviso('Esta solicitud no está pendiente de envío.');
+			}
+			if ($primera) {
+				// La persona elegida al crearla pudo salir de OPAIN o perder el permiso.
+				$persona = $persona ?: $s->solicitud_solicitante;
+				self::_exigirEncargado($persona);
 			}
 			$x = self::_cerrarMias($s);
 			foreach ($db->execute('SELECT solsec_clave FROM solicitud_seccion WHERE solsec_solicitud = ? AND solsec_abierta = 1', array($s->solicitud_id))->fetchAsObject() as $f) {
@@ -371,8 +474,27 @@ class Core_Model_Solicitud_Flujo
 					return; // falta la otra parte: sigue con observaciones
 				}
 			}
-			self::cambiar($s, 'revision_opain', array(), 'solicitud.enviar');
+			$campos = $primera ? self::_encargar($s, $persona) + array('solicitud_asignada' => date('Y-m-d H:i:s')) : array();
+			self::cambiar($s, 'revision_opain', $campos, 'solicitud.enviar');
+			self::_parteDeOpain($s, true);
+			if ($primera) {
+				self::avisar($s, array($s->solicitud_solicitante), self::_yo()->empresa_nombre . ' inició una solicitud para su revisión', "Complete los datos de OPAIN y fírmela, o devuélvala con observaciones.\n\nQué se va a cambiar: {$s->solicitud_encargo}");
+				return;
+			}
 			self::avisar($s, array($s->solicitud_solicitante), 'Lista para su revisión', 'El proveedor terminó su parte. Revísela para firmarla o devolverla con observaciones.');
+		});
+	}
+
+	/** Pasa a otra persona de OPAIN una solicitud que inicio un proveedor. */
+	public static function transferir($id, $persona)
+	{
+		self::operar($id, 'transferir', function ($s) use ($persona) {
+			if ((int) $persona === (int) $s->solicitud_solicitante) {
+				throw new Core_Model_Aviso('Esa persona ya la tiene. Elija a otra.');
+			}
+			self::_exigirEncargado($persona);
+			self::_actualizar($s, self::_encargar($s, $persona), 'solicitud.transferir');
+			self::avisar($s, array($persona), 'Le pasaron una solicitud para su revisión', self::_yo()->user_names . ' le pasó esta solicitud. Complete los datos de OPAIN y fírmela, o devuélvala con observaciones.');
 		});
 	}
 
@@ -388,6 +510,8 @@ class Core_Model_Solicitud_Flujo
 		$ahora = date('Y-m-d H:i:s');
 		$avisa = array($s->solicitud_solicitante);
 		$detalle = array();
+		// Si quedara abierta sin señalarla, el reenvio del proveedor esperaria a OPAIN.
+		self::_parteDeOpain($s, false);
 		foreach ($obs as list($clave, $texto, $origen)) {
 			if (!isset($x->formato->secciones[$clave]) || $x->formato->secciones[$clave]['responsable'] === 'secretario' || trim($texto) === '') {
 				throw new Core_Model_Aviso('Cada sección señalada necesita su observación.');
@@ -410,8 +534,12 @@ class Core_Model_Solicitud_Flujo
 	{
 		self::operar($id, 'revisar', function ($s) use ($textos) {
 			$obs = array();
+			$secciones = Core_Model_Formato::cargar($s->solicitud_version)->secciones;
 			foreach ($textos as $clave => $texto) {
 				if (is_string($texto) && trim($texto) !== '') {
+					if ($s->solicitud_iniciador && isset($secciones[$clave]) && $secciones[$clave]['responsable'] === 'opain') {
+						throw new Core_Model_Aviso("«{$secciones[$clave]['titulo']}» la completa OPAIN: corríjala directamente, sin devolverla.");
+					}
 					$obs[] = array($clave, $texto, 'Revisión de OPAIN: ' . self::_yo()->user_names);
 				}
 			}
@@ -451,6 +579,9 @@ class Core_Model_Solicitud_Flujo
 			$x = new Core_Model_Solicitud_Expediente($s);
 			foreach ($x->formato->secciones as $clave => $sec) {
 				if ($sec['responsable'] !== 'secretario' && $x->errores($clave)) {
+					if ($x->secciones[$clave]->solsec_abierta) {
+						throw new Core_Model_Aviso("Antes de firmar, complete «{$sec['titulo']}».");
+					}
 					throw new Core_Model_Aviso("«{$sec['titulo']}» ya no cumple las reglas (por ejemplo, la fecha propuesta ya pasó). Devuélvala para que la corrijan.");
 				}
 			}
@@ -467,6 +598,7 @@ class Core_Model_Solicitud_Flujo
 				self::_auditarSecciones($s, array($clave));
 				$x->valores = $r + $x->valores;
 			}
+			self::_parteDeOpain($s, false);
 			$ids = array();
 			foreach ($x->archivos as $lista) {
 				foreach ($lista as $a) {

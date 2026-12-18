@@ -48,6 +48,7 @@ Estados: Pendiente, En curso, Bloqueada, Hecha, Reemplazada. Para una historia n
 | 3.6 | [Constructor visual](3.6-constructor-visual.md) | H5 | XL | 3.1, 6.1 | Hecha |
 | 3.7 | [Planes con horas calculadas](3.7-planes-con-horas.md) | H2 | M | 3.1, 3.4 | Hecha |
 | 3.8 | [Componente repetidor para secciones de N filas](3.8-repeater.md) | H2 | M | 3.7 | Hecha |
+| 3.9 | [El proveedor inicia una solicitud](3.9-proveedor-inicia.md) | H2 | L | 3.3, 3.4, 4.2 | Hecha |
 
 ## Antes del piloto
 

@@ -24,7 +24,7 @@ $acciones = '';
 if ($opain && Core_Model_Permisos::puede('solicitud.ver_todas')) {
   $acciones .= '<nav class="segmented" aria-label="Vista"><a href="' . $z . '/solicitud" aria-current="page">' . Ui::icono('lista') . 'Lista</a><a href="' . $z . '/calendario">' . Ui::icono('calendario') . 'Calendario</a></nav>';
 }
-if ($opain && Core_Model_Permisos::puede('solicitud.crear')) {
+if (Core_Model_Solicitud_Flujo::puedeIniciar()) {
   $acciones .= '<a class="btn btn--main" href="' . $z . '/solicitud/nueva">' . Ui::icono('mas') . 'Nueva solicitud</a>';
 }
 ?>
@@ -58,7 +58,7 @@ if ($opain && Core_Model_Permisos::puede('solicitud.crear')) {
     echo Ui::parcial('empty-state', array(
       'dibujo' => 'busqueda',
       'titulo' => $chips ? 'Ninguna solicitud coincide' : 'Todavía no hay solicitudes',
-      'texto' => $chips ? 'Quite un filtro o busque con otras palabras.' : ($opain ? 'Las solicitudes que cree aparecerán aquí.' : 'Cuando OPAIN le asigne una solicitud, aparecerá aquí.'),
+      'texto' => $chips ? 'Quite un filtro o busque con otras palabras.' : ($opain ? 'Las solicitudes que cree aparecerán aquí.' : 'Aquí aparecerán las que OPAIN le asigne' . (Core_Model_Solicitud_Flujo::puedeIniciar() ? ' y las que su empresa inicie.' : '.')),
       'accion' => $chips ? '<a class="btn btn--secondary" href="' . $z . '/solicitud">Limpiar filtros</a>' : '',
     ));
   } else { ?>

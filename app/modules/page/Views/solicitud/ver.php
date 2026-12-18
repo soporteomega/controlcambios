@@ -14,12 +14,17 @@ $estado = Core_Model_Solicitud_Estados::visible($s->solicitud_estado);
 $form = fn($accion, $texto, $clase, $icono = '') => '<form method="post" action="' . $z . '/solicitud/' . $accion . '">' . $oculto . '<button class="' . $clase . '">' . ($icono ? Ui::icono($icono) : '') . Ui::e($texto) . '</button></form>';
 $abre = fn($d, $texto, $clase, $icono = '') => '<button class="' . $clase . '" type="button" data-dialogo="' . $d . '">' . ($icono ? Ui::icono($icono) : '') . Ui::e($texto) . '</button>';
 
+$propuesta = (bool) $s->solicitud_iniciador;
+$suBorrador = !$opain && $propuesta && $s->solicitud_estado === 'borrador';
+// La inició un proveedor: OPAIN completa su parte y después firma
+$enRevision = $opain && $s->solicitud_estado === 'revision_opain';
+$faltaOpain = $enRevision && array_filter($editables, fn($k) => $x->errores($k));
 // Una sola acción principal (amarilla); el resto, secundarias o en "Más"
 $principal = '';
 if ($puede('decidir')) {
   $principal = $abre('d_decidir', 'Decidir', 'btn btn--main', 'comite');
-} elseif ($editables) {
-  $principal = '<a class="btn btn--main" href="' . $z . '/solicitud/paso?id=' . $id . '">' . Ui::icono('lapiz') . ($s->solicitud_estado === 'con_observaciones' ? 'Corregir' : ($s->solicitud_estado === 'en_comite' ? 'Completar Tecnología' : 'Continuar diligenciando')) . '</a>';
+} elseif ($editables && !($enRevision && !$faltaOpain)) {
+  $principal = '<a class="btn btn--main" href="' . $z . '/solicitud/paso?id=' . $id . '">' . Ui::icono('lapiz') . ($enRevision ? 'Completar datos de OPAIN' : ($s->solicitud_estado === 'con_observaciones' ? 'Corregir' : ($s->solicitud_estado === 'en_comite' ? 'Completar Tecnología' : 'Continuar diligenciando'))) . '</a>';
 } elseif ($puede('tomar')) {
   $principal = $form('tomar', 'Tomar esta solicitud', 'btn btn--main', 'persona');
 } elseif ($puede('revisar')) {
@@ -30,21 +35,20 @@ if ($puede('decidir')) {
   $principal = $abre('d_cerrar', 'Aceptar entregables y cerrar', 'btn btn--main', 'check-circulo');
 }
 $secundarias = '';
+$mas = '';
 if ($editables && $puede('decidir')) { $secundarias .= '<a class="btn btn--secondary" href="' . $z . '/solicitud/paso?id=' . $id . '">' . Ui::icono('lapiz') . 'Completar Tecnología</a>'; }
 if ($editables && $puede('tomar')) { $secundarias .= $form('tomar', 'Tomar', 'btn btn--secondary', 'persona'); }
-if ($puede('revisar')) {
-  if (!$editables) { $secundarias .= $abre('d_devolver', 'Devolver con observaciones', 'btn btn--secondary', 'mensaje'); }
-  elseif ($principal) { $secundarias .= $abre('d_firmar', 'Firmar', 'btn btn--secondary', 'escudo') . $abre('d_devolver', 'Devolver', 'btn btn--secondary', 'mensaje'); }
-}
+if ($enRevision && $editables && !$faltaOpain) { $mas .= '<a href="' . $z . '/solicitud/paso?id=' . $id . '">' . Ui::icono('lapiz') . 'Editar datos de OPAIN</a>'; }
+if ($puede('revisar')) { $secundarias .= $abre('d_devolver', 'Devolver con observaciones', 'btn btn--secondary', 'mensaje'); }
 $secundarias .= '<a class="btn btn--secondary" href="' . $z . '/solicitud/pdf?id=' . $id . '">' . Ui::icono('descargar') . 'PDF</a>';
-$mas = '';
 if ($opain) { $mas .= '<a href="' . $z . '/solicitud/excel?id=' . $id . '">' . Ui::icono('exportar') . 'Excel oficial</a>'; }
 if ($puede('ejecutar') && $principal && strpos($principal, 'd_ejecutar') === false) { $mas .= $abre('d_ejecutar', 'Registrar la ejecución', '', 'rayo'); }
 if ($puede('cerrar') && strpos($principal, 'd_cerrar') === false) { $mas .= $abre('d_cerrar', 'Aceptar entregables y cerrar', '', 'check-circulo'); }
 if ($puede('reasignar')) { $mas .= $abre('d_reasignar', 'Reasignar a otra persona', '', 'equipo'); }
+if ($puede('transferir') && $this->encargados) { $mas .= $abre('d_transferir', 'Pasar a otra persona de OPAIN', '', 'equipo'); }
 if ($puede('liberar')) { $mas .= $form('liberar', 'Liberar', '', 'volver'); }
 if ($puede('ticket')) { $mas .= $abre('d_ticket', 'Ticket de mesa de ayuda', '', 'bandera'); }
-if ($puede('cancelar')) { $mas .= $abre('d_cancelar', 'Cancelar solicitud', 'menu-pop__danger', 'x-circulo'); }
+if ($puede('cancelar')) { $mas .= $abre('d_cancelar', $suBorrador ? 'Descartar borrador' : 'Cancelar solicitud', 'menu-pop__danger', 'x-circulo'); }
 $acciones = $secundarias
   . ($mas ? '<button class="btn btn--secondary btn--icon" type="button" popovertarget="mas-acciones" aria-label="Más acciones">' . Ui::icono('opciones') . '</button><div class="menu-pop menu-pop--anchor" id="mas-acciones" popover>' . $mas . '</div>' : '')
   . $principal;
@@ -55,7 +59,7 @@ $fases = $opain
   : array('En su empresa', 'Revisión OPAIN', 'Aprobada', 'Ejecutada', 'Cerrada');
 $indice = $opain
   ? array('borrador' => 0, 'pendiente_proveedor' => 1, 'en_proveedor' => 1, 'con_observaciones' => 1, 'revision_opain' => 2, 'en_comite' => 3, 'aprobada' => 4, 'ejecutada' => 5, 'cerrada' => 7)
-  : array('pendiente_proveedor' => 0, 'en_proveedor' => 0, 'con_observaciones' => 0, 'revision_opain' => 1, 'aprobada' => 2, 'ejecutada' => 3, 'cerrada' => 5);
+  : array('borrador' => 0, 'pendiente_proveedor' => 0, 'en_proveedor' => 0, 'con_observaciones' => 0, 'revision_opain' => 1, 'aprobada' => 2, 'ejecutada' => 3, 'cerrada' => 5);
 $ahora = $indice[$estado] ?? null;
 
 $comentarios = $this->comentarios;
@@ -97,10 +101,11 @@ $historia = $this->historia;
     <div id="resumen" data-tab-panel>
       <?php foreach (array_filter($x->observaciones, fn($o) => $o->observacion_resuelta === null) as $o) { echo Ui::aviso($x->formato->secciones[$o->observacion_seccion]['titulo'] . ' (' . $o->observacion_origen . ")\n" . $o->observacion_texto, 'warn', 'mensaje'); } ?>
       <section class="card">
-        <div class="card__head"><h2>Qué se necesita</h2></div>
+        <div class="card__head"><h2><?= $propuesta ? 'Qué se va a cambiar' : 'Qué se necesita' ?></h2></div>
         <p class="texto"><?= Ui::e($s->solicitud_encargo) ?></p>
         <dl class="datos detail__datos">
-          <div><dt>Solicitante</dt><dd><?= Ui::e($n->solicitante . ($n->area ? ', ' . $n->area : '')) ?></dd></div>
+          <?php if ($propuesta) { ?><div><dt>Iniciada por</dt><dd><?= Ui::e($n->iniciador . ', ' . $n->proveedor) ?></dd></div><?php } ?>
+          <div><dt><?= $propuesta ? 'A cargo en OPAIN' : 'Solicitante' ?></dt><dd><?= Ui::e($n->solicitante . ($n->area ? ', ' . $n->area : '')) ?></dd></div>
           <div><dt>Ventana propuesta</dt><dd class="num"><?= $s->solicitud_inicio ? Ui::fecha($s->solicitud_inicio) . ' a ' . Ui::fecha($s->solicitud_fin) : 'Sin definir' ?></dd></div>
           <?php if ($s->solicitud_resultado !== '') { ?><div class="ancho"><dt>Ejecución</dt><dd><?= $s->solicitud_resultado === 'exitosa' ? 'Exitosa' : 'Revertida' ?>, del <?= Ui::fecha($s->solicitud_ejecutada_inicio) ?> al <?= Ui::fecha($s->solicitud_ejecutada_fin) ?><?= $s->solicitud_resultado_nota ? "\n" . Ui::e($s->solicitud_resultado_nota) : '' ?></dd></div><?php } ?>
           <?php if ($s->solicitud_cierre_nota) { ?><div class="ancho"><dt>Cierre</dt><dd><?= Ui::e($s->solicitud_cierre_nota) ?></dd></div><?php } ?>
@@ -200,7 +205,7 @@ $campo = fn($nombre, $etq, $control, $ayuda = '') => '<div class="campo"><label 
 $modal = fn($d, $titulo, $accion, $cuerpo, $boton, $clase = '', $desc = '') => Ui::parcial('modal', array('id' => $d, 'titulo' => $titulo, 'accion' => "$z/solicitud/$accion", 'oculto' => $oculto, 'cuerpo' => $cuerpo, 'boton' => $boton, 'clase' => $clase, 'descripcion' => $desc));
 if ($puede('revisar')) {
   $obs = '';
-  foreach ($x->formato->secciones as $k => $sec) { if ($sec['responsable'] !== 'secretario') { $obs .= $campo("obs_$k", Ui::e($sec['titulo']), '<textarea class="control control--short" id="k_obs_' . Ui::e($k) . '" name="obs[' . Ui::e($k) . ']"></textarea>'); } }
+  foreach ($x->formato->secciones as $k => $sec) { if ($sec['responsable'] !== 'secretario' && !($propuesta && $sec['responsable'] === 'opain')) { $obs .= $campo("obs_$k", Ui::e($sec['titulo']), '<textarea class="control control--short" id="k_obs_' . Ui::e($k) . '" name="obs[' . Ui::e($k) . ']"></textarea>'); } }
   echo $modal('d_devolver', 'Devolver con observaciones', 'devolver', '<div class="modal__scroll">' . $obs . '</div>', 'Devolver', '', 'Escriba solo en las secciones que se deben corregir. Las demás quedan bloqueadas.');
   // Lo obligatorio de la sección interna (prioridad y tipo de cambio) se elige al firmar.
   $tec = '';
@@ -242,6 +247,10 @@ if ($puede('reasignar')) {
   $op = ''; foreach ($this->equipo as $u) { $op .= '<option value="' . Core_Model_IdCrypt::encrypt($u->user_id) . '"' . ($u->user_id == $s->solicitud_responsable ? ' selected' : '') . '>' . Ui::e($u->user_names) . '</option>'; }
   echo $modal('d_reasignar', 'Reasignar', 'reasignar', $campo('usuario', 'Persona', "<select class=\"control\" id=\"k_usuario\" name=\"usuario\">$op</select>"), 'Reasignar');
 }
+if ($puede('transferir') && $this->encargados) {
+  $op = ''; foreach ($this->encargados as $u) { $op .= '<option value="' . Core_Model_IdCrypt::encrypt($u->user_id) . '">' . Ui::e($u->user_names . ($u->user_cargo ? ' · ' . $u->user_cargo : '')) . '</option>'; }
+  echo $modal('d_transferir', 'Pasar a otra persona de OPAIN', 'transferir', $campo('persona', 'Persona', "<select class=\"control\" id=\"k_persona\" name=\"persona\" required><option value=\"\">Elija una persona</option>$op</select>"), 'Pasar', '', 'Recibe el aviso y queda a cargo. Los datos del solicitante se cambian por los suyos.');
+}
 if ($puede('ejecutar')) {
   echo $modal('d_ejecutar', 'Registrar la ejecución', 'ejecutar', '<fieldset class="campo"><legend class="campo__etiqueta">Resultado</legend><div class="opciones"><label class="opcion"><input type="radio" name="resultado" value="exitosa" required>Exitosa</label><label class="opcion"><input type="radio" name="resultado" value="revertida">Revertida</label></div></fieldset><div class="campos">' . str_replace('class="campo"', 'class="campo campo--6"', $campo('inicio', 'Inicio real', '<input class="control" type="datetime-local" id="k_inicio" name="inicio" required>') . $campo('fin', 'Fin real', '<input class="control" type="datetime-local" id="k_fin" name="fin" required>')) . '</div>' . $campo('nota', 'Nota', '<textarea class="control" id="k_nota" name="nota"></textarea>', 'Obligatoria si se revirtió.'), 'Guardar');
 }
@@ -249,7 +258,7 @@ if ($puede('cerrar')) {
   echo $modal('d_cerrar', 'Cerrar la solicitud', 'cerrar', '<label class="choice choice--row"><input type="checkbox" name="acepta" value="1" required><span class="choice__mark">' . Ui::icono('check') . '</span><span class="choice__body"><span class="choice__title">Revisé los entregables contra sus criterios de aceptación</span></span></label>' . $campo('cnota', 'Nota', '<textarea class="control" id="k_cnota" name="nota"></textarea>'), 'Cerrar solicitud');
 }
 if ($puede('cancelar')) {
-  echo $modal('d_cancelar', 'Cancelar la solicitud', 'cancelar', $campo('motivo', 'Motivo', '<textarea class="control" id="k_motivo" name="motivo" required></textarea>'), 'Cancelar solicitud', 'btn--danger-solid', 'No se puede deshacer. El proveedor recibe el aviso.');
+  echo $modal('d_cancelar', $suBorrador ? 'Descartar el borrador' : 'Cancelar la solicitud', 'cancelar', $campo('motivo', 'Motivo', '<textarea class="control" id="k_motivo" name="motivo" required></textarea>'), $suBorrador ? 'Descartar' : 'Cancelar solicitud', 'btn--danger-solid', $suBorrador ? 'No se puede deshacer. OPAIN no la ha recibido y no se le avisa.' : 'No se puede deshacer. El proveedor recibe el aviso.');
 }
 if ($puede('ticket')) {
   echo $modal('d_ticket', 'Ticket de mesa de ayuda', 'ticket', $campo('ticket', 'Número', '<input class="control" id="k_ticket" name="ticket" maxlength="60" value="' . Ui::e($s->solicitud_ticket) . '">'), 'Guardar');

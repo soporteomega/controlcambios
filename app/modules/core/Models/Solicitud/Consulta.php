@@ -82,7 +82,7 @@ class Core_Model_Solicitud_Consulta
 		$g = array();
 		if ($yo->empresa_tipo !== 'opain') {
 			if ($puede('solicitud.completar')) {
-				$g['Para completar'] = self::listar(array('estado' => array('en_proveedor', 'con_observaciones'), 'responsable' => $yo->user_id));
+				$g['Para completar'] = self::listar(array('estado' => array('borrador', 'en_proveedor', 'con_observaciones'), 'responsable' => $yo->user_id));
 				$g['Sin tomar en su empresa'] = array_values(array_filter(self::listar(array('estado' => array('pendiente_proveedor', 'con_observaciones'))), fn($s) => !$s->solicitud_responsable));
 			}
 		} else {

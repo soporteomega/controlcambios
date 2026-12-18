@@ -15,19 +15,21 @@ class Core_Model_Alcance
 		if (!$yo) {
 			return array('1 = 0', array());
 		}
+		// Lo que inicia un proveedor no existe para OPAIN hasta que lo envia.
+		$enviada = '(s.solicitud_iniciador IS NULL OR s.solicitud_asignada IS NOT NULL)';
 		if (Core_Model_Permisos::puede('solicitud.ver_todas')) {
-			return array('1 = 1', array());
+			return array($enviada, array());
 		}
 		$o = array();
 		$p = array();
 		$opain = $yo->empresa_tipo === 'opain';
 		if ($opain) {
 			if (Core_Model_Permisos::puedeAlguno(array('solicitud.ver', 'solicitud.crear'))) {
-				$o[] = 's.solicitud_solicitante = ?';
+				$o[] = "(s.solicitud_solicitante = ? AND $enviada)";
 				$p[] = $yo->user_id;
 			}
 		} elseif (Core_Model_Permisos::puedeAlguno(array('solicitud.ver', 'solicitud.completar'))) {
-			$o[] = '(s.solicitud_empresa = ? AND s.solicitud_asignada IS NOT NULL)';
+			$o[] = '(s.solicitud_empresa = ? AND (s.solicitud_asignada IS NOT NULL OR s.solicitud_iniciador IS NOT NULL))';
 			$p[] = $yo->user_empresa_id;
 		}
 		if ($opain && Core_Model_Permisos::puedeAlguno(array('comite.asistir', 'comite.decidir'))) {

@@ -98,18 +98,21 @@ $db->transaccion(function ($db) use ($opain, $como, $empresa, $persona) {
 
 	$correos = (int) $db->execute('SELECT COALESCE(MAX(correo_id), 0) AS n FROM correo_cola')->fetchAsObject()[0]->n;
 	$version = $db->execute("SELECT MIN(version_id) AS id FROM formato_version WHERE version_estado = 'publicada'")->fetchAsObject()[0]->id;
-	$crear = function ($titulo, $emp, $quien, $dias, $urgencia, $hasta, $tipo = 'estandar') use ($db, $como, $sol, $version) {
-		$como($sol);
-		$id = Flujo::crear(array('titulo' => $titulo, 'encargo' => "Necesitamos: $titulo. Coordinar la ventana con el área.", 'ticket' => '', 'empresa' => $emp, 'version' => $version));
+	// Con $inicia, la inicia el proveedor: $hasta 2 la deja en borrador, 3 completa y 4 enviada.
+	$crear = function ($titulo, $emp, $quien, $dias, $urgencia, $hasta, $tipo = 'estandar', $inicia = false) use ($db, $como, $sol, $version) {
+		$como($inicia ? $quien : $sol);
+		$id = Flujo::crear(array('titulo' => $titulo, 'encargo' => ($inicia ? 'Proponemos' : 'Necesitamos') . ": $titulo. Coordinar la ventana con el área.", 'ticket' => '', 'empresa' => $emp, 'persona' => $sol, 'version' => $version));
 		$g = function ($clave, $v) use ($db, $id) {
 			Flujo::guardarSeccion($id, $clave, $v, $db->execute('SELECT solsec_version AS v FROM solicitud_seccion WHERE solsec_solicitud = ? AND solsec_clave = ?', array($id, $clave))->fetchAsObject()[0]->v);
 		};
-		$g('solicitante', array('sol_nombre' => 'Lucía Solicitante', 'sol_identificacion' => '1000000000', 'sol_area' => 'Transformación digital', 'sol_cargo' => 'Ingeniera de transformación digital', 'sol_correo' => 'solicitante@demo.local', 'sol_movil' => '3000000000', 'sol_jefatura' => 'Transformación digital', 'sol_jefe' => 'Jefe de transformación digital'));
-		if ($hasta === 0) { return $id; }
-		Flujo::asignar($id);
-		if ($hasta === 1) { return $id; }
-		$como($quien);
-		Flujo::tomar($id);
+		if (!$inicia) {
+			$g('solicitante', array('sol_nombre' => 'Lucía Solicitante', 'sol_identificacion' => '1000000000', 'sol_area' => 'Transformación digital', 'sol_cargo' => 'Ingeniera de transformación digital', 'sol_correo' => 'solicitante@demo.local', 'sol_movil' => '3000000000', 'sol_jefatura' => 'Transformación digital', 'sol_jefe' => 'Jefe de transformación digital'));
+			if ($hasta === 0) { return $id; }
+			Flujo::asignar($id);
+			if ($hasta === 1) { return $id; }
+			$como($quien);
+			Flujo::tomar($id);
+		}
 		if ($hasta === 2) { return $id; }
 		$t = strtotime(sprintf('%+d days 22:00', $dias));
 		$f = fn($min) => date('Y-m-d\TH:i', $t + $min * 60);
@@ -168,6 +171,10 @@ $db->transaccion(function ($db) use ($opain, $como, $empresa, $persona) {
 	$x = $crear('Cambio de proveedor de SMS', $web, $andino, 20, 'baja', 2);
 	$como($sol);
 	Flujo::cancelar($x, 'El área decidió mantener el proveedor actual.');
+
+	// Iniciadas por el proveedor: en borrador y ya enviada
+	$crear('Renovación de equipos de red en bodega', $redes, $norte, 22, 'baja', 2, 'estandar', true);
+	$crear('Actualización del motor de base de datos', $web, $andino, 17, 'media', 4, 'estandar', true);
 
 	// Comite: aprobada, devuelta, corregida que espera de nuevo, y por decidir
 	$decidir($crear('Actualización de controladores WIFI', $redes, $norte, 5, 'media', 5), 0, 2, 'Avisar a operaciones antes de empezar.');

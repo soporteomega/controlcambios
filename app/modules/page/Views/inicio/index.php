@@ -18,7 +18,7 @@ foreach ($this->pendientes as $lista) {
 $porHacer = count($unicas);
 $primera = $unicas ? reset($unicas) : null;
 $decision = $this->decisiones ? $this->decisiones[0] : null;
-$puedeCrear = $esOpain && Core_Model_Permisos::puede('solicitud.crear');
+$puedeCrear = Core_Model_Solicitud_Flujo::puedeIniciar();
 
 // Hero: una línea con datos reales y una sola acción principal
 if ($decision) {
@@ -47,7 +47,7 @@ $kpis = $esOpain
   )
   : array(
     array('Por completar', $porHacer, $z . '/solicitud'),
-    array('En su empresa', $cuenta('pendiente_proveedor', 'en_proveedor'), $z . '/solicitud?estado=en_proveedor'),
+    array('En su empresa', $cuenta('borrador', 'pendiente_proveedor', 'en_proveedor'), $z . '/solicitud?estado=en_proveedor'),
     array('En revisión de OPAIN', $cuenta('revision_opain'), $z . '/solicitud?estado=revision_opain'),
     array('Aprobadas', $cuenta('aprobada'), $z . '/solicitud?estado=aprobada'),
   );
@@ -108,7 +108,7 @@ $actividad = (new Core_Model_DbTable_Notificacion())->ultimas($u->user_id, 5);
           echo Ui::parcial('empty-state', array(
             'dibujo' => 'check',
             'titulo' => 'Está al día',
-            'texto' => $esOpain ? 'Cuando una solicitud necesite algo de usted, aparecerá aquí.' : 'Cuando OPAIN le asigne una solicitud, aparecerá aquí.',
+            'texto' => $esOpain ? 'Cuando una solicitud necesite algo de usted, aparecerá aquí.' : 'Cuando tenga una solicitud por completar, aparecerá aquí.',
             'accion' => $puedeCrear ? '' : '<a class="btn btn--secondary" href="' . $z . '/solicitud">Ver solicitudes</a>',
           ));
         } ?>

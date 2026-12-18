@@ -12,7 +12,7 @@ OPAIN tramita cada cambio en un Excel manual (`GTE-FR-0029`) que pasa por OPAIN,
 
 | Tema | Decisión |
 |---|---|
-| Inicio | Solo OPAIN inicia. Asigna a la **empresa**; cualquier usuario de ella puede **tomar** la solicitud y continuarla |
+| Inicio | Inicia OPAIN o un proveedor (decidido el 18/12/2026, historia [3.9](stories/3.9-proveedor-inicia.md)). El proveedor la envía completa a la persona de OPAIN que elige. Cuando inicia OPAIN, asigna a la **empresa**; cualquier usuario de ella puede **tomar** la solicitud y continuarla |
 | Proveedor | Uno responsable por solicitud. Las demás áreas o empresas se escriben como responsables de tareas |
 | Altas | OPAIN invita a la empresa por correo; la cuenta principal de la empresa crea sus propios usuarios |
 | Superadministradores | Varios. Incluye una cuenta de Omega como desarrollador, separada de sus usuarios como proveedor |
@@ -128,6 +128,7 @@ erDiagram
 stateDiagram-v2
   [*] --> Borrador
   Borrador --> PendienteProveedor: OPAIN asigna empresa
+  Borrador --> RevisionOPAIN: la inicio un proveedor y la envia
   PendienteProveedor --> EnProveedor: un usuario la toma
   EnProveedor --> PendienteProveedor: la libera
   EnProveedor --> RevisionOPAIN: envia secciones 2 a 5
@@ -189,7 +190,7 @@ Detalle en la historia [5.6](stories/5.6-comite-simple.md).
 | Superadministrador | Todo |
 | Administrador de empresa | Usuarios y solicitudes de su empresa |
 | Solicitante OPAIN | Crear, sección 1, asignar, revisar, firmar |
-| Proveedor | Tomar y completar lo asignado a su empresa |
+| Proveedor | Iniciar solicitudes, y tomar y completar lo asignado a su empresa |
 | Secretario del comité | Notas y número de las sesiones, sección 8, acta |
 | Aprobador | Decidir por su cargo |
 | Asistente del comité | Ver y comentar |
@@ -223,6 +224,8 @@ Detalle en la historia [5.6](stories/5.6-comite-simple.md).
 |---|---|
 | Asignada | Cuenta principal y usuarios activos del proveedor |
 | Tomada / enviada a revisión | Solicitante |
+| Iniciada por un proveedor, al enviarla | Persona de OPAIN que eligió |
+| Pasada a otra persona de OPAIN | La nueva persona a cargo |
 | Con observaciones | Responsable de cada sección reabierta y solicitante |
 | Firmada, en comité | Titulares y suplentes que deciden |
 | Aprobada | Solicitante, con el detalle; proveedor, solo el resultado |
@@ -293,6 +296,7 @@ Tamaño relativo: S, M, L, XL. Todas son MVP salvo las de fase 2.
 | 3.3 | Crear y asignar | OPAIN llena la sección 1 y asigna empresa con buscador | M |
 | 3.4 | Tomar y completar | Dos usuarios a la vez: solo uno la obtiene. Autoguardado visible | XL |
 | 3.5 | Adjuntos privados | Sin acceso por URL directa. Descarga auditada | M |
+| 3.9 | El proveedor inicia | El proveedor la envía completa a una persona de OPAIN, que llena la sección 1 y firma | L |
 | 3.6 | Constructor visual | Crear, clonar, publicar y retirar. Lo publicado no cambia | XL |
 
 ### E4. Flujo y correos
